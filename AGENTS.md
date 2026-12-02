@@ -8,6 +8,8 @@ Phase 1 only: free published authored routes and places, saves, personal collect
 
 Read [README](README.md) and use the [documentation map](docs/README.md) to load only task-relevant documents. [Product specification](docs/product/specification.md) defines behavior; [domain](docs/domain.md) defines shared terminology; [technical architecture](docs/technical/architecture.md), [ADRs](docs/technical/adrs.md) and [delivery plan](docs/technical/quality-delivery.md) govern implementation. Use [open questions](docs/product/open-questions.md) and technical evidence for remaining validation gates. D417–D425 override historical conflicts. Historical and deferred docs do not authorize implementation. Do not silently change product requirements. Technical choices are delegated: preserve accepted baseline, justify material changes and document ADRs; ask owner only about material unresolvable business/product constraints.
 
+Development Agent System governs the development process within Hinki's product, architecture, and phase boundaries. For domain modeling, record terminology in [domain](docs/domain.md) and architecture decisions in [ADRs](docs/technical/adrs.md).
+
 ## Engineering
 
 - One Next.js App Router app on Vercel; TypeScript strict, Node 24, pnpm, Supabase typed access and SQL migrations. Consult version-matched framework documentation; preserve any managed Next.js agent-instruction block when generated. Use minimal dependencies and small, independently verifiable feature-oriented changes. No generic framework or unused directories.
@@ -23,3 +25,9 @@ Work from an outcome and acceptance criteria. Add relevant regression tests (ref
 ## Language
 
 All project-facing artifacts in English (D416); preserve original expert sources and localized RU/EN product content.
+
+<!-- development-agent-system:begin -->
+## Development workflow
+
+Open the [workflow router](workflow/README.md) from the repository root. It directs scoped reads, execution and handoff.
+<!-- development-agent-system:end -->

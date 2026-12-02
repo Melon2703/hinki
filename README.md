@@ -9,7 +9,7 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 | Product specification | v0.4.0 EN (behavior unchanged by repository reorganization) |
 | Technical design | v0.2.0 (selected stack; validation pending) |
 | Repository documentation | Consolidation 1.0 · 2026-12-02 |
-| Application / Git initialization | Not initialized in this archive |
+| Application / Git initialization | Git initialized; application Setup pending |
 | Active phase | Phase 1 — Free Travel Discovery |
 | Next stage | Project Setup, after explicit authorization; first slice Browse & Save |
 
@@ -25,6 +25,7 @@ One Next.js 16.x App Router application on Vercel (Node.js 24 LTS), strict TypeS
 
 - [Documentation map](docs/README.md): stable P01–P15 and technical file IDs, task-specific reading paths and precedence.
 - [Agent instructions](AGENTS.md): canonical rules for coding agents.
+- [Development workflow](workflow/README.md): Development Agent System routing and verification.
 - [Product specification](docs/product/specification.md), [roadmap](docs/product/roadmap.md), [domain language](docs/domain.md).
 - [Product decision register](docs/decisions/product-register.md) and [applicability index](docs/decisions/product-index.md).
 - [Deferred Phase 2](docs/deferred/phase-2/README.md): retained planning, inactive.
