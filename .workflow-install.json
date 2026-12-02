@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
-  "workflow_sha256": "be0de4b44ef324847a6eb11cddbd422e163ca09cebba9a8b1b357c5f907ce2db",
+  "version": "3.0.1",
+  "workflow_sha256": "9b6967f942f8f67cc4724a83cca6aa9ab1a2377919c326552864f41efd073c60",
   "agents_sha256": "42ed99d7fe5aba37879854971cc4736642d24f2b0262263175722f9c4920391e"
 }

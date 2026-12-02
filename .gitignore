@@ -29,3 +29,5 @@ supabase/.branches/
 # Logs
 *.log
 /.workflow-transaction/
+/.workflow-transaction/
+/das-codex
