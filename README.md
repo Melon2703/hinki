@@ -7,11 +7,11 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 | Area | Status |
 |---|---|
 | Product specification | v0.4.0 EN (behavior unchanged by repository reorganization) |
-| Technical design | v0.2.0 (selected stack; validation pending) |
+| Technical design | v0.2.0 (app shell and local database verified) |
 | Repository documentation | Consolidation 1.0 · 2026-12-02 |
-| Application / Git initialization | Git initialized; application Setup pending |
+| Application | Next.js locale shell, local database bootstrap, and CI workflow |
 | Active phase | Phase 1 — Free Travel Discovery |
-| Next stage | Project Setup, after explicit authorization; first slice Browse & Save |
+| Next stage | Browse & Save, starting with the catalog schema |
 
 ## Binding scope
 
@@ -19,7 +19,35 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 
 ## Architecture
 
-One Next.js 16.x App Router application on Vercel (Node.js 24 LTS), strict TypeScript, pnpm, Tailwind CSS 4, next-intl, Supabase PostgreSQL/Auth/Storage, typed SQL migrations and supabase-js, Zod, React state, Vitest and Playwright. Guest saves local first; cloud account/import in slice 2; deterministic quiz in slice 3. Exact versions and compatibility are not verified until Setup. See [selected stack](docs/technical/architecture.md), [ADRs](docs/technical/adrs.md) and [delivery plan](docs/technical/quality-delivery.md).
+One Next.js 16.x App Router application on Vercel (Node.js 24 LTS), strict TypeScript, pnpm, Tailwind CSS 4, next-intl, Supabase PostgreSQL/Auth/Storage, typed SQL migrations and supabase-js, Zod, React state, Vitest and Playwright. Guest saves local first; cloud account/import in slice 2; deterministic quiz in slice 3. The lockfile covers dependencies used by the current app. See [selected stack](docs/technical/architecture.md), [ADRs](docs/technical/adrs.md) and [delivery plan](docs/technical/quality-delivery.md).
+
+## Local development
+
+Use Node.js 24.3.0, pnpm 11.20.0, Supabase CLI 3.5.0, and a running Docker engine.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [Russian](http://localhost:3000/ru) or [English](http://localhost:3000/en). The locale shell runs independently of the database.
+
+```sh
+pnpm check
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+For database work, create the loopback-bound Docker network once and start local Postgres:
+
+```sh
+docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 supabase_network_hinki
+DO_NOT_TRACK=1 supabase db start --network-id supabase_network_hinki
+DO_NOT_TRACK=1 supabase test db
+```
+
+The database uses host port 55322 to avoid the default Supabase port. On an existing local database, `DO_NOT_TRACK=1 supabase db reset` recreates it from the checked-in migrations and synthetic seed, discarding local changes. Run `DO_NOT_TRACK=1 supabase stop` when finished.
 
 ## Documentation and workflow
 
@@ -34,4 +62,4 @@ The product defines behavior, technical design defines implementation, and histo
 
 ## Next action
 
-After authorization, initialize a single application repository, select and lock supported exact package versions, verify local development and minimal CI, create the smallest required catalog schema and mock fixture path. Follow [first vertical slice](docs/technical/quality-delivery.md#first-vertical-slice-implementation-plan). Do not add future directories, dependencies, account infrastructure or AI scaffolding before the slice that needs them. No setup commands are advertised as working until they have been implemented and verified.
+Follow the [first vertical slice](docs/technical/quality-delivery.md#first-vertical-slice-implementation-plan) to extend the catalog schema, then implement public browsing and guest saves. Add dependencies and infrastructure when the corresponding slice needs them.

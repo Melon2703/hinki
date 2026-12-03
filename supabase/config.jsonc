@@ -1,0 +1,32 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "hinki",
+  "api": {
+    "port": 55321
+  },
+  "db": {
+    "port": 55322,
+    "shadow_port": 55320,
+    "major_version": 17,
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./seed.sql"]
+    }
+  },
+  "studio": {
+    "port": 55323
+  },
+  "local_smtp": {
+    "enabled": false,
+    "port": 55324
+  },
+  "auth": {
+    "site_url": "http://127.0.0.1:3000",
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false
+  },
+  "analytics": {
+    "enabled": false,
+    "port": 55327
+  }
+}

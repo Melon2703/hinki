@@ -58,7 +58,9 @@ Goal: open app as guest, discover a mock authored route, see its ordered visits 
 4. Guest library module: schema/version, desired state save/unsave, storage read/write errors, saved view. Handle hydration without server access to localStorage, accessible pending state and clear local-device limitation. No auth initialization or server user for guest.
 5. Tests: content invariants, public read policies, E2E route → place → save → reload → unsave; failure, draft 404, locale and keyboard; scope review. Record measured smoke results and issues. Exit when first slice flows work, no critical failures, no mock as real. Optional preview only if explicitly authorized and isolated.
 
-## Repository organization (selected direction; application not initialized)
+## Repository organization
+
+The tree includes directories planned for later slices. The current setup includes the locale shell, local migration and seed, and CI.
 
 ```text
 AGENTS.md
@@ -93,4 +95,4 @@ Use one task tracker (GitHub Issues if GitHub is used), with an outcome, relevan
 
 At Setup, resolve supported Next.js and Node versions, lock dependencies and consult version-matched framework documentation. If the installed Next.js release supplies managed agent instructions, preserve the generated block; use package-local docs when available and official version-matched docs otherwise. Do not duplicate framework documentation in Hinki's own docs.
 
-Suggested command names, **not yet implemented**: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check`; add `pnpm test:db` and `pnpm test:e2e` with corresponding functionality. Document actual commands after verifying them in a clean setup. Stage CI with the current vertical slice, not an empty full future pipeline. Use non-production databases and synthetic content for local and preview tests; no production secrets or user data in tests. No remote deployment or destructive operations without authorization.
+The [local development instructions](../../README.md#local-development) list the implemented commands. Current CI covers a frozen install, lint, formatting, types, production build, locale smoke tests, and local database migrations and pgTAP tests. Add unit tests and public API tests when the corresponding catalog and library code lands. Use non-production databases and synthetic content for local and preview tests. Remote deployment and destructive operations require authorization.
