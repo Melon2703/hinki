@@ -8,10 +8,12 @@ References: D398–D425. Active roadmap supersedes the historical AI-first itera
 |---|---|---|
 | 0. Project Setup | Technical Design v0.2.0 prepared; initialize and verify the selected stack, local environment and minimal checks after authorization | Reproducible non-AI baseline |
 | 1. Browse and save | Small mock catalog; public route list/detail, place list/detail, shared cards; save/unsave a place | First working end-to-end slice |
-| 2. Personal collections | Create/edit/remove collections; route saving and sharing where applicable; guest persistence and progressive identity | Organize actual travel plans |
+| 2. Personal collections | Create/edit/remove collections; route saving and sharing where applicable; guest persistence | Organize actual travel plans |
 | 3. Quiz matching | Minimal questions, programmatic place/route matching, result views, no-match and retry | Quiz → suitable places or complete existing route |
-| 4. Product integration | Adaptive Home, navigation, relevant recents, non-AI Active Trip/manual progress, profile, localization, feedback and recovery as justified | Coherent free service, no agent |
-| 5. Real content and validation | Small approved real catalog, critical fact checks, manual content workflow, user testing, privacy, release checks | Ready for free public Phase 1 |
+| 4. Product integration | Adaptive Home, navigation, relevant recents, non-AI Active Trip/manual progress, localization, feedback and recovery as justified | Coherent free service, no agent |
+| 5. Real content and validation | Small approved real catalog, critical fact checks, manual content workflow, user testing and privacy | Validated guest experience |
+| 6. Identity and guest import | Optional sign-in, account profile, cloud library sync and explicit guest library import | Account and guest library ready for release review |
+| 7. Public free release | Final Phase 1 readiness review | Free public Phase 1 |
 
 This is an editorial recommended sequence, not a fixed sprint plan. Technical agent may reorder or combine compatible slices to deliver value faster; quiz must be included in the Phase 1 target. Real content preparation and audience research may run alongside development. Establish core references, permissions, basic tests and error handling early. No mass ingestion or speculative platform.
 

@@ -14,7 +14,7 @@ A compact glossary for consistent terminology across product, code, data and tes
 | Quiz Answers | Validated structured choices; practical constraints and preferences, not a prompt. |
 | Quiz Result | Deterministic matching result: approved places, existing complete curated route, or honest no-match. |
 | Guest Library | Versioned browser-local saves/collections, with explicit durability limits; no implicit server account. |
-| Account Library | Owner-scoped persisted saves/collections; optional identity and explicit guest import in slice 2. |
+| Account Library | Owner-scoped persisted saves/collections; optional identity and explicit guest import in slice 6. |
 | Active Trip | Explicitly started route instance with ordered safe snapshot, route revision and manual visited progress (slice 4). |
 | Unknown | Missing or unverified fact; not a satisfied hard constraint, not equivalent to known none or not applicable. |
 

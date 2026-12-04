@@ -90,7 +90,7 @@ Release criteria: mock browse/save/collections/quiz paths verified; no critical 
 
 ## Self-review
 
-- Simpler alternatives considered: static-only/local-only, anonymous auth, CMS and separate DB/auth/media, filter-only quiz. Relational core chosen for current references and cloud library, not future intelligence. Guest-local is reversible and consciously trades durability for speed; no duplicate live catalog. If actual scope drops cross-device sync, re-evaluate cloud auth before implementing slice 2.
+- Simpler alternatives considered: static-only/local-only, anonymous auth, CMS and separate DB/auth/media, filter-only quiz. Relational core chosen for current references and cloud library, not future intelligence. Guest-local is reversible and consciously trades durability for speed; no duplicate live catalog. If actual scope drops cross-device sync, re-evaluate cloud auth before implementing slice 6.
 - Route assembly/routing, universal rule system, future schema extensions, realtime/queues/Redis/agents/AI keys removed. DB publication and owner checks necessary for current content. No unused packages/directories now.
 - Potential tension: request-time public catalog versus image-heavy SEO/performance. Chosen uncached first for freshness and correctness, explicit measured caching only if needed. Stable slugs and metadata independent of login. No claims of actual search ranking.
 - Potential tension: user saves vs changing catalog. Stable IDs, withdrawal tombstones, explicit version notice, active trip snapshot; no silent mutation of author original. Full version system not required.

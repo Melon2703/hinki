@@ -28,7 +28,7 @@ All decisions apply exclusively to Phase 1. Status is design status, not impleme
 
 ## T-04 — Guest local library, optional authenticated cloud persistence
 - **Status:** Provisional; Requires Validation X02. **Context/requirements:** D054–59,D423, O14/15; no login wall, preserve data on sign-in.
-- **Decision:** Browser localStorage for guest, account via email OTP and Supabase SSR from slice 2, explicit idempotent merge, no implicit account copying on logout.
+- **Decision:** Browser localStorage for guest, account via email OTP and Supabase SSR from slice 6, explicit idempotent merge, no implicit account copying on logout.
 - **Alternatives:** Anonymous Auth on first save (server durable but browser credentials still needed and anonymous account spam/identity conflict), mandatory login (violates guest goal), local-only (no sync/recovery).
 - **Rationale/trade-offs:** Quick slice and no server auth cost for guest; two ordinary persistence paths and import edge cases. Cannot guarantee guest durability across storage loss or devices. Cloud sync optional and usable.
 - **Consequences/risks:** Existing-account merge and multi-tab behavior must be tested, no silent deletion. If X02 fails, evaluate anonymous auth explicitly rather than build both cloud guest strategies.

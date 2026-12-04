@@ -7,11 +7,11 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 | Area | Status |
 |---|---|
 | Product specification | v0.4.0 EN (behavior unchanged by repository reorganization) |
-| Technical design | v0.2.0 (app shell and local database verified) |
+| Technical design | v0.2.0. The local catalog schema and guest flow have been verified |
 | Repository documentation | Consolidation 1.0 · 2026-12-02 |
-| Application | Next.js locale shell, local database bootstrap, and CI workflow |
+| Application | Browse & Save is implemented and verified locally with 10 places and two routes |
 | Active phase | Phase 1 — Free Travel Discovery |
-| Next stage | Browse & Save, starting with the catalog schema |
+| Next planned slice | Quiz Matching |
 
 ## Binding scope
 
@@ -19,7 +19,7 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 
 ## Architecture
 
-One Next.js 16.x App Router application on Vercel (Node.js 24 LTS), strict TypeScript, pnpm, Tailwind CSS 4, next-intl, Supabase PostgreSQL/Auth/Storage, typed SQL migrations and supabase-js, Zod, React state, Vitest and Playwright. Guest saves local first; cloud account/import in slice 2; deterministic quiz in slice 3. The lockfile covers dependencies used by the current app. See [selected stack](docs/technical/architecture.md), [ADRs](docs/technical/adrs.md) and [delivery plan](docs/technical/quality-delivery.md).
+One Next.js 16.x App Router application on Vercel (Node.js 24 LTS), strict TypeScript, pnpm, Tailwind CSS 4, next-intl, Supabase PostgreSQL/Auth/Storage, typed SQL migrations and supabase-js, Zod, React state, Vitest and Playwright. Guest saves local first; cloud account/import in slice 6; deterministic quiz in slice 3. The lockfile covers dependencies used by the current app. See [selected stack](docs/technical/architecture.md), [ADRs](docs/technical/adrs.md) and [delivery plan](docs/technical/quality-delivery.md).
 
 ## Local development
 
@@ -30,7 +30,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Russian](http://localhost:3000/ru) or [English](http://localhost:3000/en). The locale shell runs independently of the database.
+Open [Russian](http://localhost:3000/ru) or [English](http://localhost:3000/en). Browse & Save runs independently of the database with 10 fictional places and two routes. Bookmarks stay in the current browser. The local SQL seed mirrors the catalog for database tests.
 
 ```sh
 pnpm check
@@ -62,4 +62,4 @@ The product defines behavior, technical design defines implementation, and histo
 
 ## Next action
 
-Follow the [first vertical slice](docs/technical/quality-delivery.md#first-vertical-slice-implementation-plan) to extend the catalog schema, then implement public browsing and guest saves. Add dependencies and infrastructure when the corresponding slice needs them.
+See the [Browse & Save work record](docs/work/browse-and-save.md) for the verified local flow, current designs, and remaining release work. Guest collection creation, membership, and ordering are implemented locally. [Quiz Matching](docs/technical/quality-delivery.md) is next. Optional sign-in and guest library import are planned for the final pre-release slice. Published catalog integration remains open.

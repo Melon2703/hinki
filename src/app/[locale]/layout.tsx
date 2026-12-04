@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { PressFeedback } from "@/components/press-feedback";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Hinki",
+  title: "mimi",
   robots: { index: false, follow: false },
 };
 
@@ -24,7 +25,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PressFeedback />
+      </body>
     </html>
   );
 }

@@ -9,9 +9,11 @@ test("Russian is the root fallback and keyboard navigation opens English", async
   await expect(page).toHaveURL(/\/ru$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(
-    page.getByRole("heading", { name: "Hinki", level: 1 }),
+    page.getByRole("heading", { name: "mimi", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText("Готовим путеводитель по Грузии.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Маршруты", exact: true }),
+  ).toBeVisible();
 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "English" })).toBeFocused();
@@ -19,7 +21,7 @@ test("Russian is the root fallback and keyboard navigation opens English", async
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
-    page.getByText("We’re preparing a travel guide to Georgia."),
+    page.getByRole("heading", { name: "Routes", exact: true }),
   ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",

@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Original route artwork">
+<path id="Routes icon" d="M5.51351 18.1621C8.97297 14.9189 14.5225 19.8919 15.4595 15.3513C16.3243 11.027 8.82883 13.045 9.98198 9.15312C10.9189 5.98195 15.8919 7.71168 18.4865 5.8378" stroke-width="1.90991" stroke-linecap="round" stroke-linejoin="round" stroke="#315DA9"/>
+<circle id="Route start" cx="5.51365" cy="18.1622" r="2.55856" fill="#315DA9" stroke-width="1.90991" stroke="#315DA9"/>
+<circle id="Route end" cx="18.4866" cy="5.83777" r="2.55856" fill="#315DA9" stroke-width="1.90991" stroke="#315DA9"/>
+</g>
+</svg>
