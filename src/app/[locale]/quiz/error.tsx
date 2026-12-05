@@ -13,8 +13,8 @@ export default function QuizError({ reset }: { reset: () => void }) {
       title={en ? "Results couldn’t load" : "Не удалось загрузить результаты"}
       description={
         en
-          ? "Your answers are saved for this attempt."
-          : "Ваши ответы сохранены для этой попытки."
+          ? "Your answers are saved for this attempt"
+          : "Ваши ответы сохранены для этой попытки"
       }
     >
       <button className="primary-action" type="button" onClick={reset}>

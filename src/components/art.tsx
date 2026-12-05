@@ -1,4 +1,5 @@
 import Image from "next/image";
+import grainedArt from "./grained-art.json";
 
 export function Art({
   name,
@@ -11,7 +12,7 @@ export function Art({
 }) {
   return (
     <Image
-      src={`/mimi/${name}.svg`}
+      src={`/mimi/${name}${grainedArt.includes(name) ? "-grain.svg" : ".svg"}`}
       alt=""
       width={width}
       height={height}

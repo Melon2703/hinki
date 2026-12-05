@@ -1,0 +1,17 @@
+// Run this script in Hinki with the Figma use_figma tool.
+const collection = await figma.variables.getVariableCollectionByIdAsync(
+  "VariableCollectionId:56:996",
+);
+if (collection?.name !== "Hinki — Foundations") {
+  throw new Error("Hinki — Foundations collection not found.");
+}
+
+const variables = await figma.variables.getLocalVariablesAsync();
+return variables
+  .filter((variable) => variable.variableCollectionId === collection.id)
+  .map((variable) => ({
+    name: variable.name,
+    type: variable.resolvedType,
+    web: variable.codeSyntax.WEB,
+    value: variable.valuesByMode[collection.defaultModeId],
+  }));

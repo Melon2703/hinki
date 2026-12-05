@@ -6,14 +6,14 @@ test.use({
   hasTouch: true,
 });
 
-test("the fictional catalog has ten places and two routes", async ({
+test("the catalog includes the reviewed itinerary and returns 404 for unknown entries", async ({
   page,
   request,
 }) => {
   await page.goto("/en/places");
-  await expect(page.locator("article")).toHaveCount(10);
+  await expect(page.locator("article")).toHaveCount(13);
   await page.goto("/en/routes");
-  await expect(page.locator("article")).toHaveCount(2);
+  await expect(page.locator("article")).toHaveCount(3);
   expect((await request.get("/en/places/missing-place")).status()).toBe(404);
   expect((await request.get("/en/routes/missing-route")).status()).toBe(404);
 });
@@ -69,8 +69,42 @@ test("a guest can browse, return to a stop, save, reload and remove a bookmark",
 test("switching route views preserves the current carousel stop", async ({
   page,
 }) => {
+  const expectCardTransition = async () => {
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const root = document.documentElement;
+            const card = document
+              .getAnimations()
+              .find((animation) =>
+                (
+                  animation.effect as KeyframeEffect | null
+                )?.pseudoElement?.startsWith(
+                  "::view-transition-group(route-stop-",
+                ),
+              );
+            if (!card?.effect) return null;
+            return {
+              duration: card.effect.getTiming().duration,
+              cutoffLayer: getComputedStyle(
+                root,
+                "::view-transition-group(route-navigation-cutoff)",
+              ).zIndex,
+              navbarLayer: getComputedStyle(
+                root,
+                "::view-transition-group(route-navbar)",
+              ).zIndex,
+            };
+          }),
+        { intervals: [20, 40, 60] },
+      )
+      .toEqual({ duration: 440, cutoffLayer: "1", navbarLayer: "2" });
+  };
   await page.goto("/en/routes/trail-to-quiet-plateau");
   const track = page.locator(".stop-track");
+  const summary = page.getByText("5 stops · On foot · 100 min at the stops");
+  await expect(summary).toBeVisible();
   await expect(track.locator(".bookmark-button").first()).toHaveCSS(
     "background-color",
     "rgb(237, 243, 253)",
@@ -83,6 +117,11 @@ test("switching route views preserves the current carousel stop", async ({
 
   await page.getByRole("link", { name: "Grid view" }).click();
   await expect(page).toHaveURL(/view=grid&stop=2$/);
+  await expectCardTransition();
+  await expect(summary).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-route-transition",
+  );
   const gridBookmark = page.locator(".stop-grid .bookmark-button").first();
   expect(
     await gridBookmark.evaluate(
@@ -92,10 +131,28 @@ test("switching route views preserves the current carousel stop", async ({
 
   await page.getByRole("link", { name: "Carousel view" }).click();
   await expect(page).toHaveURL(/view=carousel&stop=2$/);
+  await expectCardTransition();
+  await expect(summary).toBeVisible();
   await expect(page.locator(".stop-controls")).toContainText("3 / 5");
   await expect(
     track.getByRole("link", { name: "Quiet Plateau" }),
   ).toBeInViewport();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-route-transition",
+  );
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Carousel view" })).toBeVisible();
+});
+
+test("reduced motion switches route views directly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/routes/trail-to-quiet-plateau?stop=2");
+  await page.getByRole("link", { name: "Grid view" }).click();
+  await expect(page).toHaveURL(/view=grid&stop=2$/);
+  await expect(page.locator(".stop-grid > article")).toHaveCount(5);
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-route-transition",
+  );
 });
 
 test("failed writes do not report a successful save", async ({ page }) => {
@@ -182,7 +239,7 @@ test("the flower and all three actions stay attached to the sheet and dock besid
   const saved = page.getByRole("button", { name: "Remove saved place" });
   await expect(saved.locator("img")).toHaveAttribute(
     "src",
-    "/mimi/bookmark-hero-saved.svg",
+    "/mimi/bookmark-hero-saved-grain.svg",
   );
   await expect(saved).toHaveAttribute("aria-pressed", "true");
 });
@@ -265,4 +322,107 @@ test("navbar scales the clicked icon directly to twice its size", async ({
     "width",
     "48px",
   );
+});
+
+test("Olya's places show localized practical guides and map links", async ({
+  page,
+}) => {
+  const places = [
+    [
+      "akhaltsikhe-castle",
+      "If you have 90 minutes",
+      "Как уложиться в 90 минут",
+    ],
+    [
+      "vardzia",
+      "The time that matters is last admission",
+      "Уточните время последнего входа",
+    ],
+    [
+      "borjomi-ekaterine-spring",
+      "A plan for the 20:00 stop",
+      "Как спланировать остановку в 20:00",
+    ],
+  ];
+  for (const [id, en, ru] of places) {
+    for (const [locale, heading, map] of [
+      ["en", en, "Open in Google Maps"],
+      ["ru", ru, "Открыть в Google Maps"],
+    ]) {
+      await page.goto(`/${locale}/places/${id}`);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      await expect(page.getByRole("link", { name: map })).toHaveAttribute(
+        "href",
+        /^https:\/\/www\.google\.com\/maps\/search\//,
+      );
+    }
+  }
+});
+
+test("the route schedule opens over navigation as a scrollable half-screen dialog", async ({
+  page,
+}) => {
+  await page.goto("/en/routes/tbilisi-rabati-vardzia-borjomi");
+  await expect(
+    page.getByText("Nature and local culture · Packed day"),
+  ).toBeVisible();
+  const trigger = page.getByRole("button", { name: "Day schedule" });
+  const pressRebounds = (button: typeof trigger) =>
+    button.evaluate((element) =>
+      element
+        .getAnimations()
+        .some((animation) =>
+          (animation.effect as KeyframeEffect)
+            .getKeyframes()
+            .some((frame) => frame.scale === "1.018"),
+        ),
+    );
+  await trigger.click();
+  await expect.poll(() => pressRebounds(trigger)).toBe(true);
+  const dialog = page.getByRole("dialog", { name: "Day schedule" });
+  await expect(dialog).toBeVisible();
+  const close = dialog.getByRole("button", { name: "Close schedule" });
+  await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(close).toHaveCSS("outline-style", "none");
+  await expect(dialog).toHaveCSS("height", "422px");
+  await expect(dialog.getByRole("listitem")).toHaveCount(11);
+  await dialog.getByText("Return to Tbilisi").scrollIntoViewIfNeeded();
+  await expect(dialog.getByText("Return to Tbilisi")).toBeInViewport();
+  await expect
+    .poll(() =>
+      page.locator(".capsule").evaluate((navbar) => {
+        const bounds = navbar.getBoundingClientRect();
+        const top = document.elementFromPoint(
+          bounds.x + bounds.width / 2,
+          bounds.y + bounds.height / 2,
+        );
+        return Boolean(top?.closest("dialog:modal"));
+      }),
+    )
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await close.click();
+  await expect.poll(() => pressRebounds(close)).toBe(true);
+  await expect(dialog).not.toBeVisible();
+});
+
+test("route cards show only stop count, departure and total duration", async ({
+  page,
+}) => {
+  await page.goto("/en/routes");
+  const card = page
+    .getByRole("article")
+    .filter({ hasText: "Rabati, Vardzia and Borjomi from Tbilisi" });
+  await expect(card.locator("p")).toHaveText([
+    "3 stops · From Tbilisi · 15 hr 30 min",
+  ]);
+  await page.goto("/ru/places/vardzia");
+  for (const paragraph of await page
+    .locator(".place-description, .detail-sections p")
+    .allTextContents()) {
+    expect(paragraph.trim()).not.toMatch(/\.$/);
+  }
 });

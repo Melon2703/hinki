@@ -1,5 +1,7 @@
 "use client";
 
+import { motionTiming } from "@/components/motion-timing";
+
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { VisitButton } from "@/features/library/visit-button";
@@ -55,7 +57,7 @@ export function PlaceActions({
                 },
                 { transform: "none" },
               ],
-              { duration: 240, easing: "cubic-bezier(.2, .75, .25, 1)" },
+              motionTiming("--motion-duration-240", "--motion-easing-settle"),
             );
           })
         : [];

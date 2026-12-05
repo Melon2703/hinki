@@ -1,9 +1,22 @@
-import { places, routes } from "@/features/catalog/mock-catalog";
-import type { QuizCandidate } from "./match-quiz";
+import {
+  fixturePlaces as places,
+  fixtureRoutes as routes,
+} from "@/features/catalog/mock-catalog";
+import { olyaSamtskheQuizCandidate } from "@/features/catalog/editorial/olya-samtskhe";
+import { matchQuiz, type QuizAnswers, type QuizCandidate } from "./match-quiz";
 
-export const quizRegions = ["quiet-plateau", "willow-valley"] as const;
-export const quizInterests = ["views", "nature", "water"] as const;
-export const quizMinutes = { places: [15, 30], route: [60, 120] } as const;
+export const quizRegions = [
+  "quiet-plateau",
+  "willow-valley",
+  "tbilisi",
+] as const;
+export const quizInterests = [
+  "views",
+  "nature",
+  "water",
+  "local-culture",
+] as const;
+export const quizMinutes = { places: [15, 30], route: [60, 120, 930] } as const;
 
 const fixtureFacts = {
   isMock: true,
@@ -31,9 +44,35 @@ export const quizFixtures: readonly QuizCandidate[] = [
     ...fixtureFacts,
     kind: "route",
     id: route.id,
-    originRegion: quizRegions[index],
-    durationMinutes: index === 0 ? 160 : 115,
+    originRegion: route.originRegion,
+    durationMinutes: route.durationMinutes,
     interests: index === 0 ? ["views", "nature"] : ["water", "nature"],
     placeStopIds: route.stopIds,
   })),
 ];
+
+const editorialCandidates: readonly QuizCandidate[] = [
+  olyaSamtskheQuizCandidate,
+  ...olyaSamtskheQuizCandidate.placeStopIds.map((id): QuizCandidate => ({
+    kind: "place",
+    id,
+    publicationStatus: "published",
+    isMock: false,
+    region: "samtskhe-javakheti",
+    visitMinutesMax: null,
+    interests: [],
+    supportedTransport: null,
+  })),
+];
+
+export function matchCatalogQuiz(answers: QuizAnswers) {
+  const editorialRoute =
+    answers.resultType === "route" &&
+    (answers.region === "tbilisi" ||
+      (!answers.region &&
+        (answers.availableMinutes === 930 ||
+          answers.interests.includes("local-culture"))));
+  return editorialRoute
+    ? matchQuiz(answers, editorialCandidates)
+    : matchQuiz(answers, quizFixtures, "fixtures");
+}

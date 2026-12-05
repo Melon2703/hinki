@@ -1,5 +1,7 @@
 "use client";
 
+import { motionTiming } from "@/components/motion-timing";
+
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
@@ -31,11 +33,15 @@ export function PressFeedback() {
         animation.cancel();
     }
 
-    if (elapsed < 200) {
-      const continuation = icon.animate([{ scale: "0.475" }, { scale: "1" }], {
-        duration: 200,
-        easing: "ease-out",
-      });
+    const timing = motionTiming(
+      "--motion-duration-200",
+      "--motion-easing-ease-out",
+    );
+    if (elapsed < timing.duration) {
+      const continuation = icon.animate(
+        [{ scale: "0.475" }, { scale: "1" }],
+        timing,
+      );
       continuation.currentTime = elapsed;
     }
   }, [pathname]);
@@ -43,7 +49,10 @@ export function PressFeedback() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const active = new WeakMap<Element, Animation>();
 
-    const feedbackDuration = 200;
+    const timing = motionTiming(
+      "--motion-duration-200",
+      "--motion-easing-ease-out",
+    );
     let pending: HTMLElement | undefined;
     let replaying = false;
 
@@ -105,8 +114,7 @@ export function PressFeedback() {
       ) {
         cancelPending();
         const animation = surface.animate([{ scale: "0.95" }, { scale: "2" }], {
-          duration: feedbackDuration,
-          easing: "ease-out",
+          ...timing,
           fill: "forwards",
         });
         navbarMotion.current = { destination: control.pathname, animation };
@@ -117,13 +125,13 @@ export function PressFeedback() {
       const feedback = surface.animate(
         [
           { scale: String(scale), offset: 0 },
-          { scale: "0.95", offset: 0.23, easing: "ease-out" },
+          { scale: "0.95", offset: 0.23, easing: timing.easing },
           ...(inNavbar
             ? []
-            : [{ scale: "1.018", offset: 0.65, easing: "ease-out" }]),
+            : [{ scale: "1.018", offset: 0.65, easing: timing.easing }]),
           { scale: "1", offset: 1 },
         ],
-        { duration: feedbackDuration },
+        { duration: timing.duration },
       );
       active.set(surface, feedback);
       if (inNavbar) return;

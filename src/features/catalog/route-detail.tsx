@@ -24,14 +24,14 @@ export function RouteDetail({
   const minutes = stops.reduce((total, stop) => total + stop.minutes, 0);
   const count =
     locale === "en" ? `${stops.length} stops` : `Остановок: ${stops.length}`;
-  const routeInfo =
-    locale === "en"
-      ? grid
-        ? "In walking order"
-        : `On foot · ${minutes} min at the stops`
-      : grid
-        ? "По порядку"
-        : `Пешком · ${minutes} мин на остановках`;
+  const routeInfo = route.editorial
+    ? locale === "en"
+      ? "From Tbilisi · 15 hr 30 min"
+      : "Из Тбилиси · 15 ч 30 мин"
+    : locale === "en"
+      ? `On foot · ${minutes} min at the stops`
+      : `Пешком · ${minutes} мин на остановках`;
+  const summary = `${count} · ${routeInfo}`;
   const fromSaved = !quiz && query.from === "saved";
   const back =
     quiz?.back ?? (fromSaved ? `/${locale}/saved?view=routes` : undefined);
@@ -64,6 +64,9 @@ export function RouteDetail({
           )
         }
       />
+      <p className="route-tags">
+        {route.tags.map((tag) => tag[locale]).join(" · ")}
+      </p>
       <RouteStops
         key={`${route.id}:${grid}:${selected}`}
         locale={locale}
@@ -73,7 +76,12 @@ export function RouteDetail({
         selected={selected}
         quizQuery={quiz?.criteria}
         fromSaved={fromSaved}
-        summary={`${count} · ${routeInfo}`}
+        summary={summary}
+        schedule={route.editorial?.itinerary.map(({ id, at, label }) => ({
+          id,
+          at,
+          label: label[locale],
+        }))}
       />
     </Shell>
   );

@@ -103,7 +103,7 @@ test("a saved route displays completion only while every place is visited", asyn
   await expect(complete.locator("img")).toHaveCSS("width", "16px");
   await expect(complete.locator("img")).toHaveAttribute(
     "src",
-    "/mimi/success-checked.svg",
+    "/mimi/success-checked-grain.svg",
   );
   await page.goto(stop);
   await page.getByRole("button", { name: "Visited", exact: true }).click();
@@ -115,4 +115,43 @@ test("a saved route displays completion only while every place is visited", asyn
     page.getByRole("button", { name: "Remove saved route" }),
   ).toBeVisible();
   await expect(complete).toHaveCount(0);
+});
+
+test("a route saved from the quiz keeps visit progress across tabs", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/en/quiz?kind=route&region=quiet-plateau&minutes=120&interest=views&step=result",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Closest match" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /Trail to Quiet Plateau/ }).click();
+  await page.getByRole("button", { name: "Save route" }).click();
+  await expect(
+    page.getByRole("button", { name: "Remove saved route" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Stone Arch", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Visited", exact: true }),
+  ).toHaveCount(0);
+
+  const saved = await context.newPage();
+  await saved.emulateMedia({ reducedMotion: "reduce" });
+  await saved.goto("/en/saved?view=routes");
+  await saved.getByRole("link", { name: /Trail to Quiet Plateau/ }).click();
+  await saved.getByRole("link", { name: "Stone Arch", exact: true }).click();
+  const visit = saved.getByRole("button", { name: "Visited", exact: true });
+  await visit.click();
+  await expect(visit).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto(await saved.url());
+  const synced = page.getByRole("button", { name: "Visited", exact: true });
+  await expect(synced).toHaveAttribute("aria-pressed", "true");
+  await visit.click();
+  await expect(synced).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(synced).toHaveAttribute("aria-pressed", "false");
 });

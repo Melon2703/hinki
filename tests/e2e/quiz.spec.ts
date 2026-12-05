@@ -48,7 +48,7 @@ test("the closest route explains the mismatch and preserves its route stop on re
   ).toBeVisible();
   await expect(
     page.getByText(
-      "No exact match. This route takes 2 hr 40 min, compared with your 2-hour limit.",
+      "No exact match. This route takes 2 hr 40 min, compared with your 2-hour limit",
     ),
   ).toBeVisible();
   await page.getByRole("link", { name: /Trail to Quiet Plateau/ }).click();
@@ -68,7 +68,9 @@ test("the closest route explains the mismatch and preserves its route stop on re
     page.getByRole("heading", { name: "Spring Bend" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Back" }).click();
-  await expect(page).toHaveURL(/view=grid&stop=1/);
+  await expect(page).toHaveURL(
+    /\/quiz\/routes\/trail-to-quiet-plateau\?view=grid&stop=1/,
+  );
   await page.getByRole("link", { name: "Back" }).click();
   await expect(
     page.getByRole("heading", { name: "Closest match" }),
@@ -149,4 +151,58 @@ test("quiz options use the shared rebound and Continue animates before moving on
   await expect(
     page.getByRole("heading", { name: "How long per place?" }),
   ).toBeVisible();
+});
+
+test("an exact route opens inside Quiz with its authored stop order", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/en/quiz?kind=route&region=willow-valley&minutes=120&interest=water&step=result",
+  );
+  await expect(
+    page.getByRole("heading", { name: "From Willow Pool to Evening Meadow" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation").getByRole("link", { name: "Quiz" }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Grid view" }).click();
+  await expect(page.getByRole("article").getByRole("heading")).toHaveText([
+    "Willow Pool",
+    "Copper Ridge",
+    "Orchard Wall",
+    "Reed Crossing",
+    "Evening Meadow",
+  ]);
+  await page.getByRole("link", { name: "Willow Pool", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/quiz\/places\/willow-pool/);
+  await page.getByRole("link", { name: "Back" }).click();
+  await expect(page).toHaveURL(
+    /\/en\/quiz\/routes\/willow-to-evening-meadow\?view=grid&stop=0/,
+  );
+  await expect(
+    page.getByRole("heading", { name: "From Willow Pool to Evening Meadow" }),
+  ).toBeVisible();
+});
+
+test("a full day from Tbilisi matches Olya's route and exposes stop maps", async ({
+  page,
+}) => {
+  await page.goto(
+    "/en/quiz?kind=route&region=tbilisi&minutes=930&interest=nature&interest=local-culture&step=result&view=grid",
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "Rabati, Vardzia and Borjomi from Tbilisi",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("article").getByRole("heading")).toHaveText([
+    "Rabati Fortress",
+    "Vardzia",
+    "Ekaterine Spring, Borjomi",
+  ]);
+  await page.getByRole("link", { name: "Vardzia", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Open in Google Maps" }),
+  ).toHaveAttribute("href", /google\.com\/maps\/search\/.*Vardzia/);
 });

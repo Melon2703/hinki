@@ -12,6 +12,8 @@ Development Agent System governs the development process within Hinki's product,
 
 ## Engineering
 
+- For UI design, implementation, or review, follow [Figma–frontend synchronization](docs/technical/design-system.md#figmafrontend-synchronization). Use the Hinki Figma design system as the source of truth. Match approved Figma components and styles exactly, keep recurring patterns consistent across screens in Figma and the frontend, and notify the project owner as soon as any discrepancy is found.
+
 - One Next.js App Router app on Vercel; TypeScript strict, Node 24, pnpm, Supabase typed access and SQL migrations. Consult version-matched framework documentation; preserve any managed Next.js agent-instruction block when generated. Use minimal dependencies and small, independently verifiable feature-oriented changes. No generic framework or unused directories.
 - Published approved catalog only. Preserve stable IDs, source attribution, rights, authored content and ordered stops. Unknown is not verified. Keep mock content isolated and labelled; never publish unapproved content. User collections and progress never mutate catalog.
 - Guest local saves first with durability limitations; cloud accounts and guest import in the final pre-release slice in the [delivery plan](docs/technical/quality-delivery.md#implementation-roadmap-no-schedule-promise). Preserve saves and drafts on failure. Authenticate and authorize every private mutation, enforce RLS/DB constraints and never share-cache private responses. No service secrets in browser.

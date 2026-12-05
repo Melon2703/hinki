@@ -20,8 +20,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           href={`/${other}`}
           hrefLang={other}
           lang={other}
+          aria-label={other === "en" ? "English" : "Русский"}
         >
-          {other === "en" ? "English" : "Русский"}
+          {other === "en" ? "eng" : "рус"}
         </Link>
       </header>
       <div className="home-cards">

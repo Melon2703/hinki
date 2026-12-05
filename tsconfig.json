@@ -21,7 +21,8 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "allowJs": true
+    "allowJs": true,
+    "types": ["@figma/code-connect/figma-types", "node"]
   },
   "include": [
     "next-env.d.ts",

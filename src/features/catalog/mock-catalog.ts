@@ -1,3 +1,10 @@
+import {
+  olyaPlaces,
+  olyaSamtskhe,
+  olyaSamtskheQuizCandidate,
+} from "./editorial/olya-samtskhe";
+import type { GoogleMapsTarget } from "./google-maps-url";
+
 export type Locale = "en" | "ru";
 type Localized = Readonly<Record<Locale, string>>;
 type Terrain = "rock" | "green" | "water";
@@ -7,6 +14,8 @@ export type Place = {
   description: Localized;
   minutes: number;
   terrain: Terrain;
+  mapsTarget?: GoogleMapsTarget;
+  editorial?: boolean;
 };
 
 const place = (
@@ -25,7 +34,7 @@ const place = (
   description: { en: descriptionEn, ru: descriptionRu },
 });
 
-export const places = [
+export const fixturePlaces: readonly Place[] = [
   place(
     "stone-arch",
     "Stone Arch",
@@ -118,21 +127,35 @@ export const places = [
   ),
 ] as const;
 
+export const places: readonly Place[] = [...fixturePlaces, ...olyaPlaces];
+
 export type Route = {
   id: string;
   title: Localized;
   description: Localized;
+  tags: readonly Localized[];
+  departureLabel: Localized;
+  originRegion: string;
+  durationMinutes: number;
   stopIds: readonly string[];
+  editorial?: typeof olyaSamtskhe;
 };
 
-export const routes: readonly Route[] = [
+export const fixtureRoutes: readonly Route[] = [
   {
     id: "trail-to-quiet-plateau",
+    departureLabel: { en: "From Quiet Plateau", ru: "С Тихого плато" },
+    originRegion: "quiet-plateau",
+    durationMinutes: 160,
     title: { en: "Trail to Quiet Plateau", ru: "Тропа к Тихому плато" },
     description: {
       en: "From Stone Arch to the open plateau",
       ru: "От Каменной арки к открытому плато",
     },
+    tags: [
+      { en: "Nature and viewpoints", ru: "Природа и смотровые" },
+      { en: "Walking route", ru: "Пеший маршрут" },
+    ],
     stopIds: [
       "stone-arch",
       "spring",
@@ -143,6 +166,9 @@ export const routes: readonly Route[] = [
   },
   {
     id: "willow-to-evening-meadow",
+    departureLabel: { en: "From Willow Valley", ru: "Из Ивовой долины" },
+    originRegion: "willow-valley",
+    durationMinutes: 115,
     title: {
       en: "From Willow Pool to Evening Meadow",
       ru: "От Ивовой заводи к Вечернему лугу",
@@ -151,6 +177,10 @@ export const routes: readonly Route[] = [
       en: "A sequence of waterside and hillside stops",
       ru: "Остановки у воды и на склонах",
     },
+    tags: [
+      { en: "Nature and waterside stops", ru: "Природа и места у воды" },
+      { en: "Walking route", ru: "Пеший маршрут" },
+    ],
     stopIds: [
       "willow-pool",
       "copper-ridge",
@@ -158,6 +188,27 @@ export const routes: readonly Route[] = [
       "reed-crossing",
       "evening-meadow",
     ],
+  },
+];
+
+export const routes: readonly Route[] = [
+  ...fixtureRoutes,
+  {
+    id: olyaSamtskheQuizCandidate.id,
+    departureLabel: { en: "From Tbilisi", ru: "Из Тбилиси" },
+    originRegion: olyaSamtskheQuizCandidate.originRegion,
+    durationMinutes: olyaSamtskheQuizCandidate.durationMinutes,
+    title: olyaSamtskhe.title,
+    description: {
+      en: "A packed day from Tbilisi",
+      ru: "Насыщенный день из Тбилиси",
+    },
+    tags: [
+      { en: "Nature and local culture", ru: "Природа и местная культура" },
+      { en: "Packed day", ru: "Насыщенный день" },
+    ],
+    stopIds: olyaSamtskheQuizCandidate.placeStopIds,
+    editorial: olyaSamtskhe,
   },
 ];
 
@@ -225,6 +276,8 @@ export function catalogLocale(locale: string): Locale {
 }
 
 export function placeKind(place: Place, locale: Locale) {
+  if (place.editorial && place.terrain === "rock")
+    return locale === "en" ? "Cultural heritage" : "Культурное наследие";
   const categories = {
     rock: { en: "Viewpoint", ru: "Смотровая площадка" },
     water: { en: "Natural spring", ru: "У воды" },

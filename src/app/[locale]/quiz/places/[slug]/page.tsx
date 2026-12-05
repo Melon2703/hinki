@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { catalogLocale, places, routes } from "@/features/catalog/mock-catalog";
 import { PlaceDetail } from "@/features/catalog/place-detail";
-import { matchQuiz } from "@/features/quiz/match-quiz";
-import { quizFixtures } from "@/features/quiz/quiz-catalog";
+import { matchCatalogQuiz } from "@/features/quiz/quiz-catalog";
 import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
 
 export default async function QuizPlace({
@@ -15,7 +14,7 @@ export default async function QuizPlace({
   const run = readQuiz(query);
   const place = places.find(({ id }) => id === slug);
   if (!run || !place) notFound();
-  const result = matchQuiz(run.answers, quizFixtures, "fixtures");
+  const result = matchCatalogQuiz(run.answers);
   const base = `/${locale}/quiz`;
   let back = `${quizStep(base, run.criteria, "result")}#quiz-place-${slug}`;
   if (result.kind === "route") {

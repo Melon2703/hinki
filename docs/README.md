@@ -46,6 +46,7 @@ The shorthand Pxx used by technical documents refers to this map (not later sour
 |---|---|
 | Setup, dependencies, CI | [Architecture](technical/architecture.md), [delivery](technical/quality-delivery.md), [ADRs](technical/adrs.md) |
 | Browse, route/place pages | [Product](product/specification.md), [UX](product/ux.md), [domain](domain.md), [content/data](technical/content-data.md) |
+| Design tokens, shared components, Code Connect | [Design system](technical/design-system.md) |
 | Library, identity, ownership | [Product](product/specification.md), [content/data](technical/content-data.md), [operations](technical/operations.md), [ADRs](technical/adrs.md) |
 | Quiz | [Product](product/specification.md), [matching](product/quiz-matching.md), [technical quiz](technical/product-quiz.md), [evaluation](product/evaluation.md) |
 | Publishing or data changes | [Knowledge](product/knowledge.md), [content/data](technical/content-data.md), [operations](technical/operations.md) |

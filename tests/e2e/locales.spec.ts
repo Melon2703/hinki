@@ -15,11 +15,21 @@ test("Russian is the root fallback and keyboard navigation opens English", async
     page.getByRole("heading", { name: "Маршруты", exact: true }),
   ).toBeVisible();
 
+  await expect(page.getByRole("link", { name: "English" })).toHaveText("eng");
+  await expect(page.getByRole("link", { name: "English" })).toHaveCSS(
+    "width",
+    "48px",
+  );
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "English" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: "Русский" })).toHaveText("рус");
+  await expect(page.getByRole("link", { name: "Русский" })).toHaveCSS(
+    "width",
+    "48px",
+  );
   await expect(
     page.getByRole("heading", { name: "Routes", exact: true }),
   ).toBeVisible();

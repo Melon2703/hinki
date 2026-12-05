@@ -8,7 +8,6 @@ import { Bookmark } from "@/features/library/bookmarks";
 import {
   labels,
   placeKind,
-  routePlaces,
   type Locale,
   type Place,
   type Route,
@@ -56,6 +55,7 @@ export function Shell({
     >
       {!detail && <Flower />}
       <main>{children}</main>
+      <span className="navigation-cutoff" aria-hidden="true" />
       <nav className="capsule" aria-label={t.home}>
         {sections.map((section) => (
           <Link
@@ -99,15 +99,17 @@ export function Heading({ title }: { title: ReactNode }) {
   );
 }
 
-export function Scenery({ terrain }: { terrain: Place["terrain"] }) {
+export function Scenery({ terrain }: { terrain?: Place["terrain"] }) {
   return (
     <span className="scenery" aria-hidden="true">
-      <Image
-        src={`/mimi/${terrain}.png`}
-        alt=""
-        fill
-        sizes="(max-width: 560px) 100vw, 560px"
-      />
+      {terrain && (
+        <Image
+          src={`/mimi/${terrain}.png`}
+          alt=""
+          fill
+          sizes="(max-width: 560px) 100vw, 560px"
+        />
+      )}
     </span>
   );
 }
@@ -119,6 +121,7 @@ export function PlaceCard({
   index,
   carousel = false,
   anchor,
+  transitionName,
 }: {
   place: Place;
   locale: Locale;
@@ -126,10 +129,14 @@ export function PlaceCard({
   index?: number;
   carousel?: boolean;
   anchor?: string;
+  transitionName?: string;
 }) {
   return (
     <article
       id={anchor}
+      style={
+        transitionName ? { viewTransitionName: transitionName } : undefined
+      }
       className={
         carousel
           ? "catalog-card place-card carousel-card"
@@ -138,7 +145,7 @@ export function PlaceCard({
     >
       {carousel ? (
         <>
-          <Scenery terrain={place.terrain} />
+          <Scenery terrain={place.editorial ? undefined : place.terrain} />
           <div className="carousel-copy">
             <h2>
               {place.id === "stone-arch" && locale === "en" ? (
@@ -169,7 +176,7 @@ export function PlaceCard({
             className="card-link"
             aria-label={place.title[locale]}
           >
-            <Scenery terrain={place.terrain} />
+            <Scenery terrain={place.editorial ? undefined : place.terrain} />
             {index !== undefined && (
               <span className="stop-number">
                 {String(index + 1).padStart(2, "0")}
@@ -203,23 +210,34 @@ export function RouteCard({
   locale: Locale;
   href: string;
 }) {
-  const minutes = routePlaces(route).reduce(
-    (total, place) => total + place.minutes,
-    0,
-  );
+  const hours = Math.floor(route.durationMinutes / 60);
+  const minutes = route.durationMinutes % 60;
+  const duration = [
+    hours ? `${hours} ${locale === "en" ? "hr" : "ч"}` : "",
+    minutes || !hours ? `${minutes} ${labels[locale].minute}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const stops = route.stopIds.length;
+  const summary =
+    locale === "en"
+      ? `${stops} ${stops === 1 ? "stop" : "stops"} · ${route.departureLabel.en} · ${duration}`
+      : `Остановок: ${stops} · ${route.departureLabel.ru} · ${duration}`;
   return (
     <article className="catalog-card route-preview">
       <Link className="card-link" href={href}>
         <Scenery
-          terrain={route.id === "trail-to-quiet-plateau" ? "green" : "water"}
+          terrain={
+            route.editorial
+              ? undefined
+              : route.id === "trail-to-quiet-plateau"
+                ? "green"
+                : "water"
+          }
         />
         <div className="card-copy">
           <h2>{route.title[locale]}</h2>
-          <p>
-            {locale === "en"
-              ? `${route.stopIds.length} stops · On foot · ${minutes} min at the stops`
-              : `Остановок: ${route.stopIds.length} · Пешком · ${minutes} мин на остановках`}
-          </p>
+          <p>{summary}</p>
         </div>
       </Link>
       <div className="card-bookmark">

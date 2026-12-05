@@ -13,9 +13,9 @@ import {
   Shell,
 } from "@/features/catalog/presentation";
 import { RouteDetail } from "@/features/catalog/route-detail";
-import { matchQuiz, type MatchReason } from "@/features/quiz/match-quiz";
+import { type MatchReason } from "@/features/quiz/match-quiz";
 import {
-  quizFixtures,
+  matchCatalogQuiz,
   quizInterests,
   quizMinutes,
   quizRegions,
@@ -27,12 +27,12 @@ import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
 import { notFound } from "next/navigation";
 
 const regionalNames = {
-  en: ["Quiet Plateau", "Willow Valley"],
-  ru: ["Тихое плато", "Ивовая долина"],
+  en: ["Quiet Plateau", "Willow Valley", "Tbilisi"],
+  ru: ["Тихое плато", "Ивовая долина", "Тбилиси"],
 };
 const interestNames = {
-  en: ["Views", "Nature", "Water"],
-  ru: ["Виды", "Природа", "Вода"],
+  en: ["Views", "Nature", "Water", "Local culture"],
+  ru: ["Виды", "Природа", "Вода", "Местная культура"],
 };
 
 function duration(minutes: number) {
@@ -98,7 +98,7 @@ export default async function QuizPage({
   if (run && step === "result") {
     const { answers, criteria } = run;
     const edit = quizStep(base, criteria, "interests");
-    const result = matchQuiz(answers, quizFixtures, "fixtures");
+    const result = matchCatalogQuiz(answers);
     const route =
       result.kind === "route"
         ? routes.find(({ id }) => id === result.routeId)
@@ -131,11 +131,11 @@ export default async function QuizPage({
           description={
             searchingRoutes
               ? en
-                ? "You can edit your criteria or look for places instead."
-                : "Можно изменить критерии или поискать места."
+                ? "You can edit your criteria or look for places instead"
+                : "Можно изменить критерии или поискать места"
               : en
-                ? "You can edit your criteria or look for a route instead."
-                : "Можно изменить критерии или поискать маршрут."
+                ? "You can edit your criteria or look for a route instead"
+                : "Можно изменить критерии или поискать маршрут"
           }
         >
           <Link className="primary-action" href={edit}>
@@ -170,7 +170,8 @@ export default async function QuizPage({
       ),
     ]
       .filter(Boolean)
-      .join(" ");
+      .join(" ")
+      .replace(/\.$/, "");
     return (
       <Shell active="quiz" locale={locale} quizLayout={closest}>
         <Heading
@@ -263,11 +264,17 @@ export default async function QuizPage({
   const options =
     step === "region"
       ? [
-          ...quizRegions.map((key, i) => ({
-            key,
-            label: regionalNames[locale][i],
-            icon: i === 0 ? "elevation" : "map",
-          })),
+          ...quizRegions.flatMap((key, i) =>
+            key === "tbilisi" && kind !== "route"
+              ? []
+              : [
+                  {
+                    key,
+                    label: regionalNames[locale][i],
+                    icon: i === 0 ? "elevation" : "map",
+                  },
+                ],
+          ),
           {
             key: "any",
             label: en ? "Any region" : "Любой регион",
@@ -278,17 +285,22 @@ export default async function QuizPage({
         ? [
             ...quizMinutes[kind].map((minutes) => ({
               key: String(minutes),
-              label: en
-                ? minutes < 60
-                  ? `Up to ${minutes} min`
-                  : minutes === 60
-                    ? "Up to 1 hour"
-                    : "Up to 2 hours"
-                : minutes < 60
-                  ? `До ${minutes} мин`
-                  : minutes === 60
-                    ? "До 1 часа"
-                    : "До 2 часов",
+              label:
+                minutes === 930
+                  ? en
+                    ? "Full day"
+                    : "На весь день"
+                  : en
+                    ? minutes < 60
+                      ? `Up to ${minutes} min`
+                      : minutes === 60
+                        ? "Up to 1 hour"
+                        : "Up to 2 hours"
+                    : minutes < 60
+                      ? `До ${minutes} мин`
+                      : minutes === 60
+                        ? "До 1 часа"
+                        : "До 2 часов",
               icon: minutes === 30 ? "duration-30" : "duration",
             })),
             {
@@ -301,7 +313,8 @@ export default async function QuizPage({
             ...quizInterests.map((key, i) => ({
               key,
               label: interestNames[locale][i],
-              icon: i === 0 ? "viewpoint" : key,
+              icon:
+                i === 0 ? "viewpoint" : key === "local-culture" ? "map" : key,
             })),
             {
               key: "any",
@@ -331,8 +344,8 @@ export default async function QuizPage({
           {step === "interests" && (
             <p className="quiz-instructions">
               {en
-                ? "Choose any that apply."
-                : "Можно выбрать несколько вариантов."}
+                ? "Choose any that apply"
+                : "Можно выбрать несколько вариантов"}
             </p>
           )}
         </div>

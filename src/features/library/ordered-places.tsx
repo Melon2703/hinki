@@ -1,5 +1,7 @@
 "use client";
 
+import { motionTiming } from "@/components/motion-timing";
+
 import {
   useEffect,
   useLayoutEffect,
@@ -92,7 +94,7 @@ export function OrderedPlaces({
             { transform: `translateY(${remaining}px)` },
             { transform: "translateY(0)" },
           ],
-          { duration: 240, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
+          motionTiming("--motion-duration-240", "--motion-easing-settle"),
         ),
       ];
     });

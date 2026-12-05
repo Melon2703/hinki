@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { catalogLocale, routes } from "@/features/catalog/mock-catalog";
 import { RouteDetail } from "@/features/catalog/route-detail";
-import { matchQuiz } from "@/features/quiz/match-quiz";
-import { quizFixtures } from "@/features/quiz/quiz-catalog";
+import { matchCatalogQuiz } from "@/features/quiz/quiz-catalog";
 import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
 
 export default async function QuizRoute({
@@ -15,7 +14,7 @@ export default async function QuizRoute({
   const run = readQuiz(query);
   const route = routes.find(({ id }) => id === slug);
   if (!run || !route) notFound();
-  const result = matchQuiz(run.answers, quizFixtures, "fixtures");
+  const result = matchCatalogQuiz(run.answers);
   if (result.kind !== "route" || result.routeId !== slug) notFound();
   const base = `/${locale}/quiz`;
   const back = quizStep(

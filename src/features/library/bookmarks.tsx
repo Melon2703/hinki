@@ -76,7 +76,7 @@ export function Bookmark({
           onClick={changeBookmark}
         >
           <Image
-            src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${saved ? "-saved" : ""}.svg`}
+            src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${saved ? "-saved-grain.svg" : ".svg"}`}
             alt=""
             width={size === "compact" ? 19 : 23}
             height={size === "compact" ? 19 : 23}

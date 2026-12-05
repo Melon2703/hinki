@@ -26,8 +26,8 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
           }
           copy={
             en
-              ? "Check browser storage permissions and try again."
-              : "Проверьте доступ к хранилищу браузера и попробуйте снова."
+              ? "Check browser storage permissions and try again"
+              : "Проверьте доступ к хранилищу браузера и попробуйте снова"
           }
         />
         <button
@@ -46,8 +46,8 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
           title={en ? "No saved routes yet" : "Пока нет сохранённых маршрутов"}
           copy={
             en
-              ? "Tap the bookmark on a route to keep it here."
-              : "Нажмите на закладку в маршруте, чтобы сохранить его здесь."
+              ? "Tap the bookmark on a route to keep it here"
+              : "Нажмите на закладку в маршруте, чтобы сохранить его здесь"
           }
         />
         <Link className="primary-action" href={`/${locale}/routes`}>
