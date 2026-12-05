@@ -12,6 +12,7 @@ export function RouteStops({
   grid,
   selected,
   summary,
+  quizQuery,
 }: {
   locale: Locale;
   slug: string;
@@ -19,10 +20,13 @@ export function RouteStops({
   grid: boolean;
   selected: number;
   summary: string;
+  quizQuery?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(selected);
   const t = labels[locale];
+  const root = `/${locale}${quizQuery === undefined ? "" : "/quiz"}`;
+  const context = quizQuery ? `&${quizQuery}` : "";
   function move(index: number) {
     const container = track.current;
     const child = container?.children[index];
@@ -40,7 +44,7 @@ export function RouteStops({
         <Link
           className="round-action route-switch"
           aria-label={grid ? t.carousel : t.grid}
-          href={`/${locale}/routes/${slug}?view=${grid ? "carousel" : "grid"}&stop=${current}`}
+          href={`${root}/routes/${slug}?view=${grid ? "carousel" : "grid"}&stop=${current}${context}`}
         >
           <Art name={grid ? "carousel" : "grid"} width={24} height={24} />
         </Link>
@@ -93,7 +97,7 @@ export function RouteStops({
             locale={locale}
             index={index}
             carousel={!grid}
-            href={`/${locale}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}`}
+            href={`${root}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}${context}`}
           />
         ))}
       </div>

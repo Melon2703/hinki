@@ -59,6 +59,10 @@ test("switching route views preserves the current carousel stop", async ({
 }) => {
   await page.goto("/en/routes/trail-to-quiet-plateau");
   const track = page.locator(".stop-track");
+  await expect(track.locator(".bookmark-button").first()).toHaveCSS(
+    "background-color",
+    "rgb(237, 243, 253)",
+  );
   await track.evaluate((element) => {
     const third = element.children[2] as HTMLElement;
     element.scrollLeft = third.offsetLeft;
@@ -67,6 +71,12 @@ test("switching route views preserves the current carousel stop", async ({
 
   await page.getByRole("link", { name: "Grid view" }).click();
   await expect(page).toHaveURL(/view=grid&stop=2$/);
+  const gridBookmark = page.locator(".stop-grid .bookmark-button").first();
+  expect(
+    await gridBookmark.evaluate(
+      (button) => getComputedStyle(button, "::before").backgroundColor,
+    ),
+  ).toBe("rgb(237, 243, 253)");
 
   await page.getByRole("link", { name: "Carousel view" }).click();
   await expect(page).toHaveURL(/view=carousel&stop=2$/);

@@ -26,13 +26,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </Link>
       </header>
       <div className="home-cards">
-        <div className="home-card quiz">
+        <Link href={`/${locale}/quiz`} className="home-card quiz">
           <div>
             <h2>{t.quiz}</h2>
             <p>{t.quizCopy}</p>
           </div>
           <Art name="quiz-art" width={70} height={72} />
-        </div>
+        </Link>
         <Link className="home-card places" href={`/${locale}/places`}>
           <div>
             <h2>{t.places}</h2>

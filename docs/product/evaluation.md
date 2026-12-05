@@ -12,9 +12,9 @@ Use ordinary unit, integration and end-to-end tests, deterministic fixtures and 
 | P1-02 | Browse places and route stops | Valid references, shared details, original ordering and attribution |
 | P1-03 | Save, unsave, create/edit personal collection | Correct owner, no duplication/corruption, no mutation of expert content |
 | P1-04 | Quiz matches places | Suitable approved places, reproducible result for same inputs/catalog |
-| P1-05 | Quiz matches a route | Complete existing published route, original content preserved |
+| P1-05 | Quiz matches a route | Complete existing published route, original content preserved. Quiz stays active in the navigation bar when viewing either result type and opening its details. Back returns to the originating result |
 | P1-06 | Hard or unknown critical constraint | Violating/unknown candidate is not falsely presented as verified |
-| P1-07 | No suitable result | Honest empty state; edit answers or browse; no fabricated result |
+| P1-07 | No suitable result | Show the closest published option when no standard match exists, including when no candidate meets all required criteria. Explain unmet or unconfirmed criteria and offer Edit criteria. If no published candidate exists, explain the limitation |
 | P1-08 | Edit quiz answers | New match reflects answers; saved collections unchanged |
 | P1-09 | Failure/retry | Preserve prior valid result, meaningful answers, saved items and progress |
 | P1-10 | Guest sign-in and persistence | Data preservation according to agreed identity/storage contract |

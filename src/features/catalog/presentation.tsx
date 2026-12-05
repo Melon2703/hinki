@@ -1,31 +1,21 @@
+import { Art } from "@/components/art";
+export { Art } from "@/components/art";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { QuizIcon } from "@/features/quiz/quiz-icon";
 import { Bookmark } from "@/features/library/bookmarks";
-import { labels, placeKind, type Locale, type Place } from "./mock-catalog";
+import {
+  labels,
+  placeKind,
+  routePlaces,
+  type Locale,
+  type Place,
+  type Route,
+} from "./mock-catalog";
 
-const sections = ["home", "routes", "places", "saved"] as const;
+const sections = ["home", "routes", "places", "quiz", "saved"] as const;
 type Section = (typeof sections)[number];
-
-export function Art({
-  name,
-  width,
-  height,
-}: {
-  name: string;
-  width: number;
-  height: number;
-}) {
-  return (
-    <Image
-      src={`/mimi/${name}.svg`}
-      alt=""
-      width={width}
-      height={height}
-      unoptimized
-    />
-  );
-}
 
 export function Flower({ clipped = false }: { clipped?: boolean }) {
   return (
@@ -45,15 +35,21 @@ export function Shell({
   active,
   children,
   detail = false,
+  tinted = false,
 }: {
   locale: Locale;
   active: Section;
   children: ReactNode;
   detail?: boolean;
+  tinted?: boolean;
 }) {
   const t = labels[locale];
   return (
-    <div className={detail ? "shell detail-shell" : "shell"}>
+    <div
+      className={
+        detail ? "shell detail-shell" : tinted ? "shell quiz-shell" : "shell"
+      }
+    >
       {!detail && <Flower />}
       <main>{children}</main>
       <nav className="capsule" aria-label={t.home}>
@@ -64,11 +60,15 @@ export function Shell({
             aria-label={t[section]}
             aria-current={active === section ? "page" : undefined}
           >
-            <Art
-              name={active === section ? `${section}-active` : section}
-              width={active === section ? 48 : 24}
-              height={active === section ? 48 : 24}
-            />
+            {section === "quiz" ? (
+              <QuizIcon name="compass" active={active === "quiz"} />
+            ) : (
+              <Art
+                name={active === section ? `${section}-active` : section}
+                width={active === section ? 48 : 24}
+                height={active === section ? 48 : 24}
+              />
+            )}
           </Link>
         ))}
       </nav>
@@ -108,15 +108,18 @@ export function PlaceCard({
   href,
   index,
   carousel = false,
+  anchor,
 }: {
   place: Place;
   locale: Locale;
   href: string;
   index?: number;
   carousel?: boolean;
+  anchor?: string;
 }) {
   return (
     <article
+      id={anchor}
       className={
         carousel
           ? "catalog-card place-card carousel-card"
@@ -180,3 +183,35 @@ export function PlaceCard({
 }
 
 export { placeKind } from "./mock-catalog";
+
+export function RouteCard({
+  route,
+  locale,
+  href,
+}: {
+  route: Route;
+  locale: Locale;
+  href: string;
+}) {
+  const minutes = routePlaces(route).reduce(
+    (total, place) => total + place.minutes,
+    0,
+  );
+  return (
+    <article className="catalog-card route-preview">
+      <Link className="card-link" href={href}>
+        <Scenery
+          terrain={route.id === "trail-to-quiet-plateau" ? "green" : "water"}
+        />
+        <div className="card-copy">
+          <h2>{route.title[locale]}</h2>
+          <p>
+            {locale === "en"
+              ? `${route.stopIds.length} stops · On foot · ${minutes} min at the stops`
+              : `Остановок: ${route.stopIds.length} · Пешком · ${minutes} мин на остановках`}
+          </p>
+        </div>
+      </Link>
+    </article>
+  );
+}

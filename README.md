@@ -9,9 +9,9 @@ Georgia-first travel discovery grounded in Olya's approved local expertise. Phas
 | Product specification | v0.4.0 EN (behavior unchanged by repository reorganization) |
 | Technical design | v0.2.0. The local catalog schema and guest flow have been verified |
 | Repository documentation | Consolidation 1.0 · 2026-12-02 |
-| Application | Browse & Save is implemented and verified locally with 10 places and two routes |
+| Application | Browse & Save, guest collections and Quiz Matching run locally with fictional content |
 | Active phase | Phase 1 — Free Travel Discovery |
-| Next planned slice | Quiz Matching |
+| Next planned slice | Product Integration, with quiz relevance and usability validation still open |
 
 ## Binding scope
 
@@ -30,10 +30,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Russian](http://localhost:3000/ru) or [English](http://localhost:3000/en). Browse & Save runs independently of the database with 10 fictional places and two routes. Bookmarks stay in the current browser. The local SQL seed mirrors the catalog for database tests.
+Open [Russian](http://localhost:3000/ru) or [English](http://localhost:3000/en). Browse & Save runs independently of the database with 10 fictional places and two routes. Bookmarks stay in the current browser. Open the Quiz tab to try the same fictional catalog through place and route matching. The local SQL seed mirrors the catalog for database tests.
 
 ```sh
 pnpm check
+pnpm test:unit
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
@@ -62,4 +63,4 @@ The product defines behavior, technical design defines implementation, and histo
 
 ## Next action
 
-See the [Browse & Save work record](docs/work/browse-and-save.md) for the verified local flow, current designs, and remaining release work. Guest collection creation, membership, and ordering are implemented locally. [Quiz Matching](docs/technical/quality-delivery.md) is next. Optional sign-in and guest library import are planned for the final pre-release slice. Published catalog integration remains open.
+See the [Browse & Save work record](docs/work/browse-and-save.md) for the verified local flow, current designs, and remaining release work. Guest collection creation, membership, and ordering are implemented locally. [Quiz Matching](docs/technical/quality-delivery.md) runs on fixtures. Product Integration is next in the delivery plan. Optional sign-in and guest library import are planned for the final pre-release slice. Published catalog integration remains open.

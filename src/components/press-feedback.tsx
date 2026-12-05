@@ -19,7 +19,9 @@ export function PressFeedback() {
     motion.animation.cancel();
     if (motion.destination !== pathname || typeof elapsed !== "number") return;
 
-    const icon = document.querySelector('.capsule [aria-current="page"] img');
+    const icon = document.querySelector(
+      '.capsule [aria-current="page"] > img, .capsule [aria-current="page"] > [data-nav-icon]',
+    );
     if (!icon) return;
     for (const animation of icon.getAnimations()) {
       if (
@@ -54,12 +56,16 @@ export function PressFeedback() {
     function respond(event: MouseEvent) {
       if (replaying || event.defaultPrevented) return;
       if (reducedMotion.matches || !(event.target instanceof Element)) return;
-      const control = event.target.closest("button:enabled, a[href]");
+      const control = event.target.closest(
+        "button:enabled, a[href], input[data-press-feedback]:enabled",
+      );
       if (!control || control.closest("[data-suppress-card-click]")) return;
       const inNavbar = control.matches(".capsule a");
       const surface = control.matches(".card-link, .saved-row > a")
         ? (control.closest(".catalog-card, .saved-row") ?? control)
-        : control;
+        : control instanceof HTMLInputElement
+          ? (control.closest("label") ?? control)
+          : control;
       const style = getComputedStyle(control);
       if (style.getPropertyValue("--press-feedback").trim() !== "enabled")
         return;

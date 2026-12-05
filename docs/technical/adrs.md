@@ -44,7 +44,7 @@ All decisions apply exclusively to Phase 1. Status is design status, not impleme
 
 ## T-06 — Pure deterministic quiz and original route selection
 - **Status:** Accepted on method; question policy, scoring and caps Provisional. **Context/requirements:** D424–425, O05–07, P02/P05. Complete route means existing authored route as working product interpretation.
-- **Decision:** Explicit result type; typed answers, strict eligibility filters, interest overlap count and stable tie-break; one original route or up to five places, no match honestly.
+- **Decision:** Explicit result type; typed answers, strict eligibility filters, interest overlap count and stable tie-break; one original route or up to five places. When no standard match exists, show one published alternative with explicit discrepancies.
 - **Alternatives:** Filter-only (baseline to compare), weighted scoring/rules engine, route solver, automated result-type choice. Added sophistication requires evidence; novel assembly out of active scope.
 - **Rationale/trade-offs:** Predictable, testable, fast; relies on catalog coverage/taxonomy, equal-score ordering not evidence of quality.
 - **Consequences/risks:** Unknown critical fact fails; no actual date feasibility promise; content gaps surfaced not fabricated. Revisit only based on expert and user evidence.

@@ -118,7 +118,7 @@ export const places = [
   ),
 ] as const;
 
-type Route = {
+export type Route = {
   id: string;
   title: Localized;
   description: Localized;
