@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #faf8f2;
-  --color-ink: #242d25;
+  --color-canvas: #f4f7fe;
+  --color-ink: #000;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-family: Poppins, system-ui, sans-serif;
 }
 
 :focus-visible {
@@ -15,13 +16,12 @@ body {
   outline-offset: 4px;
 }
 
-body {
-  background: #f4f7fe;
-  color: #171717;
-  font-family: Poppins, system-ui, sans-serif;
-}
 .shell {
   --shell-width: 390px;
+  --page-gutter: 29px;
+  --wordmark-top-inset: 5px;
+  --detail-action-size: 44px;
+  --detail-icon-size: 20px;
   --capsule-height: 62px;
   --capsule-bottom: max(31px, env(safe-area-inset-bottom));
   position: relative;
@@ -47,7 +47,7 @@ body {
 .shell > main {
   position: relative;
   z-index: 1;
-  padding: 29px 29px 112px;
+  padding: var(--page-gutter) var(--page-gutter) 112px;
 }
 .flower {
   position: absolute;
@@ -67,10 +67,12 @@ body {
   gap: 12px;
 }
 .home-heading {
+  align-items: flex-start;
   min-height: 43px;
   margin-bottom: 31px;
 }
 .language {
+  align-self: center;
   font-size: 0.8rem;
   padding: 8px;
   background: white;
@@ -120,7 +122,8 @@ body {
   margin-bottom: 15px;
 }
 .wordmark {
-  margin-bottom: 14px;
+  display: block;
+  padding-top: var(--wordmark-top-inset);
 }
 h1 {
   font-size: clamp(1.8rem, 7.5vw, 2.5rem);
@@ -227,7 +230,7 @@ h1 {
   cursor: pointer;
 }
 .library-icon-action,
-.catalog-list > .place-card .bookmark-button {
+.catalog-list > :is(.place-card, .route-preview) .bookmark-button {
   --action-fill: transparent;
 }
 .round-action:disabled {
@@ -419,8 +422,8 @@ h1 {
 .screen-heading {
   gap: 0;
 }
-.wordmark {
-  margin: 6px 0 36px;
+.screen-heading .wordmark {
+  margin-bottom: 37px;
 }
 .home-heading {
   margin-bottom: 32px;
@@ -439,10 +442,16 @@ h1 {
 .catalog-card .card-copy p {
   font-size: 11px;
 }
-.catalog-list > .place-card .card-copy {
-  min-height: 54px;
+.catalog-list > :is(.place-card, .route-preview) .card-copy {
+  align-content: center;
+  min-height: 80px;
+  padding: 13px 61px 15px 18px;
+  gap: 4px;
 }
-.catalog-list > .place-card .card-bookmark {
+.catalog-list > .place-card .card-copy p {
+  font-weight: 500;
+}
+.catalog-list > :is(.place-card, .route-preview) .card-bookmark {
   bottom: 5px;
 }
 .bookmark-compact {
@@ -475,21 +484,19 @@ h1 {
   font-size: 12px;
   font-weight: 500;
 }
-.route-switch {
-  position: absolute;
-  right: 29px;
-  top: 112px;
-  width: 48px;
-  height: 48px;
+.route-detail-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
 }
 .shell:has(.route-options) .screen-heading h1 {
-  width: calc(100% - 63px);
   min-height: 84px;
   font-size: clamp(29px, 10vw, 39px);
   line-height: 1.06;
 }
 .shell:has(.route-options) .wordmark {
-  margin-bottom: 28px;
+  margin-bottom: 29px;
 }
 .stop-track {
   margin-right: -29px;
@@ -713,9 +720,6 @@ button.primary-action {
 .route-preview .scenery {
   height: 154px;
 }
-.route-preview .card-copy {
-  padding: 13px 18px 15px;
-}
 .route-preview .card-copy h2 {
   font-size: 20px;
 }
@@ -725,7 +729,6 @@ button.primary-action {
 
 .place-title-row {
   position: relative;
-  --place-action-size: 48px;
   --place-action-gap: 8px;
 }
 .place-actions {
@@ -735,30 +738,51 @@ button.primary-action {
   pointer-events: none;
 }
 .place-back,
+.place-visit,
 .place-bookmark {
+  position: absolute;
+  top: calc(-1 * var(--sheet-content-top) - var(--detail-action-size) / 2);
   pointer-events: auto;
 }
 .place-back {
-  position: fixed;
-  top: 24px;
-  left: max(29px, calc((100% - var(--shell-width)) / 2 + 29px));
+  left: 0;
+}
+.place-visit {
+  left: calc(50% - var(--detail-action-size) / 2);
 }
 .place-bookmark {
-  position: absolute;
-  top: calc(-1 * var(--sheet-content-top) - var(--place-action-size) / 2);
   right: 0;
 }
-.place-actions[data-docked] :is(.place-back, .place-bookmark) {
-  position: absolute;
-  top: calc(50% - var(--place-action-size) / 2);
+.place-actions[data-docked] :is(.place-back, .place-visit, .place-bookmark) {
+  top: calc(50% - var(--detail-action-size) / 2);
 }
 .place-actions[data-docked] .place-back {
   left: auto;
-  right: calc(var(--place-action-size) + var(--place-action-gap));
+  right: calc(var(--detail-action-size) + var(--place-action-gap));
 }
-.place-actions .round-action {
-  width: var(--place-action-size);
-  height: var(--place-action-size);
+.place-actions[data-docked][data-visit-enabled] .place-back {
+  right: calc(2 * (var(--detail-action-size) + var(--place-action-gap)));
+}
+.place-actions[data-docked] .place-visit {
+  left: auto;
+  right: calc(var(--detail-action-size) + var(--place-action-gap));
+}
+.place-title-row:has(.place-actions[data-docked][data-visit-enabled]) h1 {
+  max-width: min(
+    calc(100% - 3 * (var(--detail-action-size) + var(--place-action-gap))),
+    208px
+  );
+}
+:is(.place-actions, .route-detail-actions, .route-page-actions) .round-action {
+  width: var(--detail-action-size);
+  height: var(--detail-action-size);
+}
+
+:is(.place-actions, .route-detail-actions, .route-page-actions)
+  .round-action
+  img {
+  width: var(--detail-icon-size);
+  height: var(--detail-icon-size);
 }
 
 .shell:has(.library-top) {
@@ -775,10 +799,6 @@ button.primary-action {
 
 .library-top {
   height: 71px;
-}
-
-.library-wordmark {
-  padding-top: 5px;
 }
 
 .library-content,
@@ -813,7 +833,7 @@ button.primary-action {
 
 .library-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1019,10 +1039,6 @@ button.primary-action {
   }
 }
 
-.quiz-shell {
-  background: #f4f7fe;
-}
-
 .quiz-icon,
 .quiz-icon-canvas {
   display: block;
@@ -1070,15 +1086,22 @@ button.primary-action {
 }
 
 .quiz-content,
-.quiz-options,
-.quiz-form {
+.quiz-options {
   display: grid;
+  gap: 12px;
+}
+
+.quiz-content {
+  gap: 16px;
+}
+
+.quiz-form {
   gap: 12px;
 }
 
 .quiz-content h2 {
   margin: 0;
-  color: #171717;
+  color: var(--color-ink);
   font-size: clamp(28px, 9.5vw, 37px);
   font-weight: 700;
   line-height: 1.11;
@@ -1090,6 +1113,7 @@ button.primary-action {
   color: #494949;
   font-size: 11px;
   font-weight: 500;
+  line-height: 15px;
 }
 
 .quiz-instructions,
@@ -1120,7 +1144,7 @@ button.primary-action {
   border: 1px solid #ccd9ef;
   border-radius: 23px;
   background: white;
-  color: #171717;
+  color: var(--color-ink);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1151,4 +1175,73 @@ button.primary-action {
 
 .quiz-form button.quiz-continue {
   margin-top: auto;
+}
+
+.place-list {
+  gap: 11px;
+}
+
+main:has(> .place-list) .screen-heading {
+  margin-bottom: 11px;
+}
+
+main:has(> .place-list) .screen-heading h1 {
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+main:has(> .place-list) .screen-heading .wordmark,
+.quiz-shell .screen-heading .wordmark {
+  margin-bottom: 30px;
+}
+
+.quiz-shell .screen-heading h1 {
+  font-size: clamp(32px, 10vw, 39px);
+  line-height: 1.077;
+  letter-spacing: -1.25px;
+}
+
+.quiz-shell .screen-heading {
+  margin-bottom: 16px;
+}
+
+.quiz-shell main:has(.quiz-progress) .screen-heading {
+  margin-bottom: 12px;
+}
+
+.quiz-message {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-state .primary-action {
+  margin-top: 0;
+}
+
+.route-page-actions {
+  position: absolute;
+  top: 29px;
+  right: 29px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.saved-mark-actions {
+  display: flex;
+  align-items: center;
+}
+
+.saved-mark-actions .library-icon-action img {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+}
+
+.saved-route-complete {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
 }

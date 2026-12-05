@@ -18,7 +18,9 @@ export default async function Saved({
       ? "new"
       : query.view === "collections"
         ? "collections"
-        : "places";
+        : query.view === "routes"
+          ? "routes"
+          : "places";
 
   return (
     <Shell active="saved" locale={locale}>

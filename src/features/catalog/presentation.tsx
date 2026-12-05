@@ -35,19 +35,23 @@ export function Shell({
   active,
   children,
   detail = false,
-  tinted = false,
+  quizLayout = false,
 }: {
   locale: Locale;
   active: Section;
   children: ReactNode;
   detail?: boolean;
-  tinted?: boolean;
+  quizLayout?: boolean;
 }) {
   const t = labels[locale];
   return (
     <div
       className={
-        detail ? "shell detail-shell" : tinted ? "shell quiz-shell" : "shell"
+        detail
+          ? "shell detail-shell"
+          : quizLayout
+            ? "shell quiz-shell"
+            : "shell"
       }
     >
       {!detail && <Flower />}
@@ -77,13 +81,19 @@ export function Shell({
   );
 }
 
+export function Wordmark() {
+  return (
+    <span className="wordmark">
+      <Art name="mimi" width={67} height={27} />
+      <span className="sr-only">mimi</span>
+    </span>
+  );
+}
+
 export function Heading({ title }: { title: ReactNode }) {
   return (
     <header className="screen-heading">
-      <div className="wordmark">
-        <Art name="mimi" width={67} height={27} />
-        <span className="sr-only">mimi</span>
-      </div>
+      <Wordmark />
       <h1>{title}</h1>
     </header>
   );
@@ -212,6 +222,9 @@ export function RouteCard({
           </p>
         </div>
       </Link>
+      <div className="card-bookmark">
+        <Bookmark id={route.id} locale={locale} kind="route" size="compact" />
+      </div>
     </article>
   );
 }

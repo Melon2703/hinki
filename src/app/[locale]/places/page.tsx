@@ -8,7 +8,7 @@ export default async function Places({
   return (
     <Shell active="places" locale={locale}>
       <Heading title={labels[locale].places} />
-      <div className="catalog-list">
+      <div className="catalog-list place-list">
         {places.map((place) => (
           <PlaceCard
             key={place.id}

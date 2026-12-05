@@ -7,15 +7,21 @@ export function PlaceDetail({
   place,
   back,
   inQuiz = false,
+  fromSaved = false,
 }: {
   locale: Locale;
   place: Place;
   back: string;
   inQuiz?: boolean;
+  fromSaved?: boolean;
 }) {
   const t = labels[locale];
   return (
-    <Shell detail active={inQuiz ? "quiz" : "places"} locale={locale}>
+    <Shell
+      detail
+      active={inQuiz ? "quiz" : fromSaved ? "saved" : "places"}
+      locale={locale}
+    >
       <div className="place-hero">
         <Scenery terrain={place.terrain} />
       </div>
@@ -34,7 +40,12 @@ export function PlaceDetail({
                 place.title[locale]
               )}
             </h1>
-            <PlaceActions back={back} id={place.id} locale={locale} />
+            <PlaceActions
+              back={back}
+              id={place.id}
+              locale={locale}
+              canMarkVisited={fromSaved && !inQuiz}
+            />
           </div>
           <p className="place-category">{placeKind(place, locale)}</p>
           <p className="place-description">{place.description[locale]}</p>

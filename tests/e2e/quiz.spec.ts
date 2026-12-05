@@ -47,7 +47,9 @@ test("the closest route explains the mismatch and preserves its route stop on re
     page.getByRole("heading", { name: "Closest match" }),
   ).toBeVisible();
   await expect(
-    page.getByText("It takes 160 min, compared with your 120-minute limit."),
+    page.getByText(
+      "No exact match. This route takes 2 hr 40 min, compared with your 2-hour limit.",
+    ),
   ).toBeVisible();
   await page.getByRole("link", { name: /Trail to Quiet Plateau/ }).click();
   await expect(

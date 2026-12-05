@@ -42,7 +42,7 @@ Use Vitest for pure matching/validation/reducer and sync component tests; Playwr
 | 1 Browse and Save | Small mock catalog, public route/place lists/details, ordered stops, guest-local bookmark and simple saved list; acceptance P1-01,02, relevant 03,09,11,12,13. |
 | 2 Personal Collections | Guest collection CRUD/reorder, saved routes and public sharing where applicable; guest persistence checks. |
 | 3 Quiz Matching | Explicit result type, structured answers, deterministic filtering/ranking, shared result views, no-match/retry; X03/04 and P1-04–08. |
-| 4 Product Integration | Home/navigation polish, manual Active Trip, feedback, language and accessibility; recents only with demonstrated need; X08. |
+| 4 Product Integration | Saved-based route bookmarks and manual place visit marks, feedback, language and accessibility. Home/navigation polish deferred by the owner. X08. |
 | 5 Real Content and Closed Pilot | Rights and Olya approval, manually reviewed translations/facts, production safeguards, analytics consent, actual usability/coverage and perf, support/recovery; X05/06/07. |
 | 6 Identity and Guest Import | Optional sign-in, account profile, cloud library sync, explicit guest bookmark and collection import, account export/delete and ownership tests; X02/07. Final pre-release slice. |
 | 7 Public Free Release | Gate review; published basic authored routes permanently free, both quiz types, collections, account/guest contract, no AI. Phase 2 requires separate authorization. |

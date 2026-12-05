@@ -15,10 +15,25 @@ export default async function PlacePage({
     (item) => item.id === query.route && item.stopIds.includes(slug),
   );
   const fallback = query.from === "saved" ? "saved" : "places";
+  const fromSavedRoute = Boolean(route && query.from === "saved-route");
+  const collection =
+    query.from === "collection" && typeof query.collection === "string"
+      ? query.collection
+      : undefined;
   const back = route
-    ? `/${locale}/routes/${route.id}?view=${query.view === "grid" ? "grid" : "carousel"}&stop=${route.stopIds.indexOf(slug)}`
-    : typeof query.collection === "string" && query.from === "collection"
-      ? `/${locale}/saved?view=collections&collection=${encodeURIComponent(query.collection)}`
+    ? `/${locale}/routes/${route.id}?view=${query.view === "grid" ? "grid" : "carousel"}&stop=${route.stopIds.indexOf(slug)}${fromSavedRoute ? "&from=saved" : ""}`
+    : collection !== undefined
+      ? `/${locale}/saved?view=collections&collection=${encodeURIComponent(collection)}`
       : `/${locale}/${fallback}`;
-  return <PlaceDetail locale={locale} place={place} back={back} />;
+  return (
+    <PlaceDetail
+      locale={locale}
+      place={place}
+      back={back}
+      fromSaved={
+        fromSavedRoute ||
+        (!route && (query.from === "saved" || collection !== undefined))
+      }
+    />
+  );
 }

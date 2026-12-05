@@ -11,7 +11,7 @@ export function RouteDetail({
 }: {
   locale: Locale;
   route: Route;
-  query: { view?: unknown; stop?: unknown };
+  query: { view?: unknown; stop?: unknown; from?: unknown };
   quiz?: { criteria: string; back: string };
 }) {
   const stops = routePlaces(route);
@@ -32,16 +32,24 @@ export function RouteDetail({
       : grid
         ? "По порядку"
         : `Пешком · ${minutes} мин на остановках`;
+  const fromSaved = !quiz && query.from === "saved";
+  const back =
+    quiz?.back ?? (fromSaved ? `/${locale}/saved?view=routes` : undefined);
   return (
-    <Shell active={quiz ? "quiz" : "routes"} locale={locale}>
-      {quiz && (
-        <Link
-          href={quiz.back}
-          className="round-action quiz-back"
-          aria-label={labels[locale].back}
-        >
-          <Art name="back" width={24} height={24} />
-        </Link>
+    <Shell
+      active={quiz ? "quiz" : fromSaved ? "saved" : "routes"}
+      locale={locale}
+    >
+      {back && (
+        <div className="route-page-actions">
+          <Link
+            href={back}
+            className="round-action"
+            aria-label={labels[locale].back}
+          >
+            <Art name="back" width={20} height={20} />
+          </Link>
+        </div>
       )}
       <Heading
         title={
@@ -64,6 +72,7 @@ export function RouteDetail({
         grid={grid}
         selected={selected}
         quizQuery={quiz?.criteria}
+        fromSaved={fromSaved}
         summary={`${count} · ${routeInfo}`}
       />
     </Shell>

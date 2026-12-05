@@ -1,26 +1,25 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { catalogLocale, labels } from "@/features/catalog/mock-catalog";
-import { Heading, Shell } from "@/features/catalog/presentation";
+import { catalogLocale } from "@/features/catalog/mock-catalog";
+import { QuizState } from "@/features/quiz/quiz-state";
 
 export default function QuizError({ reset }: { reset: () => void }) {
   const locale = catalogLocale(usePathname().split("/")[1]);
   const en = locale === "en";
   return (
-    <Shell active="quiz" locale={locale} tinted>
-      <Heading title={labels[locale].quiz} />
-      <h2>
-        {en ? "Results couldn’t load" : "Не удалось загрузить результаты"}
-      </h2>
-      <p>
-        {en
-          ? "You can try again with the same answers."
-          : "Можно повторить подбор с теми же ответами."}
-      </p>
+    <QuizState
+      locale={locale}
+      title={en ? "Results couldn’t load" : "Не удалось загрузить результаты"}
+      description={
+        en
+          ? "Your answers are saved for this attempt."
+          : "Ваши ответы сохранены для этой попытки."
+      }
+    >
       <button className="primary-action" type="button" onClick={reset}>
         {en ? "Try again" : "Попробовать ещё раз"}
       </button>
-    </Shell>
+    </QuizState>
   );
 }

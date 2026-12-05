@@ -2,61 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { labels, places, type Locale } from "@/features/catalog/mock-catalog";
 
 import { LibraryEmpty } from "./library-empty";
 import { PlaceRowCopy } from "./place-row-copy";
 import { RemoveAction } from "./remove-action";
 
-const key = "mimi:mock-bookmarks:v1";
-const event = "mimi:bookmarks";
-const storageError = "!";
-const ids = new Set(places.map((place) => place.id));
-
-function read() {
-  try {
-    return localStorage.getItem(key) ?? "[]";
-  } catch {
-    return storageError;
-  }
-}
-
-function subscribe(update: () => void) {
-  window.addEventListener(event, update);
-  window.addEventListener("storage", update);
-  return () => {
-    window.removeEventListener(event, update);
-    window.removeEventListener("storage", update);
-  };
-}
-
-function decode(value: string | null) {
-  if (value === null || value === storageError) return null;
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (
-      !Array.isArray(parsed) ||
-      !parsed.every((id): id is string => typeof id === "string")
-    )
-      return null;
-    return [...new Set(parsed.filter((id) => ids.has(id)))];
-  } catch {
-    return null;
-  }
-}
+import { libraryMarks, useLibraryMarks } from "./library-marks";
+import { VisitButton } from "./visit-button";
 
 export function useSavedPlaceIds() {
-  const snapshot = useSyncExternalStore(subscribe, read, () => null);
-  return snapshot === null ? undefined : decode(snapshot);
+  return useLibraryMarks("place");
 }
 
-export function retrySavedPlaces() {
-  window.dispatchEvent(new Event(event));
-}
-
+export const retrySavedPlaces = libraryMarks.place.refresh;
 export function readSavedPlaceIds() {
-  return decode(read());
+  return libraryMarks.place.decode(libraryMarks.place.read());
 }
 
 export function Bookmark({
@@ -64,27 +26,34 @@ export function Bookmark({
   locale,
   size = "standard",
   removeOnly = false,
+  kind = "place",
 }: {
   id: string;
   locale: Locale;
   size?: "compact" | "standard" | "hero";
   removeOnly?: boolean;
+  kind?: "place" | "route";
 }) {
-  const snapshot = useSyncExternalStore(subscribe, read, () => null);
-  const saved = decode(snapshot)?.includes(id) ?? false;
+  const marks = useLibraryMarks(kind);
+  const saved = marks?.includes(id) ?? false;
   const [failed, setFailed] = useState(false);
   const t = labels[locale];
+  const saveLabel =
+    kind === "place"
+      ? t.save
+      : locale === "en"
+        ? "Save route"
+        : "Сохранить маршрут";
+  const removeLabel =
+    kind === "place"
+      ? t.remove
+      : locale === "en"
+        ? "Remove saved route"
+        : "Убрать сохранённый маршрут";
   function changeBookmark() {
     try {
-      const current = readSavedPlaceIds();
-      if (!current) throw new Error("Storage unavailable");
-      const next =
-        removeOnly || current.includes(id)
-          ? current.filter((entry) => entry !== id)
-          : [...current, id];
-      localStorage.setItem(key, JSON.stringify(next));
+      libraryMarks[kind].toggle(id, removeOnly);
       setFailed(false);
-      retrySavedPlaces();
     } catch {
       setFailed(true);
     }
@@ -93,17 +62,17 @@ export function Bookmark({
     <span className="bookmark-control">
       {removeOnly ? (
         <RemoveAction
-          label={t.remove}
+          label={removeLabel}
           onClick={changeBookmark}
-          disabled={snapshot === null}
+          disabled={marks === undefined}
         />
       ) : (
         <button
           type="button"
           className={`round-action bookmark-button bookmark-${size}`}
           aria-pressed={saved}
-          aria-label={saved ? t.remove : t.save}
-          disabled={snapshot === null}
+          aria-label={saved ? removeLabel : saveLabel}
+          disabled={marks === undefined}
           onClick={changeBookmark}
         >
           <Image
@@ -125,14 +94,9 @@ export function Bookmark({
 }
 
 export function SavedPlaces({ locale }: { locale: Locale }) {
-  const snapshot = useSyncExternalStore(subscribe, read, () => null);
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    if (retry) retrySavedPlaces();
-  }, [retry]);
-  const saved = decode(snapshot);
+  const saved = useSavedPlaceIds();
   const t = labels[locale];
-  if (snapshot === null) return <div aria-busy="true" />;
+  if (saved === undefined) return <div aria-busy="true" />;
   if (!saved)
     return (
       <>
@@ -149,7 +113,7 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
             ? "Check browser storage permissions and try again"
             : "Проверьте доступ к хранилищу браузера и попробуйте снова"}
         </p>
-        <button className="primary-action" onClick={() => setRetry(retry + 1)}>
+        <button className="primary-action" onClick={retrySavedPlaces}>
           {locale === "en" ? "Try again" : "Повторить"}
         </button>
         <Link className="secondary-action" href={`/${locale}/places`}>
@@ -178,11 +142,19 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
       {places
         .filter((place) => saved.includes(place.id))
         .map((place) => (
-          <li className="saved-row" key={place.id}>
+          <li className="saved-row saved-place-row" key={place.id}>
             <Link href={`/${locale}/places/${place.id}?from=saved`}>
               <PlaceRowCopy place={place} locale={locale} />
             </Link>
-            <Bookmark id={place.id} locale={locale} removeOnly />
+            <div className="saved-mark-actions">
+              <VisitButton
+                id={place.id}
+                locale={locale}
+                title={place.title[locale]}
+                compact
+              />
+              <Bookmark id={place.id} locale={locale} removeOnly />
+            </div>
           </li>
         ))}
     </ul>

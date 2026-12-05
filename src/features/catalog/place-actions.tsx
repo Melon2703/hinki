@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { VisitButton } from "@/features/library/visit-button";
 import { Bookmark } from "@/features/library/bookmarks";
 import { labels, type Locale } from "./mock-catalog";
 import { Art } from "./presentation";
@@ -10,10 +11,12 @@ export function PlaceActions({
   back,
   id,
   locale,
+  canMarkVisited,
 }: {
   back: string;
   id: string;
   locale: Locale;
+  canMarkVisited: boolean;
 }) {
   const layer = useRef<HTMLDivElement>(null);
 
@@ -21,7 +24,7 @@ export function PlaceActions({
     const controls = layer.current;
     const sheet = controls?.closest(".place-sheet");
     const buttons = controls?.querySelectorAll<HTMLElement>(
-      ".place-back, .place-bookmark",
+      ".place-back, .place-visit, .place-bookmark",
     );
     if (!controls || !sheet || !buttons?.length) return;
 
@@ -72,7 +75,11 @@ export function PlaceActions({
   }, []);
 
   return (
-    <div className="place-actions" ref={layer}>
+    <div
+      className="place-actions"
+      data-visit-enabled={canMarkVisited || undefined}
+      ref={layer}
+    >
       <Link
         className="round-action place-back"
         href={back}
@@ -80,6 +87,11 @@ export function PlaceActions({
       >
         <Art name="back" width={24} height={24} />
       </Link>
+      {canMarkVisited && (
+        <div className="place-visit">
+          <VisitButton id={id} locale={locale} />
+        </div>
+      )}
       <div className="place-bookmark">
         <Bookmark id={id} locale={locale} size="hero" />
       </div>

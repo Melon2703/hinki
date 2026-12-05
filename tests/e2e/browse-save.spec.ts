@@ -18,6 +18,18 @@ test("the fictional catalog has ten places and two routes", async ({
   expect((await request.get("/en/routes/missing-route")).status()).toBe(404);
 });
 
+test("place and route cards use the original route card spacing", async ({
+  page,
+}) => {
+  for (const section of ["places", "routes"]) {
+    await page.goto(`/en/${section}`);
+    const copy = page.locator(".catalog-list .card-copy").first();
+    await expect(copy).toHaveCSS("padding", "13px 61px 15px 18px");
+    await expect(copy).toHaveCSS("min-height", "80px");
+    await expect(copy).toHaveCSS("gap", "4px");
+  }
+});
+
 test("a guest can browse, return to a stop, save, reload and remove a bookmark", async ({
   page,
 }) => {
@@ -102,14 +114,15 @@ test("failed writes do not report a successful save", async ({ page }) => {
   ).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the flower stays attached to the sheet and both actions move beside the title", async ({
+test("the flower and all three actions stay attached to the sheet and dock beside the title", async ({
   page,
 }) => {
-  await page.goto("/en/places/stone-arch");
+  await page.goto("/en/places/stone-arch?from=saved");
   const flower = page.locator(".flower-clip");
   const sheet = page.locator(".place-sheet");
   const back = page.getByRole("link", { name: "Back" });
   const bookmark = page.getByRole("button", { name: "Save place" });
+  const visited = page.getByRole("button", { name: "Visited", exact: true });
   const title = page.getByRole("heading", { level: 1 });
   const box = async (selector: typeof flower) =>
     (await selector.boundingBox())!;
@@ -118,25 +131,36 @@ test("the flower stays attached to the sheet and both actions move beside the ti
   const originalBack = await box(back);
   expect((await box(flower)).y).toBe((await box(sheet)).y);
   expect(originalBack.x).toBe(29);
+  const initialSheet = await box(sheet);
+  for (const action of [back, visited, bookmark]) {
+    const rect = await box(action);
+    expect(rect.y + rect.height / 2).toBeCloseTo(initialSheet.y);
+  }
+  const center = await box(visited);
+  expect(center.x + center.width / 2).toBeCloseTo(
+    initialSheet.x + initialSheet.width / 2,
+  );
   await expect(back).toHaveCSS("background-color", "rgb(237, 243, 253)");
   await expect(bookmark).toHaveCSS("border-top-width", "0px");
 
   await page.evaluate(() => window.scrollTo(0, 280));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(280);
   expect((await box(back)).x).toBe(originalBack.x);
-  expect((await box(back)).y).toBe(originalBack.y);
+  expect((await box(back)).y).toBe(originalBack.y - 280);
 
   await page.evaluate(() => window.scrollTo(0, 310));
   await expect
     .poll(async () => {
-      const [backRect, bookmarkRect, titleRect] = await Promise.all([
+      const [backRect, visitRect, bookmarkRect, titleRect] = await Promise.all([
         box(back),
+        box(visited),
         box(bookmark),
         box(title),
       ]);
       const center = titleRect.y + titleRect.height / 2;
       return Math.max(
         Math.abs(backRect.y + backRect.height / 2 - center),
+        Math.abs(visitRect.y + visitRect.height / 2 - center),
         Math.abs(bookmarkRect.y + bookmarkRect.height / 2 - center),
       );
     })
@@ -145,6 +169,8 @@ test("the flower stays attached to the sheet and both actions move beside the ti
     (await box(title)).x + (await box(title)).width,
   );
 
+  expect((await box(back)).x).toBeLessThan((await box(visited)).x);
+  expect((await box(visited)).x).toBeLessThan((await box(bookmark)).x);
   expect(await page.evaluate(() => window.scrollY)).toBe(310);
   expect((await box(flower)).y).toBe((await box(sheet)).y);
 

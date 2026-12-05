@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { catalogLocale, labels } from "@/features/catalog/mock-catalog";
-import { Art, Shell } from "@/features/catalog/presentation";
+import { Art, Shell, Wordmark } from "@/features/catalog/presentation";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const locale = catalogLocale((await params).locale);
@@ -13,8 +13,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     <Shell active="home" locale={locale}>
       <header className="home-heading">
         <h1>
-          <Art name="mimi" width={67} height={27} />
-          <span className="sr-only">mimi</span>
+          <Wordmark />
         </h1>
         <Link
           className="language"

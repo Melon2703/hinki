@@ -20,6 +20,7 @@ import {
   quizMinutes,
   quizRegions,
 } from "@/features/quiz/quiz-catalog";
+import { QuizState } from "@/features/quiz/quiz-state";
 import { QuizOptions } from "@/features/quiz/quiz-options";
 import { QuizIcon } from "@/features/quiz/quiz-icon";
 import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
@@ -34,11 +35,22 @@ const interestNames = {
   ru: ["Виды", "Природа", "Вода"],
 };
 
-function explain(reason: MatchReason, en: boolean) {
+function duration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return [
+    hours ? `${hours} hr` : "",
+    remainder || !hours ? `${remainder} min` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function explain(reason: MatchReason, en: boolean, kind: "place" | "route") {
   if (reason.criterion === "interests") {
     if (reason.matched.length) return null;
     return en
-      ? "The catalog has no confirmed matches for your interests."
+      ? "The catalog has no confirmed matches for your selected interests."
       : "В каталоге нет подтверждённых совпадений с вашими интересами.";
   }
   if (reason.status === "met") return null;
@@ -48,7 +60,7 @@ function explain(reason: MatchReason, en: boolean) {
         ? "The duration is unconfirmed."
         : "Длительность не подтверждена.";
     return en
-      ? `It takes ${reason.minutes} min, compared with your ${reason.limit}-minute limit.`
+      ? `This ${kind} takes ${duration(reason.minutes)}, compared with your ${reason.limit % 60 === 0 ? `${reason.limit / 60}-hour` : `${reason.limit}-minute`} limit.`
       : `Длительность — ${reason.minutes} мин при вашем лимите ${reason.limit} мин.`;
   }
   if (reason.criterion === "region") {
@@ -102,39 +114,88 @@ export default async function QuizPage({
         />
       );
     }
-    const closest = result.kind !== "none" && result.fit === "closest";
+    if (result.kind === "none") {
+      const searchingRoutes = answers.resultType === "route";
+      return (
+        <QuizState
+          locale={locale}
+          title={
+            searchingRoutes
+              ? en
+                ? "No routes available"
+                : "Маршруты недоступны"
+              : en
+                ? "No places available"
+                : "Места недоступны"
+          }
+          description={
+            searchingRoutes
+              ? en
+                ? "You can edit your criteria or look for places instead."
+                : "Можно изменить критерии или поискать места."
+              : en
+                ? "You can edit your criteria or look for a route instead."
+                : "Можно изменить критерии или поискать маршрут."
+          }
+        >
+          <Link className="primary-action" href={edit}>
+            {en ? "Edit criteria" : "Изменить критерии подбора"}
+          </Link>
+        </QuizState>
+      );
+    }
+
+    const closest = result.fit === "closest";
     const placeIds = result.kind === "places" ? result.placeIds : [];
+    const misses = result.reasons.some(
+      (reason) => "status" in reason && reason.status !== "met",
+    );
+    const fitsRegionAndTime = ["region", "time"].every((key) =>
+      result.reasons.some(
+        (reason) =>
+          reason.criterion === key &&
+          "status" in reason &&
+          reason.status === "met",
+      ),
+    );
+    const explanation = [
+      misses ? (en ? "No exact match." : "Точного совпадения нет.") : null,
+      !misses && fitsRegionAndTime && result.kind === "places"
+        ? en
+          ? "This place fits your region and available time."
+          : "Это место подходит по региону и времени."
+        : null,
+      ...result.reasons.map((reason) =>
+        explain(reason, en, result.kind === "route" ? "route" : "place"),
+      ),
+    ]
+      .filter(Boolean)
+      .join(" ");
     return (
-      <Shell
-        active="quiz"
-        locale={locale}
-        tinted={closest || result.kind === "none"}
-      >
+      <Shell active="quiz" locale={locale} quizLayout={closest}>
         <Heading
           title={
-            closest
-              ? en
-                ? "Closest match"
-                : "Ближайший вариант"
-              : result.kind === "none"
-                ? en
-                  ? "No results available"
-                  : "Варианты недоступны"
-                : t.places
+            closest ? (en ? "Closest match" : "Ближайший вариант") : t.places
           }
         />
-        {closest &&
-          result.reasons.map((reason) => {
-            const text = explain(reason, en);
-            return (
-              text && (
-                <p className="quiz-explanation" key={reason.criterion}>
-                  {text}
-                </p>
-              )
-            );
-          })}
-        <div className="catalog-list">
+        {closest ? (
+          <p className="quiz-explanation">{explanation}</p>
+        ) : (
+          <Link
+            className="round-action quiz-back"
+            href={edit}
+            aria-label={en ? "Edit criteria" : "Изменить критерии подбора"}
+          >
+            <Art name="back" width={24} height={24} />
+          </Link>
+        )}
+        <div
+          className={
+            result.kind === "places" && !closest
+              ? "catalog-list place-list"
+              : "catalog-list"
+          }
+        >
           {placeIds.map((id) => {
             const place = places.find((item) => item.id === id);
             if (!place) return null;
@@ -156,9 +217,11 @@ export default async function QuizPage({
             />
           )}
         </div>
-        <Link className="primary-action" href={edit}>
-          {en ? "Edit criteria" : "Изменить критерии подбора"}
-        </Link>
+        {closest && (
+          <Link className="primary-action" href={edit}>
+            {en ? "Edit criteria" : "Изменить критерии подбора"}
+          </Link>
+        )}
       </Shell>
     );
   }
@@ -248,7 +311,7 @@ export default async function QuizPage({
           ];
 
   return (
-    <Shell active="quiz" locale={locale} tinted>
+    <Shell active="quiz" locale={locale} quizLayout>
       <Heading title={t.quiz} />
       {step !== "type" && (
         <Link
@@ -263,21 +326,27 @@ export default async function QuizPage({
         <p className="quiz-progress">
           {en ? `Question ${number} of 4` : `Вопрос ${number} из 4`}
         </p>
-        <h2 id="quiz-question">{title}</h2>
+        <div className="quiz-message">
+          <h2 id="quiz-question">{title}</h2>
+          {step === "interests" && (
+            <p className="quiz-instructions">
+              {en
+                ? "Choose any that apply."
+                : "Можно выбрать несколько вариантов."}
+            </p>
+          )}
+        </div>
         {step === "type" ? (
-          <>
-            <div className="quiz-options">
-              <Link className="quiz-option" href={`${base}?kind=places`}>
-                <QuizIcon name="places" />
-                {t.places}
-              </Link>
-              <Link className="quiz-option" href={`${base}?kind=route`}>
-                <QuizIcon name="routes" />
-                {en ? "An authored route" : "Авторский маршрут"}
-              </Link>
-            </div>
-            <p className="quiz-progress"></p>
-          </>
+          <div className="quiz-options">
+            <Link className="quiz-option" href={`${base}?kind=places`}>
+              <QuizIcon name="places" />
+              {t.places}
+            </Link>
+            <Link className="quiz-option" href={`${base}?kind=route`}>
+              <QuizIcon name="routes" />
+              {en ? "An authored route" : "Авторский маршрут"}
+            </Link>
+          </div>
         ) : (
           <form action={base} className="quiz-form">
             {[...criteria]
@@ -291,13 +360,6 @@ export default async function QuizPage({
                 />
               ))}
             <input type="hidden" name="step" value={next} />
-            {field === "interest" && (
-              <p className="quiz-instructions">
-                {en
-                  ? "Choose any that apply."
-                  : "Можно выбрать несколько вариантов."}
-              </p>
-            )}
             <QuizOptions
               key={`${field}:${criteria}`}
               field={field}

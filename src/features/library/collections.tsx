@@ -9,7 +9,7 @@ import {
   type Locale,
   type Place,
 } from "@/features/catalog/mock-catalog";
-import { Art } from "@/features/catalog/presentation";
+import { Art, Wordmark } from "@/features/catalog/presentation";
 import {
   readSavedPlaceIds,
   retrySavedPlaces,
@@ -28,9 +28,10 @@ import {
 import { PlaceRowCopy } from "./place-row-copy";
 import { LibraryEmpty } from "./library-empty";
 import { RemoveAction } from "./remove-action";
+import { SavedRoutes } from "./saved-routes";
 import { OrderedPlaces } from "./ordered-places";
 
-type View = "places" | "collections" | "new" | "collection" | "add";
+type View = "routes" | "places" | "collections" | "new" | "collection" | "add";
 
 function CollectionScreen({
   title,
@@ -55,10 +56,7 @@ function CollectionScreen({
             <Art name="back" width={24} height={24} />
           </Link>
         ) : (
-          <div className="library-wordmark">
-            <Art name="mimi" width={67} height={27} />
-            <span className="sr-only">mimi</span>
-          </div>
+          <Wordmark />
         )}
       </header>
       <div className="library-content">
@@ -132,7 +130,7 @@ export function PersonalLibrary({
     `${index}&collection=${encodeURIComponent(collectionId)}`;
   const available = places.filter((place) => saved?.includes(place.id));
   const collection = collections?.find((entry) => entry.id === id);
-  const tabs = (show: "places" | "collections") => (
+  const tabs = (show: "places" | "collections" | "routes") => (
     <nav className="library-tabs" aria-label={labels[locale].saved}>
       <Link
         className="library-pill"
@@ -148,8 +146,23 @@ export function PersonalLibrary({
       >
         {t.collections}
       </Link>
+      <Link
+        className="library-pill"
+        href={`${base}?view=routes`}
+        aria-current={show === "routes" ? "page" : undefined}
+      >
+        {labels[locale].routes}
+      </Link>
     </nav>
   );
+
+  if (view === "routes")
+    return (
+      <CollectionScreen locale={locale} title={labels[locale].saved}>
+        {tabs("routes")}
+        <SavedRoutes locale={locale} />
+      </CollectionScreen>
+    );
 
   if (view === "places")
     return (

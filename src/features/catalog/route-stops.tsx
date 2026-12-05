@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bookmark } from "@/features/library/bookmarks";
 import { useEffect, useRef, useState } from "react";
 import { labels, type Locale, type Place } from "./mock-catalog";
 import { Art, PlaceCard } from "./presentation";
@@ -13,6 +14,7 @@ export function RouteStops({
   selected,
   summary,
   quizQuery,
+  fromSaved,
 }: {
   locale: Locale;
   slug: string;
@@ -21,12 +23,15 @@ export function RouteStops({
   selected: number;
   summary: string;
   quizQuery?: string;
+  fromSaved?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(selected);
   const t = labels[locale];
   const root = `/${locale}${quizQuery === undefined ? "" : "/quiz"}`;
   const context = quizQuery ? `&${quizQuery}` : "";
+  const routeContext = fromSaved ? "&from=saved" : context;
+  const placeContext = fromSaved ? "&from=saved-route" : context;
   function move(index: number) {
     const container = track.current;
     const child = container?.children[index];
@@ -41,13 +46,16 @@ export function RouteStops({
     <>
       <div className="route-options">
         <p>{summary}</p>
-        <Link
-          className="round-action route-switch"
-          aria-label={grid ? t.carousel : t.grid}
-          href={`${root}/routes/${slug}?view=${grid ? "carousel" : "grid"}&stop=${current}${context}`}
-        >
-          <Art name={grid ? "carousel" : "grid"} width={24} height={24} />
-        </Link>
+        <div className="route-detail-actions">
+          <Bookmark id={slug} kind="route" locale={locale} />
+          <Link
+            className="round-action route-switch"
+            aria-label={grid ? t.carousel : t.grid}
+            href={`${root}/routes/${slug}?view=${grid ? "carousel" : "grid"}&stop=${current}${routeContext}`}
+          >
+            <Art name={grid ? "carousel" : "grid"} width={20} height={20} />
+          </Link>
+        </div>
       </div>
       {!grid && (
         <div className="stop-controls">
@@ -97,7 +105,7 @@ export function RouteStops({
             locale={locale}
             index={index}
             carousel={!grid}
-            href={`${root}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}${context}`}
+            href={`${root}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}${placeContext}`}
           />
         ))}
       </div>
