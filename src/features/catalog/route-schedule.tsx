@@ -1,6 +1,6 @@
 "use client";
 
-import { PressButton, PressForm } from "@/components/press-feedback";
+import { PressButton } from "@/components/press-feedback";
 
 import { useId, useRef } from "react";
 import { Art } from "@/components/art";
@@ -26,7 +26,6 @@ export function RouteSchedule({
         ref={trigger}
         type="button"
         className="round-action schedule-trigger"
-        wait
         aria-label={title}
         aria-haspopup="dialog"
         onAction={() => {
@@ -50,7 +49,7 @@ export function RouteSchedule({
             <h2 id={heading} ref={titleRef} tabIndex={-1}>
               {title}
             </h2>
-            <PressForm method="dialog">
+            <form method="dialog">
               <PressButton
                 type="submit"
                 className="round-action schedule-close"
@@ -61,7 +60,7 @@ export function RouteSchedule({
               >
                 <Art name="close" width={16} height={16} />
               </PressButton>
-            </PressForm>
+            </form>
           </header>
           <ol>
             {items.map(({ id, at, label }) => (

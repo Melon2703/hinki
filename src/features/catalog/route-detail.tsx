@@ -8,11 +8,13 @@ export function RouteDetail({
   route,
   query,
   quiz,
+  localBack,
 }: {
   locale: Locale;
   route: Route;
   query: { view?: unknown; stop?: unknown; from?: unknown };
   quiz?: { criteria: string; back: string };
+  localBack?: boolean;
 }) {
   const stops = routePlaces(route);
   const grid = query.view === "grid";
@@ -41,6 +43,7 @@ export function RouteDetail({
         <div className="route-page-actions">
           <PressLink
             href={back}
+            local={localBack}
             className="round-action"
             aria-label={labels[locale].back}
           >

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import localFont from "next/font/local";
+import type { Metadata, Viewport } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -6,6 +7,19 @@ import { routing } from "@/i18n/routing";
 import { TabBar } from "@/features/catalog/tab-bar";
 import { labels } from "@/features/catalog/mock-catalog";
 import "../globals.css";
+
+const poppins = localFont({
+  src: [
+    { path: "../../../public/fonts/Poppins-Regular.ttf", weight: "400" },
+    { path: "../../../public/fonts/Poppins-Medium.ttf", weight: "500" },
+    { path: "../../../public/fonts/Poppins-SemiBold.ttf", weight: "600" },
+    { path: "../../../public/fonts/Poppins-Bold.ttf", weight: "700 900" },
+  ],
+  variable: "--poppins",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: "mimi",
@@ -26,7 +40,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body>
+      <body className={poppins.variable}>
         {children}
         <TabBar locale={locale} labels={labels[locale]} />
       </body>

@@ -1,8 +1,9 @@
 "use client";
 
-import { PressLink, PressButton, PressForm } from "@/components/press-feedback";
+import { PressLink, PressButton } from "@/components/press-feedback";
 
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { LoadingRows } from "@/components/loading-rows";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   labels,
@@ -50,6 +51,7 @@ function CollectionScreen({
       <header className="library-top">
         {back ? (
           <PressLink
+            local
             className="round-action library-back"
             href={back}
             aria-label={collectionCopy[locale].back}
@@ -111,7 +113,29 @@ function BrowsePlaces({ locale }: { locale: Locale }) {
   );
 }
 
-export function PersonalLibrary({
+export function LibraryView({ locale }: { locale: Locale }) {
+  const query = useSearchParams();
+  const id = query.get("collection") ?? undefined;
+  const section = query.get("view");
+  const view = id
+    ? query.get("action") === "add"
+      ? "add"
+      : "collection"
+    : section === "new" || section === "collections" || section === "routes"
+      ? section
+      : "places";
+
+  return (
+    <PersonalLibrary
+      key={`${view}:${id ?? ""}`}
+      locale={locale}
+      view={view}
+      id={id}
+    />
+  );
+}
+
+function PersonalLibrary({
   locale,
   view,
   id,
@@ -134,6 +158,7 @@ export function PersonalLibrary({
   const tabs = (show: "places" | "collections" | "routes") => (
     <nav className="library-tabs" aria-label={labels[locale].saved}>
       <PressLink
+        local
         className="library-pill"
         href={base}
         aria-current={show === "places" ? "page" : undefined}
@@ -141,6 +166,7 @@ export function PersonalLibrary({
         {labels[locale].places}
       </PressLink>
       <PressLink
+        local
         className="library-pill"
         href={index}
         aria-current={show === "collections" ? "page" : undefined}
@@ -148,6 +174,7 @@ export function PersonalLibrary({
         {t.collections}
       </PressLink>
       <PressLink
+        local
         className="library-pill"
         href={`${base}?view=routes`}
         aria-current={show === "routes" ? "page" : undefined}
@@ -177,7 +204,7 @@ export function PersonalLibrary({
     return (
       <CollectionScreen locale={locale} title={labels[locale].saved}>
         {tabs("collections")}
-        <div aria-busy="true" />
+        <LoadingRows />
       </CollectionScreen>
     );
 
@@ -275,7 +302,11 @@ export function PersonalLibrary({
             const members = resolvePlaces(entry.placeIds);
             return (
               <li className="saved-row" key={entry.id}>
-                <PressLink className="collection-preview" href={open(entry.id)}>
+                <PressLink
+                  local
+                  className="collection-preview"
+                  href={open(entry.id)}
+                >
                   {members[0] ? (
                     <PlaceRowCopy
                       place={members[0]}
@@ -327,7 +358,11 @@ export function PersonalLibrary({
             {!collections.length && (
               <LibraryEmpty title={t.noCollections} copy={t.groupPlaces} />
             )}
-            <PressLink className="primary-action" href={`${base}?view=new`}>
+            <PressLink
+              local
+              className="primary-action"
+              href={`${base}?view=new`}
+            >
               {t.newCollection}
             </PressLink>
           </>
@@ -347,7 +382,7 @@ function NewCollection({
   const t = collectionCopy[locale];
   const [title, setTitle] = useState("");
   return (
-    <PressForm
+    <form
       className="library-form"
       onSubmit={(event) => {
         event.preventDefault();
@@ -369,7 +404,7 @@ function NewCollection({
       >
         {t.continue}
       </PressButton>
-    </PressForm>
+    </form>
   );
 }
 
@@ -388,11 +423,13 @@ function AddPlaces({
   const [selected, setSelected] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   const [destination, setDestination] = useState<string | null>(null);
-  const router = useRouter();
   const leaving = destination ?? (!candidates.length ? fallbackHref : null);
   useEffect(() => {
-    if (leaving) router.replace(leaving);
-  }, [leaving, router]);
+    if (leaving) {
+      window.history.replaceState(null, "", leaving);
+      window.scrollTo(0, 0);
+    }
+  }, [leaving]);
   const count = candidates.filter((place) =>
     selected.includes(place.id),
   ).length;
@@ -417,7 +454,7 @@ function AddPlaces({
     }
   }
 
-  if (leaving) return <div aria-busy="true" />;
+  if (leaving) return <LoadingRows />;
 
   return (
     <>
@@ -463,7 +500,6 @@ function AddPlaces({
         className="primary-action"
         disabled={!count}
         onAction={save}
-        wait
       >
         {failed
           ? t.retry
@@ -579,7 +615,7 @@ function CollectionContents({
           </PressButton>
         </>
       ) : hasCandidates ? (
-        <PressLink className="primary-action" href={addHref}>
+        <PressLink local className="primary-action" href={addHref}>
           {t.addSaved}
         </PressLink>
       ) : (

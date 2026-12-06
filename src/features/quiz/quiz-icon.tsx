@@ -1,18 +1,7 @@
 import { Art } from "@/components/art";
 
-export function QuizIcon({
-  name,
-  active = false,
-}: {
-  name: string;
-  active?: boolean;
-}) {
+export function QuizIcon({ name }: { name: string }) {
   const layers = {
-    compass: [
-      ["compass-ring", 35.918, 36.06, 6, 6],
-      ["compass-needle", 24.972, 25.028, 11, 11],
-      ["compass-tip", 12.14, 12.06, 20.9, 14.4],
-    ],
     infinity: [["infinity", 19.726, 10.972, 2.1, 6.4]],
     nature: [
       ["nature-ink", 15.831, 15.831, 4.1, 4.1],
@@ -26,11 +15,7 @@ export function QuizIcon({
   if (name in layers) {
     const icon = name as keyof typeof layers;
     return (
-      <span
-        className={`quiz-icon quiz-icon-${icon}${active ? " is-active" : ""}`}
-        aria-hidden="true"
-        data-nav-icon={icon === "compass" ? "" : undefined}
-      >
+      <span className="quiz-icon" aria-hidden="true">
         <span className="quiz-icon-canvas">
           {layers[icon].map(([asset, width, height, left, top]) => (
             <span key={asset} style={{ left, top }}>

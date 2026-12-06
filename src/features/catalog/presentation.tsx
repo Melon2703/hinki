@@ -90,7 +90,6 @@ export function PlaceCard({
   index,
   carousel = false,
   anchor,
-  transitionName,
 }: {
   place: Place;
   locale: Locale;
@@ -98,14 +97,10 @@ export function PlaceCard({
   index?: number;
   carousel?: boolean;
   anchor?: string;
-  transitionName?: string;
 }) {
   return (
     <article
       id={anchor}
-      style={
-        transitionName ? { viewTransitionName: transitionName } : undefined
-      }
       className={
         carousel
           ? "catalog-card place-card carousel-card"

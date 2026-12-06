@@ -17,7 +17,6 @@ export function RemoveAction({
       aria-label={label}
       onAction={onClick}
       disabled={disabled}
-      wait
     >
       <Image src="/mimi/close.svg" alt="" width={24} height={24} unoptimized />
     </PressButton>

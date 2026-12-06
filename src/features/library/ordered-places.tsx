@@ -2,11 +2,8 @@
 
 import { PressLink } from "@/components/press-feedback";
 
-import { motionTiming } from "@/components/motion-timing";
-
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -56,51 +53,8 @@ export function OrderedPlaces({
   const list = useRef<HTMLOListElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
-  const releasePositions = useRef<Map<string, number> | null>(null);
-  const settling = useRef<Animation[]>([]);
+  const dropMotion = useRef<Animation | null>(null);
   const t = collectionCopy[locale];
-  function captureRelease() {
-    const root = list.current;
-    if (!root) return;
-    releasePositions.current = new Map(
-      Array.from(root.children, (node) => {
-        const row = node as HTMLElement;
-        return [row.dataset.placeId ?? "", row.getBoundingClientRect().top];
-      }),
-    );
-  }
-
-  useLayoutEffect(() => {
-    const before = releasePositions.current;
-    releasePositions.current = null;
-    if (
-      !before ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-
-    const root = list.current;
-    if (!root) return;
-    const top = root.getBoundingClientRect().top;
-    settling.current = Array.from(root.children).flatMap((node) => {
-      const row = node as HTMLElement;
-      const previous = before.get(row.dataset.placeId ?? "");
-      if (previous === undefined) return [];
-      // Layout offsets exclude any in-flight preview transition on this row.
-      const remaining = previous - (top + row.offsetTop);
-      if (Math.abs(remaining) < 0.5) return [];
-      return [
-        row.animate(
-          [
-            { transform: `translateY(${remaining}px)` },
-            { transform: "translateY(0)" },
-          ],
-          motionTiming("--motion-duration-240", "--motion-easing-settle"),
-        ),
-      ];
-    });
-  });
-
   const [preview, setPreview] = useState<(Move & { shifts: number[] }) | null>(
     null,
   );
@@ -109,7 +63,6 @@ export function OrderedPlaces({
 
   useEffect(
     () => () => {
-      settling.current.forEach((animation) => animation.cancel());
       window.clearTimeout(gesture.current?.timer);
       if (gesture.current?.frame !== undefined)
         window.cancelAnimationFrame(gesture.current.frame);
@@ -155,7 +108,6 @@ export function OrderedPlaces({
   function startDrag(current: Gesture) {
     current.mode = "dragging";
     suppressClick.current = true;
-    list.current?.setAttribute("data-suppress-card-click", "");
     const scroll = () => {
       if (gesture.current !== current) return;
       const bottom = window.innerHeight - 100;
@@ -177,7 +129,6 @@ export function OrderedPlaces({
 
   function pointerDown(event: PointerEvent<HTMLLIElement>, index: number) {
     suppressClick.current = false;
-    list.current?.removeAttribute("data-suppress-card-click");
     if (
       !sortable ||
       !event.isPrimary ||
@@ -186,7 +137,7 @@ export function OrderedPlaces({
       (event.target instanceof Element && event.target.closest("button"))
     )
       return;
-    settling.current.forEach((animation) => animation.cancel());
+    dropMotion.current?.cancel();
     setPreview(null);
     const current: Gesture = {
       move: { from: index, to: index, revision },
@@ -216,7 +167,6 @@ export function OrderedPlaces({
         window.clearTimeout(current.timer);
         current.mode = "scrolling";
         suppressClick.current = true;
-        list.current?.setAttribute("data-suppress-card-click", "");
       } else {
         startDrag(current);
       }
@@ -239,12 +189,35 @@ export function OrderedPlaces({
     window.clearTimeout(current.timer);
     if (current.frame !== undefined) window.cancelAnimationFrame(current.frame);
     if (current.mode !== "dragging") return;
-    captureRelease();
-    // Remove the preview and update keyed row positions in the same paint.
+    const row = list.current?.children[current.move.from];
+    const start = row?.getBoundingClientRect().top;
+    // Drop the lifted row into its new slot without moving the other rows again.
     flushSync(() => {
       setPreview(null);
       if (save) commit(current.move);
     });
+    if (
+      save &&
+      row &&
+      start !== undefined &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const offset = start - row.getBoundingClientRect().top;
+      if (Math.abs(offset) < 0.5) return;
+      const style = getComputedStyle(row);
+      dropMotion.current = row.animate(
+        [
+          { transform: `translateY(${offset}px)` },
+          { transform: "translateY(0)" },
+        ],
+        {
+          duration: Number.parseFloat(
+            style.getPropertyValue("--motion-duration-240"),
+          ),
+          easing: style.getPropertyValue("--motion-easing-settle").trim(),
+        },
+      );
+    }
   }
 
   function announce(move: Move) {
@@ -270,7 +243,6 @@ export function OrderedPlaces({
       event.preventDefault();
       if (event.repeat) return;
       if (preview?.from === from) {
-        captureRelease();
         commit(preview);
         setPreview(null);
         const row = event.currentTarget;
@@ -299,7 +271,6 @@ export function OrderedPlaces({
       showMove(move, Array.from(list.current?.children ?? []) as HTMLElement[]);
       announce(move);
     } else if (event.key === "Escape" && preview) {
-      captureRelease();
       setPreview(null);
     }
   }
@@ -327,7 +298,6 @@ export function OrderedPlaces({
             event.preventDefault();
             event.stopPropagation();
             suppressClick.current = false;
-            list.current?.removeAttribute("data-suppress-card-click");
           }
         }}
       >

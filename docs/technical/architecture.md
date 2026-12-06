@@ -63,6 +63,12 @@ No runtime server persistence on Vercel filesystem. Keep modules feature-oriente
 
 Use request-time public Server Components initially, with explicit uncached catalog queries and no auth cookies needed to read public data. Locale URLs render shareable HTML; private status (saved icon) is a small client island. Public and private response paths separate. Never cache auth-bearing response, account library, user state or Set-Cookie across users [S06]. Do not globally enable Cache Components or experimental flags to get caching by default. After a representative measured load test, enable explicit public-only caching/ISR with reviewed invalidation if beneficial; set a bounded freshness target (provisional 5 minutes), urgent unpublish via immediate purge or keep reads dynamic. Never use cached catalog for private write authorization or publish/unpublish checks. Preview indexing disabled. Public canonical metadata, localized alternates, Open Graph, sitemap from published content [S07]. RU/EN locales, stable slugs and IDs; local translations not mixed silently. Unpublished page returns 404; tombstone for owners of removed items, not public content leak.
 
+The bundled fixture catalog prerenders stable locale entry screens and uses a
+five-minute browser-only Next.js route cache for query-dependent fixture views.
+This is the fixture exception to the default experimental flag policy above.
+Server-side catalog and private cache policies still govern live integration.
+
+
 ## Alternatives and tradeoffs
 
 - Static Git-only catalog plus local storage: faster for throwaway demo, but FK integrity, approved publication, cloud collections and editor updates become two data systems. Choose Postgres from slice 1 with small fixture seed; public read paths do not depend on login. Git holds fixtures/migrations and controlled editorial input, not a competing live catalog.

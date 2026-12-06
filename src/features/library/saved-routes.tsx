@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/loading-rows";
+
 import { PressLink, PressButton } from "@/components/press-feedback";
 
 import { Art } from "@/components/art";
@@ -17,7 +19,7 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
   const saved = useLibraryMarks("route");
   const visited = new Set(useLibraryMarks("visited") ?? []);
   const en = locale === "en";
-  if (saved === undefined) return <div aria-busy="true" />;
+  if (saved === undefined) return <LoadingRows />;
   if (saved === null)
     return (
       <>

@@ -2,12 +2,9 @@
 
 import { PressLink, PressButton } from "@/components/press-feedback";
 
-import { motionTiming } from "@/components/motion-timing";
-
 import { Bookmark } from "@/features/library/bookmarks";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { labels, type Locale, type Place } from "./mock-catalog";
 import { RouteSchedule, type ScheduleItem } from "./route-schedule";
 import { Art, PlaceCard } from "./presentation";
@@ -35,7 +32,6 @@ export function RouteStops({
 }) {
   const pathname = usePathname();
   const track = useRef<HTMLDivElement>(null);
-  const transition = useRef<ViewTransition | null>(null);
   const [{ grid, restoreStop }, setView] = useState({
     grid: initialGrid,
     restoreStop: selected,
@@ -73,49 +69,12 @@ export function RouteStops({
     }
 
     window.addEventListener("popstate", restoreView);
-    return () => {
-      window.removeEventListener("popstate", restoreView);
-      transition.current?.skipTransition();
-    };
+    return () => window.removeEventListener("popstate", restoreView);
   }, [pathname, stops.length]);
 
   function switchView() {
-    if (transition.current) return;
-
-    const update = () => {
-      window.history.pushState(null, "", switchHref);
-      flushSync(() => setView({ grid: !grid, restoreStop: current }));
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      update();
-      return;
-    }
-
-    if (!document.startViewTransition) {
-      update();
-      track.current?.animate(
-        [
-          { opacity: 0.45, transform: "scale(.97)" },
-          { opacity: 1, transform: "none" },
-        ],
-        motionTiming("--motion-duration-440", "--motion-easing-ease-in-out"),
-      );
-      return;
-    }
-
-    const html = document.documentElement;
-    html.dataset.routeTransition = view;
-    const activeTransition = document.startViewTransition(update);
-    transition.current = activeTransition;
-    void activeTransition.finished
-      .catch(() => {})
-      .finally(() => {
-        if (transition.current === activeTransition) {
-          transition.current = null;
-          delete html.dataset.routeTransition;
-        }
-      });
+    window.history.pushState(null, "", switchHref);
+    setView({ grid: !grid, restoreStop: current });
   }
 
   return (
@@ -182,7 +141,6 @@ export function RouteStops({
             place={place}
             locale={locale}
             index={index}
-            transitionName={`route-stop-${index}`}
             carousel={!grid}
             href={`${root}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}${placeContext}`}
           />

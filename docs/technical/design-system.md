@@ -2,7 +2,7 @@
 
 [Figma design system](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=38-49) is the reference for shared UI. The [web token file](../../src/app/design-tokens.css) mirrors the active `Hinki — Foundations` collection. Each variable's Web code syntax points to the matching CSS custom property. The collection and CSS were checked against each other for variable names, types, values and Web code syntax on 2026-12-05.
 
-Figma numeric values for CSS `rem` tokens are the pixel equivalents at a 16 px root size. The browser retains relative units and responsive formulas. Figma text styles define typography roles. Motion durations are in milliseconds, and easing strings are shared by the stylesheet and Web Animations API callers. SVG artwork and individual screen positioning are maintained as part of their respective assets and layouts.
+Figma numeric values for CSS `rem` tokens are the pixel equivalents at a 16 px root size. The browser retains relative units and responsive formulas. Figma text styles define typography roles. Motion durations are in milliseconds. Runtime feedback uses the shared CSS duration and easing tokens. SVG artwork and individual screen positioning are maintained as part of their respective assets and layouts.
 
 ## Figma canvas organization
 
@@ -30,7 +30,7 @@ Figma MCP verified the file-level paths for all 14 components or component sets 
 
 | Figma component | Code counterpart |
 | --- | --- |
-| [Navigation capsule](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1086) | Navigation in [`Shell`](../../src/features/catalog/presentation.tsx). File-level mapping verified for all five variants. |
+| [Navigation capsule](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1086) | [`TabBar`](../../src/features/catalog/tab-bar.tsx), mounted in the locale layout. File-level mapping verified for all five variants. |
 | [Place catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=101-1614) | [`PlaceCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Route catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=81-1205) | [`RouteCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Bookmark action](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1098) | [`Bookmark`](../../src/features/library/bookmarks.tsx) |
@@ -48,7 +48,7 @@ Figma MCP verified the file-level paths for all 14 components or component sets 
 
 Run [the read-only export](../../scripts/design/export-figma-tokens.txt) in the Hinki file using Figma's `use_figma` tool, save its returned JSON array, and run `pnpm check:design-tokens <export.json>` (or pass the JSON on stdin with `-`). Use a fresh export when checking the live library. The command reports missing, duplicate, or differing values and Figma Web code syntax, with a failing exit status on drift.
 
-Run `pnpm build` followed by `pnpm test:visual` to compare the mobile Chromium snapshots for the place card, route card, closest route in Quiz, completed route in Saved, and both route layouts. The initial baselines were captured on macOS. Playwright keeps baselines per platform. Use `pnpm test:visual --update-snapshots` when recording approved visual changes. The existing browse and save end-to-end test checks transition duration and navigation stacking in both directions.
+Run `pnpm build` followed by `pnpm test:visual` to compare the mobile Chromium snapshots for the place card, route card, closest route in Quiz, completed route in Saved, and both route layouts. The initial baselines were captured on macOS. Playwright keeps baselines per platform. Use `pnpm test:visual --update-snapshots` when recording approved visual changes. The mobile interaction record documents the current animation and loading behavior.
 
 ### Figma comparison
 
@@ -66,6 +66,8 @@ The 2026-12-05 audit compared English mobile renders at 390 × 844 with the curr
 
 [Bookmark.figma.ts](../../figma/Bookmark.figma.ts) maps all three size variants to the `Bookmark` size prop. It explains both design states using the Saved library, which controls the rendered state at runtime. Published via the CLI under the React label, replacing the prior UI-created Bookmark mapping after a successful dry run. Figma MCP returned the rendered example with the expected size and state description for all six variants.
 
-### Frontend grain
+### Frontend surfaces
 
-`scripts/design/generate-film-grain.mjs` generates 2× PNG tiles from the opaque UI color tokens and embeds the relevant tiles as SVG patterns in the color artwork. The original SVG paths remain vector, including at zoom. The tiles use the approved 100% monochrome grain. Regenerate the assets when changing those tokens or source illustrations. White and black surfaces, text, border strokes, and photographs use their original rendering. The grain is currently a frontend treatment.
+Use the solid color tokens and original vector artwork. The Figma capsule
+master still shows the earlier textured treatment. The mobile simplification
+brief supersedes that treatment in the frontend.

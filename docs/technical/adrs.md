@@ -42,6 +42,8 @@ All decisions apply exclusively to Phase 1. Status is design status, not impleme
 - **Consequences/risks:** Locale/Auth proxy interaction, cache leakage, withdrawal delay; no shared private cache.
 - **Validation:** X01/05/08, P1-01/11; [S04–07,S18].
 
+- **Fixture implementation:** Prerender locale entry, lists and the Saved shell. Use Next.js browser route reuse for five minutes for public fixture screens with query-dependent URLs. The data changes with a build and contains no remote or private reads. Review the client cache policy before introducing a personalized server route or live publication.
+
 ## T-06 — Pure deterministic quiz and original route selection
 - **Status:** Accepted on method; question policy, scoring and caps Provisional. **Context/requirements:** D424–425, O05–07, P02/P05. Complete route means existing authored route as working product interpretation.
 - **Decision:** Explicit result type; typed answers, strict eligibility filters, interest overlap count and stable tie-break; one original route or up to five places. When no standard match exists, show one published alternative with explicit discrepancies.

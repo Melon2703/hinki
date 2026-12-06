@@ -1,6 +1,13 @@
-import { PressLink, PressButton, PressForm } from "@/components/press-feedback";
+"use client";
+
+import { useSearchParams } from "next/navigation";
 import {
-  catalogLocale,
+  PressLink,
+  PressButton,
+  navigateAfterPress,
+} from "@/components/press-feedback";
+import {
+  type Locale,
   labels,
   places,
   routes,
@@ -79,15 +86,25 @@ function explain(reason: MatchReason, en: boolean, kind: "place" | "route") {
     : "Выбранный способ передвижения для этого варианта не подтверждён.";
 }
 
-export default async function QuizPage({
-  params,
-  searchParams,
-}: PageProps<"/[locale]/quiz">) {
-  const locale = catalogLocale((await params).locale);
+export function QuizFlow({ locale }: { locale: Locale }) {
+  const search = useSearchParams();
+  const query = Object.fromEntries(
+    [...new Set(search.keys())].map((name) => {
+      const values = search.getAll(name);
+      return [name, values.length === 1 ? values[0] : values];
+    }),
+  );
+
+  function go(href: string) {
+    if (location.href !== new URL(href, location.href).href) {
+      window.history.pushState(null, "", href);
+      window.scrollTo(0, 0);
+    }
+  }
+
   const en = locale === "en";
   const t = labels[locale];
   const base = `/${locale}/quiz`;
-  const query = await searchParams;
   const run = readQuiz(query);
   const step = !run
     ? "type"
@@ -111,6 +128,7 @@ export default async function QuizPage({
           locale={locale}
           query={query}
           quiz={{ back: edit, criteria: criteria.toString() }}
+          localBack
         />
       );
     }
@@ -138,7 +156,7 @@ export default async function QuizPage({
                 : "Можно изменить критерии или поискать маршрут"
           }
         >
-          <PressLink className="primary-action" href={edit}>
+          <PressLink className="primary-action" href={edit} local>
             {en ? "Edit criteria" : "Изменить критерии подбора"}
           </PressLink>
         </QuizState>
@@ -185,6 +203,7 @@ export default async function QuizPage({
           <PressLink
             className="round-action quiz-back"
             href={edit}
+            local
             aria-label={en ? "Edit criteria" : "Изменить критерии подбора"}
           >
             <Art name="back" width={24} height={24} />
@@ -219,7 +238,7 @@ export default async function QuizPage({
           )}
         </div>
         {closest && (
-          <PressLink className="primary-action" href={edit}>
+          <PressLink className="primary-action" href={edit} local>
             {en ? "Edit criteria" : "Изменить критерии подбора"}
           </PressLink>
         )}
@@ -233,6 +252,7 @@ export default async function QuizPage({
     step === "region" ? "time" : step === "time" ? "interests" : "result";
   const previous =
     step === "interests" ? "time" : step === "time" ? "region" : "type";
+  const back = previous === "type" ? base : quizStep(base, criteria, previous);
   const field =
     step === "region" ? "region" : step === "time" ? "minutes" : "interest";
   const number =
@@ -330,7 +350,8 @@ export default async function QuizPage({
         <PressLink
           className="round-action quiz-back"
           aria-label={t.back}
-          href={previous === "type" ? base : quizStep(base, criteria, previous)}
+          href={back}
+          local
         >
           <Art name="back" width={24} height={24} />
         </PressLink>
@@ -351,17 +372,42 @@ export default async function QuizPage({
         </div>
         {step === "type" ? (
           <div className="quiz-options">
-            <PressLink className="quiz-option" href={`${base}?kind=places`}>
+            <PressLink
+              className="quiz-option"
+              href={`${base}?kind=places`}
+              local
+            >
               <QuizIcon name="places" />
               {t.places}
             </PressLink>
-            <PressLink className="quiz-option" href={`${base}?kind=route`}>
+            <PressLink
+              className="quiz-option"
+              href={`${base}?kind=route`}
+              local
+            >
               <QuizIcon name="routes" />
               {en ? "An authored route" : "Авторский маршрут"}
             </PressLink>
           </div>
         ) : (
-          <PressForm action={base} className="quiz-form">
+          <form
+            action={base}
+            className="quiz-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const data = new FormData(form);
+              const nextQuery = new URLSearchParams();
+              for (const [name, value] of data) {
+                if (typeof value === "string") nextQuery.append(name, value);
+              }
+              const submitter = (event.nativeEvent as SubmitEvent).submitter;
+              const advance = () => go(`${base}?${nextQuery}`);
+              if (submitter instanceof HTMLElement)
+                navigateAfterPress(submitter, advance);
+              else advance();
+            }}
+          >
             {[...criteria]
               .filter(([name]) => name !== field)
               .map(([name, value]) => (
@@ -398,7 +444,7 @@ export default async function QuizPage({
                     ? "Show route"
                     : "Показать маршрут"}
             </PressButton>
-          </PressForm>
+          </form>
         )}
       </div>
     </Shell>

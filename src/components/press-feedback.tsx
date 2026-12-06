@@ -2,156 +2,86 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useLayoutEffect,
-  useRef,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 
-type PressState = "started" | "pending" | "immediate";
+function press(control: HTMLElement) {
+  const visual = control.querySelector(":scope > .press-visual");
+  if (!visual || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-function usePress() {
-  const pending = useRef<(() => void) | null>(null);
-  useLayoutEffect(() => () => pending.current?.(), []);
+  visual.classList.add("is-pressing");
+  const animation = visual.getAnimations()[0];
+  if (!animation) {
+    visual.classList.remove("is-pressing");
+    return;
+  }
 
-  return function play(control: HTMLElement, commit?: () => void): PressState {
-    if (pending.current) return "pending";
-    const visual = control.querySelector(":scope > .press-visual");
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!visual || preference.matches || document.hidden) return "immediate";
-    const origin = location.href;
-
-    function cancel() {
-      visual?.removeAttribute("data-press-animation");
-      visual?.removeEventListener("animationstart", track);
-      visual?.removeEventListener("animationend", finish);
-      visual?.removeEventListener("animationcancel", interrupted);
-      document.removeEventListener("visibilitychange", cancel);
-      window.removeEventListener("popstate", cancel);
-      window.removeEventListener("pagehide", cancel);
-      preference.removeEventListener("change", onPreference);
-      pending.current = null;
-    }
-
-    function onPreference() {
-      if (preference.matches) cancel();
-    }
-
-    function ours(event: Event) {
-      return (
-        event.target === visual &&
-        (event as AnimationEvent).animationName === "press-rebound"
-      );
-    }
-
-    function track(event: Event) {
-      if (!ours(event)) return;
-      // The browser has already resolved the animation. Observe WAAPI cancellation
-      // as well as CSS cancellation, which can differ for a paused animation.
-      for (const animation of visual?.getAnimations() ?? []) {
-        if (
-          "animationName" in animation &&
-          animation.animationName === "press-rebound"
-        ) {
-          void animation.finished.catch(() => {
-            if (pending.current === cancel) cancel();
-          });
-        }
-      }
-    }
-
-    function interrupted(event: Event) {
-      if (ours(event)) cancel();
-    }
-
-    function finish(event: Event) {
-      if (!ours(event)) return;
-      cancel();
-      if (
-        !document.hidden &&
-        control.isConnected &&
-        !control.matches(":disabled") &&
-        location.href === origin
-      ) {
-        commit?.();
-      }
-    }
-
-    pending.current = cancel;
-    visual.addEventListener("animationstart", track);
-    visual.addEventListener("animationend", finish);
-    visual.addEventListener("animationcancel", interrupted);
-    document.addEventListener("visibilitychange", cancel);
-    window.addEventListener("popstate", cancel);
-    window.addEventListener("pagehide", cancel);
-    preference.addEventListener("change", onPreference);
-    visual.setAttribute("data-press-animation", "rebound");
-    return "started";
-  };
+  animation.currentTime = 0;
+  const clear = () => visual.classList.remove("is-pressing");
+  void animation.finished.then(clear, clear);
+  return animation.finished;
 }
 
-type ButtonProps = Omit<ComponentProps<"button">, "onClick" | "type"> & {
+// A newer link activation supersedes an ordinary link still playing feedback.
+let navigationIntent = 0;
+
+export function supersedePressNavigation() {
+  return ++navigationIntent;
+}
+
+export function navigateAfterPress(control: HTMLElement, navigate: () => void) {
+  const intent = supersedePressNavigation();
+  const origin = location.href;
+  const visual = control.querySelector(":scope > .is-pressing");
+  const finished = visual?.getAnimations()[0]?.finished ?? press(control);
+  const commit = () => {
+    if (
+      intent === navigationIntent &&
+      control.isConnected &&
+      location.href === origin
+    )
+      navigate();
+  };
+  if (finished) void finished.then(commit, () => {});
+  else commit();
+}
+
+type ButtonProps = Omit<ComponentProps<"button">, "onClick"> & {
   onAction?: () => void;
-  type?: "button" | "submit";
-  wait?: boolean;
 };
 
 export function PressButton({
   onAction,
   type = "button",
-  wait = false,
   children,
   ...props
 }: ButtonProps) {
-  const currentAction = useRef(onAction);
-  useLayoutEffect(() => {
-    currentAction.current = onAction;
-  }, [onAction]);
-  const play = usePress();
   return (
     <button
       {...props}
       type={type}
-      onClick={
-        type === "submit"
-          ? undefined
-          : (event) => {
-              if (event.defaultPrevented) return;
-              if (wait && onAction) {
-                if (
-                  play(event.currentTarget, () => currentAction.current?.()) ===
-                  "immediate"
-                )
-                  onAction();
-                return;
-              }
-              play(event.currentTarget);
-              onAction?.();
-            }
-      }
+      onClick={(event) => {
+        if (event.defaultPrevented) return;
+        press(event.currentTarget);
+        onAction?.();
+      }}
     >
       <span className="press-visual">{children}</span>
     </button>
   );
 }
 
-// Next still owns link eligibility, prefetch and native browser affordances.
-// Only accepted same-tab destinations compete, and the latest wins.
-let navigationIntent = 0;
-
 type LinkProps = Omit<
   ComponentProps<typeof Link>,
-  "href" | "onClick" | "onNavigate" | "ref"
+  "href" | "onNavigate" | "ref"
 > & {
   href: string;
-  mode?: "nav";
+  local?: boolean;
   onAction?: () => void;
 };
 
 export function PressLink({
   href,
-  mode,
+  local,
   onAction,
   children,
   replace,
@@ -159,11 +89,6 @@ export function PressLink({
   ...props
 }: LinkProps) {
   const anchor = useRef<HTMLAnchorElement>(null);
-  const current = useRef({ href, onAction });
-  useLayoutEffect(() => {
-    current.current = { href, onAction };
-  }, [href, onAction]);
-  const play = usePress();
   const router = useRouter();
 
   return (
@@ -171,42 +96,26 @@ export function PressLink({
       {...props}
       ref={anchor}
       href={href}
+      prefetch={local ? false : undefined}
       replace={replace}
       scroll={scroll}
       onNavigate={(event) => {
         const control = anchor.current;
         if (!control) return;
-        if (mode === "nav") {
-          // The selected icon animates on arrival. Growing the outgoing
-          // icon as well restarts the same visual change after navigation.
-          navigationIntent++;
-          return;
-        }
-        if (!onAction && control.href === location.href) {
-          play(control);
-          return;
-        }
-        let intent: number;
-        const commit = () => {
-          if (onAction) current.current.onAction?.();
-          else if (
-            current.current.href === href &&
-            intent === navigationIntent
-          ) {
-            if (replace) router.replace(href, { scroll });
-            else router.push(href, { scroll });
-          }
-        };
-        const result = play(control, commit);
-        if (result !== "immediate") {
-          event.preventDefault();
-          if (result === "started" && !onAction) intent = ++navigationIntent;
-        } else if (onAction) {
-          event.preventDefault();
-          onAction();
-        } else {
-          navigationIntent++;
-        }
+        event.preventDefault();
+        if (control.querySelector(":scope > .is-pressing")) return;
+
+        const destination = control.href;
+        navigateAfterPress(control, () => {
+          if (control.href !== destination) return;
+          if (onAction) onAction();
+          else if (local) {
+            if (location.href === destination) return;
+            window.history.pushState(null, "", href);
+            if (scroll !== false) window.scrollTo(0, 0);
+          } else if (replace) router.replace(href, { scroll });
+          else router.push(href, { scroll });
+        });
       }}
     >
       <div className="press-visual">{children}</div>
@@ -218,56 +127,16 @@ export function PressAnchor({
   children,
   ...props
 }: Omit<ComponentProps<"a">, "onClick">) {
-  const play = usePress();
   return (
     <a
       {...props}
       onClick={(event) => {
-        if (!event.defaultPrevented) play(event.currentTarget);
+        if (!event.defaultPrevented) press(event.currentTarget);
       }}
     >
       <span className="press-visual">{children}</span>
     </a>
   );
-}
-
-export function PressForm({ onSubmit, ...props }: ComponentProps<"form">) {
-  const play = usePress();
-  const committing = useRef(false);
-
-  function submit(
-    event: Parameters<NonNullable<ComponentProps<"form">["onSubmit"]>>[0],
-  ) {
-    if (committing.current || event.defaultPrevented) {
-      onSubmit?.(event);
-      return;
-    }
-    const form = event.currentTarget;
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    if (
-      submitter instanceof HTMLButtonElement &&
-      play(submitter, () => {
-        if (
-          submitter.form !== form ||
-          !form.isConnected ||
-          form.closest("dialog:not([open])")
-        )
-          return;
-        committing.current = true;
-        try {
-          form.requestSubmit(submitter);
-        } finally {
-          committing.current = false;
-        }
-      }) !== "immediate"
-    ) {
-      event.preventDefault();
-      return;
-    }
-    onSubmit?.(event);
-  }
-
-  return <form {...props} onSubmit={submit} />;
 }
 
 export function PressChoice({
@@ -277,14 +146,13 @@ export function PressChoice({
   input: ComponentProps<"input">;
   children: ReactNode;
 }) {
-  const label = useRef<HTMLLabelElement>(null);
-  const play = usePress();
   return (
-    <label ref={label} className="quiz-option">
+    <label className="quiz-option">
       <input
         {...input}
         onClick={(event) => {
-          if (!event.defaultPrevented && label.current) play(label.current);
+          if (!event.defaultPrevented && event.currentTarget.parentElement)
+            press(event.currentTarget.parentElement);
         }}
       />
       <span className="press-visual">{children}</span>

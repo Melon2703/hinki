@@ -19,8 +19,7 @@ including 153 KB of JavaScript, 146 KB of Poppins TTF fonts and 123 KB for the
 three card SVGs alone. Each of those SVGs embeds raster grain as a data URL. The
 main HTML response was approximately 3.7 KB. These figures include background
 prefetch observed by the time of inspection.
-[Font declarations](../../src/app/globals.css#L381),
-[grain generator](../../scripts/design/generate-film-grain.mjs#L72).
+The measurements describe the preview before the [mobile simplification](press-feedback.md).
 
 The route detail opened, its carousel-to-grid switch updated the view and URL,
 and the schedule opened and closed in WebKit. WebKit logged prefetch errors
@@ -48,8 +47,7 @@ on phone GPUs.
    [WebKit viewport units](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/).
 2. **Make the first screen usable sooner.** Load the wordmark and visible
    navigation icons eagerly. Reduce artwork bytes before prioritizing the current
-   LCP candidate. Try a compact grain encoding or shared texture that preserves
-   the approved look. If the optimized flower remains the LCP candidate, compare
+   LCP candidate. If the optimized flower remains the LCP candidate, compare
    eager loading and high fetch priority for that element alone. Compare
    WOFF2 subsets with the current Poppins files and verify EN/RU fallback metrics.
    Compare cold and warm runs with the same CPU and network settings.

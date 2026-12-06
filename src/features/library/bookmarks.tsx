@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/loading-rows";
+
 import { PressLink, PressButton } from "@/components/press-feedback";
 
 import Image from "next/image";
@@ -71,7 +73,8 @@ export function Bookmark({
         <PressButton
           type="button"
           className={`round-action bookmark-button bookmark-${size}`}
-          aria-pressed={saved}
+          aria-pressed={marks === undefined ? undefined : saved}
+          data-mark-pending={marks === undefined || undefined}
           aria-label={saved ? removeLabel : saveLabel}
           disabled={marks === undefined}
           onAction={changeBookmark}
@@ -81,7 +84,7 @@ export function Bookmark({
               <Image
                 key={String(marked)}
                 data-state-artwork={marked ? "marked" : "idle"}
-                src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${marked ? "-saved-grain.svg" : ".svg"}`}
+                src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${marked ? "-saved.svg" : ".svg"}`}
                 alt=""
                 width={size === "compact" ? 19 : 23}
                 height={size === "compact" ? 19 : 23}
@@ -103,7 +106,7 @@ export function Bookmark({
 export function SavedPlaces({ locale }: { locale: Locale }) {
   const saved = useSavedPlaceIds();
   const t = labels[locale];
-  if (saved === undefined) return <div aria-busy="true" />;
+  if (saved === undefined) return <LoadingRows />;
   if (!saved)
     return (
       <>

@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useOptimistic, useTransition } from "react";
 import { Art } from "@/components/art";
-import { PressLink } from "@/components/press-feedback";
-import { QuizIcon } from "@/features/quiz/quiz-icon";
+import { supersedePressNavigation } from "@/components/press-feedback";
 
 const sections = ["home", "routes", "places", "quiz", "saved"] as const;
 export type Section = (typeof sections)[number];
@@ -45,49 +45,54 @@ function TabBarView({
   locale,
   labels,
 }: TabProps & { active: Section }) {
-  const [selection, setSelection] = useState<{
-    current: Section;
-    previous?: Section;
-  }>({ current: active });
-  const changed = active !== selection.current;
-  const previous = changed ? selection.current : selection.previous;
-  if (changed) setSelection({ current: active, previous });
+  const router = useRouter();
+  const [selection, select] = useOptimistic(active);
+  const [, startTransition] = useTransition();
 
   return (
     <>
       <span className="navigation-cutoff" aria-hidden="true" />
       <nav className="capsule" aria-label={labels.home}>
-        {sections.map((section) => (
-          <PressLink
-            key={section}
-            mode="nav"
-            href={`/${locale}${section === "home" ? "" : "/" + section}`}
-            aria-label={labels[section]}
-            aria-current={active === section ? "page" : undefined}
-            data-nav-exiting={
-              (previous === section && active !== section) || undefined
-            }
-          >
-            <span className="nav-artwork" aria-hidden="true">
-              <span className="nav-artwork-idle">
-                {section === "quiz" ? (
-                  <QuizIcon name="compass" />
-                ) : (
-                  <Art name={section} width={24} height={24} />
-                )}
-              </span>
-              {(active === section || previous === section) && (
-                <span className="nav-artwork-selected">
-                  {section === "quiz" ? (
-                    <QuizIcon name="compass" active />
-                  ) : (
-                    <Art name={`${section}-active`} width={48} height={48} />
-                  )}
+        {sections.map((section) => {
+          const href = `/${locale}${section === "home" ? "" : "/" + section}`;
+          return (
+            <Link
+              key={section}
+              href={href}
+              aria-label={labels[section]}
+              aria-current={selection === section ? "page" : undefined}
+              onNavigate={(event) => {
+                event.preventDefault();
+                supersedePressNavigation();
+                startTransition(() => {
+                  select(section);
+                  router.push(href);
+                });
+              }}
+            >
+              <span className="nav-artwork" aria-hidden="true">
+                <span className="nav-artwork-idle">
+                  <Art
+                    name={section === "quiz" ? "quiz-compass-idle" : section}
+                    width={48}
+                    height={48}
+                    eager
+                  />
                 </span>
-              )}
-            </span>
-          </PressLink>
-        ))}
+                <span className="nav-artwork-selected">
+                  <Art
+                    name={
+                      section === "quiz" ? "quiz-compass" : `${section}-active`
+                    }
+                    width={48}
+                    height={48}
+                    eager
+                  />
+                </span>
+              </span>
+            </Link>
+          );
+        })}
       </nav>
       <span className="home-indicator" aria-hidden="true" />
     </>

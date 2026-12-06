@@ -1,21 +1,23 @@
 import Image from "next/image";
-import grainedArt from "./grained-art.json";
 
 export function Art({
   name,
   width,
   height,
+  eager = false,
 }: {
   name: string;
   width: number;
   height: number;
+  eager?: boolean;
 }) {
   return (
     <Image
-      src={`/mimi/${name}${grainedArt.includes(name) ? "-grain.svg" : ".svg"}`}
+      src={`/mimi/${name}.svg`}
       alt=""
       width={width}
       height={height}
+      loading={eager ? "eager" : undefined}
       unoptimized
     />
   );

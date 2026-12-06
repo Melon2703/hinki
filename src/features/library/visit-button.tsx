@@ -28,7 +28,8 @@ export function VisitButton({
         type="button"
         className={`round-action visit-button${compact ? " library-icon-action" : ""}`}
         aria-label={title ? `${label}: ${title}` : label}
-        aria-pressed={visited}
+        aria-pressed={marks === undefined ? undefined : visited}
+        data-mark-pending={marks === undefined || undefined}
         disabled={marks === undefined}
         onAction={() => {
           try {
