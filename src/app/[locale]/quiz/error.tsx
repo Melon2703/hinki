@@ -1,5 +1,7 @@
 "use client";
 
+import { PressButton } from "@/components/press-feedback";
+
 import { usePathname } from "next/navigation";
 import { catalogLocale } from "@/features/catalog/mock-catalog";
 import { QuizState } from "@/features/quiz/quiz-state";
@@ -17,9 +19,9 @@ export default function QuizError({ reset }: { reset: () => void }) {
           : "Ваши ответы сохранены для этой попытки"
       }
     >
-      <button className="primary-action" type="button" onClick={reset}>
+      <PressButton className="primary-action" type="button" onAction={reset}>
         {en ? "Try again" : "Попробовать ещё раз"}
-      </button>
+      </PressButton>
     </QuizState>
   );
 }

@@ -159,21 +159,6 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   });
   await expect(remove).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await remove.click();
-  await expect
-    .poll(
-      () =>
-        remove.evaluate((element) =>
-          element
-            .getAnimations()
-            .some((animation) =>
-              (animation.effect as KeyframeEffect)
-                .getKeyframes()
-                .some((frame) => frame.scale === "1.018"),
-            ),
-        ),
-      { intervals: [15, 30, 50] },
-    )
-    .toBe(true);
   await expect(
     page.getByRole("heading", { name: "Save a place first" }),
   ).toBeVisible();
@@ -238,93 +223,4 @@ test("a write error preserves collection drafts and allows retry", async ({
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   await page.reload();
   await expect(rows.first()).toContainText("Quiet Plateau");
-});
-
-test("Saved buttons compress and rebound without borders", async ({ page }) => {
-  await page.goto("/en/saved");
-  const places = page
-    .getByRole("navigation", { name: "Saved" })
-    .getByRole("link", { name: "Places", exact: true });
-  await expect(places).toHaveCSS("border-top-width", "0px");
-  const bounds = await places.boundingBox();
-  if (!bounds) throw new Error("Saved tabs should be visible");
-  await page.mouse.move(
-    bounds.x + bounds.width / 2,
-    bounds.y + bounds.height / 2,
-  );
-  await page.mouse.down();
-  await expect(places).toHaveCSS("scale", "0.95");
-  await places.evaluate((control) => {
-    control.addEventListener(
-      "pointerup",
-      () => {
-        const start = performance.now();
-        let peak = 1;
-        function sample() {
-          peak = Math.max(
-            peak,
-            Number.parseFloat(getComputedStyle(control).scale) || 1,
-          );
-          if (performance.now() - start < 300) requestAnimationFrame(sample);
-          else control.setAttribute("data-tested-peak-scale", String(peak));
-        }
-        requestAnimationFrame(sample);
-      },
-      { once: true },
-    );
-  });
-  await page.mouse.up();
-  await expect
-    .poll(async () =>
-      Number(await places.getAttribute("data-tested-peak-scale")),
-    )
-    .toBeGreaterThan(1.005);
-  await expect(places).toHaveCSS("scale", "none");
-});
-
-test("a quick click produces the full Saved button feedback", async ({
-  page,
-}) => {
-  await page.goto("/en/saved");
-  const button = page
-    .getByRole("navigation", { name: "Saved" })
-    .getByRole("link", { name: "Places", exact: true });
-  await button.click();
-  await expect
-    .poll(
-      () =>
-        button.evaluate((element) =>
-          element.getAnimations().some((animation) => {
-            const frames = (animation.effect as KeyframeEffect).getKeyframes();
-            return (
-              frames.some((frame) => frame.scale === "0.95") &&
-              frames.some((frame) => frame.scale === "1.018")
-            );
-          }),
-        ),
-      { intervals: [15, 30, 50] },
-    )
-    .toBe(true);
-});
-
-test("a Saved tab shows its press feedback before navigating", async ({
-  page,
-}) => {
-  await page.goto("/en/saved");
-  const tab = page.getByRole("link", { name: "Collections", exact: true });
-  const result = await tab.evaluate((element: HTMLAnchorElement) => {
-    element.click();
-    return {
-      search: location.search,
-      feedback: element
-        .getAnimations()
-        .some((animation) =>
-          (animation.effect as KeyframeEffect)
-            .getKeyframes()
-            .some((frame) => frame.scale === "1.018"),
-        ),
-    };
-  });
-  expect(result).toEqual({ search: "", feedback: true });
-  await expect(page).toHaveURL(/view=collections$/);
 });

@@ -61,7 +61,10 @@ test("visited marks stay in sync between place details and Saved", async ({
   ).toHaveAttribute("aria-pressed", "true");
   const visit = page.getByRole("button", { name: "Visited: Stone Arch" });
   const remove = page.getByRole("button", { name: "Remove saved place" });
-  await expect(visit.locator("img")).toHaveCSS("width", "16px");
+  await expect(visit.locator('[data-state-artwork="marked"] img')).toHaveCSS(
+    "width",
+    "16px",
+  );
   await expect(remove.locator("img")).toHaveCSS("width", "16px");
   await visit.click();
   await page.getByRole("link", { name: /Stone Arch/ }).click();

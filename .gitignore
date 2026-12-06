@@ -22,6 +22,7 @@ next-env.d.ts
 # Local testing artifacts
 playwright-report/
 test-results/
+/performance-results/
 blob-report/
 # Supabase local CLI state
 supabase/.temp/

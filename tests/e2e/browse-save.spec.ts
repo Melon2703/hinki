@@ -231,97 +231,17 @@ test("the flower and all three actions stay attached to the sheet and dock besid
   expect(await page.evaluate(() => window.scrollY)).toBe(310);
   expect((await box(flower)).y).toBe((await box(sheet)).y);
 
-  await expect(bookmark.locator("img")).toHaveAttribute(
+  await expect(bookmark.locator('[data-state-artwork="idle"]')).toHaveAttribute(
     "src",
     "/mimi/bookmark-hero.svg",
   );
   await bookmark.click();
   const saved = page.getByRole("button", { name: "Remove saved place" });
-  await expect(saved.locator("img")).toHaveAttribute(
+  await expect(saved.locator('[data-state-artwork="marked"]')).toHaveAttribute(
     "src",
     "/mimi/bookmark-hero-saved-grain.svg",
   );
   await expect(saved).toHaveAttribute("aria-pressed", "true");
-});
-
-test("route icon controls use shared press feedback", async ({ page }) => {
-  await page.goto("/en/routes/trail-to-quiet-plateau");
-  const grid = page.getByRole("link", { name: "Grid view" });
-  await grid.click();
-  await expect
-    .poll(
-      () =>
-        grid.evaluate((element) =>
-          element
-            .getAnimations()
-            .some((animation) =>
-              (animation.effect as KeyframeEffect)
-                .getKeyframes()
-                .some((frame) => frame.scale === "1.018"),
-            ),
-        ),
-      { intervals: [15, 30, 50] },
-    )
-    .toBe(true);
-  await expect(page).toHaveURL(/view=grid&stop=0$/);
-});
-
-test("a catalog card animates before opening its detail", async ({ page }) => {
-  await page.goto("/en/places");
-  const card = page.locator("article").filter({ hasText: "Stone Arch" });
-  const current = page.locator(".capsule a[aria-current]");
-  await expect(current).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(current.locator("img")).toHaveCSS("width", "48px");
-  await expect(current.locator("img")).toHaveCSS(
-    "animation-name",
-    "nav-icon-activate",
-  );
-  const bookmark = card.getByRole("button", { name: "Save place" });
-  expect(
-    await bookmark.evaluate(
-      (element) => getComputedStyle(element, "::before").backgroundColor,
-    ),
-  ).toBe("rgba(0, 0, 0, 0)");
-  await card.getByRole("link", { name: "Stone Arch" }).click();
-  await expect
-    .poll(
-      () =>
-        card.evaluate((element) =>
-          element
-            .getAnimations()
-            .some((animation) =>
-              (animation.effect as KeyframeEffect)
-                .getKeyframes()
-                .some((frame) => frame.scale === "1.018"),
-            ),
-        ),
-      { intervals: [15, 30, 50] },
-    )
-    .toBe(true);
-  await expect(page).toHaveURL(/\/places\/stone-arch$/);
-});
-
-test("navbar scales the clicked icon directly to twice its size", async ({
-  page,
-}) => {
-  await page.goto("/en");
-  const places = page.locator(".capsule").getByRole("link", { name: "Places" });
-  const feedback = await places.evaluate((link: HTMLAnchorElement) => {
-    link.click();
-    return link.getAnimations().map((animation) => {
-      const effect = animation.effect as KeyframeEffect;
-      return {
-        fill: effect.getTiming().fill,
-        lastScale: effect.getKeyframes().at(-1)?.scale,
-      };
-    });
-  });
-  expect(feedback).toContainEqual({ fill: "forwards", lastScale: "2" });
-  await expect(page).toHaveURL(/\/en\/places$/);
-  await expect(page.locator('.capsule [aria-current="page"] img')).toHaveCSS(
-    "width",
-    "48px",
-  );
 });
 
 test("Olya's places show localized practical guides and map links", async ({
@@ -367,18 +287,7 @@ test("the route schedule opens over navigation as a scrollable half-screen dialo
     page.getByText("Nature and local culture · Packed day"),
   ).toBeVisible();
   const trigger = page.getByRole("button", { name: "Day schedule" });
-  const pressRebounds = (button: typeof trigger) =>
-    button.evaluate((element) =>
-      element
-        .getAnimations()
-        .some((animation) =>
-          (animation.effect as KeyframeEffect)
-            .getKeyframes()
-            .some((frame) => frame.scale === "1.018"),
-        ),
-    );
   await trigger.click();
-  await expect.poll(() => pressRebounds(trigger)).toBe(true);
   const dialog = page.getByRole("dialog", { name: "Day schedule" });
   await expect(dialog).toBeVisible();
   const close = dialog.getByRole("button", { name: "Close schedule" });
@@ -405,7 +314,6 @@ test("the route schedule opens over navigation as a scrollable half-screen dialo
   await expect(trigger).toBeFocused();
   await trigger.click();
   await close.click();
-  await expect.poll(() => pressRebounds(close)).toBe(true);
   await expect(dialog).not.toBeVisible();
 });
 

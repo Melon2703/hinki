@@ -1,5 +1,7 @@
 "use client";
 
+import { PressLink } from "@/components/press-feedback";
+
 import { motionTiming } from "@/components/motion-timing";
 
 import {
@@ -10,7 +12,6 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import Link from "next/link";
 import { flushSync } from "react-dom";
 import type { Locale, Place } from "@/features/catalog/mock-catalog";
 import { collectionCopy } from "./collection-copy";
@@ -349,12 +350,12 @@ export function OrderedPlaces({
                 if (!gesture.current) setPreview(null);
               }}
             >
-              <Link
+              <PressLink
                 draggable={false}
                 href={`/${locale}/places/${place.id}?from=collection&collection=${encodeURIComponent(collectionId)}`}
               >
                 <PlaceRowCopy place={place} locale={locale} />
-              </Link>
+              </PressLink>
               <RemoveAction
                 label={`${t.removePlace}: ${place.title[locale]}`}
                 onClick={() => onRemove(place.id)}

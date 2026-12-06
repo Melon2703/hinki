@@ -1,9 +1,8 @@
+import { PressLink } from "@/components/press-feedback";
 import { Art } from "@/components/art";
 export { Art } from "@/components/art";
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { QuizIcon } from "@/features/quiz/quiz-icon";
 import { Bookmark } from "@/features/library/bookmarks";
 import {
   labels,
@@ -12,9 +11,6 @@ import {
   type Place,
   type Route,
 } from "./mock-catalog";
-
-const sections = ["home", "routes", "places", "quiz", "saved"] as const;
-type Section = (typeof sections)[number];
 
 export function Flower({ clipped = false }: { clipped?: boolean }) {
   return (
@@ -30,19 +26,14 @@ export function Flower({ clipped = false }: { clipped?: boolean }) {
 }
 
 export function Shell({
-  locale,
-  active,
   children,
   detail = false,
   quizLayout = false,
 }: {
-  locale: Locale;
-  active: Section;
   children: ReactNode;
   detail?: boolean;
   quizLayout?: boolean;
 }) {
-  const t = labels[locale];
   return (
     <div
       className={
@@ -55,28 +46,6 @@ export function Shell({
     >
       {!detail && <Flower />}
       <main>{children}</main>
-      <span className="navigation-cutoff" aria-hidden="true" />
-      <nav className="capsule" aria-label={t.home}>
-        {sections.map((section) => (
-          <Link
-            key={section}
-            href={`/${locale}${section === "home" ? "" : "/" + section}`}
-            aria-label={t[section]}
-            aria-current={active === section ? "page" : undefined}
-          >
-            {section === "quiz" ? (
-              <QuizIcon name="compass" active={active === "quiz"} />
-            ) : (
-              <Art
-                name={active === section ? `${section}-active` : section}
-                width={active === section ? 48 : 24}
-                height={active === section ? 48 : 24}
-              />
-            )}
-          </Link>
-        ))}
-      </nav>
-      <span aria-hidden="true" className="home-indicator" />
     </div>
   );
 }
@@ -163,15 +132,15 @@ export function PlaceCard({
             </span>
           </div>
           <div className="carousel-actions">
-            <Link href={href} aria-label={place.title[locale]}>
+            <PressLink href={href} aria-label={place.title[locale]}>
               {labels[locale].detail}
-            </Link>
+            </PressLink>
             <Bookmark id={place.id} locale={locale} />
           </div>
         </>
       ) : (
         <>
-          <Link
+          <PressLink
             href={href}
             className="card-link"
             aria-label={place.title[locale]}
@@ -189,7 +158,7 @@ export function PlaceCard({
                 {placeKind(place, locale)}
               </p>
             </div>
-          </Link>
+          </PressLink>
           <div className="card-bookmark">
             <Bookmark id={place.id} locale={locale} size="compact" />
           </div>
@@ -225,7 +194,7 @@ export function RouteCard({
       : `Остановок: ${stops} · ${route.departureLabel.ru} · ${duration}`;
   return (
     <article className="catalog-card route-preview">
-      <Link className="card-link" href={href}>
+      <PressLink className="card-link" href={href}>
         <Scenery
           terrain={
             route.editorial
@@ -239,7 +208,7 @@ export function RouteCard({
           <h2>{route.title[locale]}</h2>
           <p>{summary}</p>
         </div>
-      </Link>
+      </PressLink>
       <div className="card-bookmark">
         <Bookmark id={route.id} locale={locale} kind="route" size="compact" />
       </div>

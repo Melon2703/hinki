@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PressLink } from "@/components/press-feedback";
 import { labels, routePlaces, type Locale, type Route } from "./mock-catalog";
 import { Art, Heading, Shell } from "./presentation";
 import { RouteStops } from "./route-stops";
@@ -36,19 +36,16 @@ export function RouteDetail({
   const back =
     quiz?.back ?? (fromSaved ? `/${locale}/saved?view=routes` : undefined);
   return (
-    <Shell
-      active={quiz ? "quiz" : fromSaved ? "saved" : "routes"}
-      locale={locale}
-    >
+    <Shell>
       {back && (
         <div className="route-page-actions">
-          <Link
+          <PressLink
             href={back}
             className="round-action"
             aria-label={labels[locale].back}
           >
             <Art name="back" width={20} height={20} />
-          </Link>
+          </PressLink>
         </div>
       )}
       <Heading

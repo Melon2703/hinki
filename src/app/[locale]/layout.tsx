@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { PressFeedback } from "@/components/press-feedback";
 import { routing } from "@/i18n/routing";
+import { TabBar } from "@/features/catalog/tab-bar";
+import { labels } from "@/features/catalog/mock-catalog";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body>
         {children}
-        <PressFeedback />
+        <TabBar locale={locale} labels={labels[locale]} />
       </body>
     </html>
   );

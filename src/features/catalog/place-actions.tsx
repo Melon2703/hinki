@@ -1,8 +1,9 @@
 "use client";
 
+import { PressLink } from "@/components/press-feedback";
+
 import { motionTiming } from "@/components/motion-timing";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { VisitButton } from "@/features/library/visit-button";
 import { Bookmark } from "@/features/library/bookmarks";
@@ -82,13 +83,13 @@ export function PlaceActions({
       data-visit-enabled={canMarkVisited || undefined}
       ref={layer}
     >
-      <Link
+      <PressLink
         className="round-action place-back"
         href={back}
         aria-label={labels[locale].back}
       >
         <Art name="back" width={24} height={24} />
-      </Link>
+      </PressLink>
       {canMarkVisited && (
         <div className="place-visit">
           <VisitButton id={id} locale={locale} />

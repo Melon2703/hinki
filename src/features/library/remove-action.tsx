@@ -1,3 +1,4 @@
+import { PressButton } from "@/components/press-feedback";
 import Image from "next/image";
 
 export function RemoveAction({
@@ -10,15 +11,15 @@ export function RemoveAction({
   disabled?: boolean;
 }) {
   return (
-    <button
+    <PressButton
       type="button"
       className="round-action library-icon-action"
       aria-label={label}
-      onClick={onClick}
+      onAction={onClick}
       disabled={disabled}
-      data-press-transition
+      wait
     >
       <Image src="/mimi/close.svg" alt="" width={24} height={24} unoptimized />
-    </button>
+    </PressButton>
   );
 }

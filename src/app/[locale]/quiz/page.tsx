@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PressLink, PressButton, PressForm } from "@/components/press-feedback";
 import {
   catalogLocale,
   labels,
@@ -138,9 +138,9 @@ export default async function QuizPage({
                 : "Можно изменить критерии или поискать маршрут"
           }
         >
-          <Link className="primary-action" href={edit}>
+          <PressLink className="primary-action" href={edit}>
             {en ? "Edit criteria" : "Изменить критерии подбора"}
-          </Link>
+          </PressLink>
         </QuizState>
       );
     }
@@ -173,7 +173,7 @@ export default async function QuizPage({
       .join(" ")
       .replace(/\.$/, "");
     return (
-      <Shell active="quiz" locale={locale} quizLayout={closest}>
+      <Shell quizLayout={closest}>
         <Heading
           title={
             closest ? (en ? "Closest match" : "Ближайший вариант") : t.places
@@ -182,13 +182,13 @@ export default async function QuizPage({
         {closest ? (
           <p className="quiz-explanation">{explanation}</p>
         ) : (
-          <Link
+          <PressLink
             className="round-action quiz-back"
             href={edit}
             aria-label={en ? "Edit criteria" : "Изменить критерии подбора"}
           >
             <Art name="back" width={24} height={24} />
-          </Link>
+          </PressLink>
         )}
         <div
           className={
@@ -219,9 +219,9 @@ export default async function QuizPage({
           )}
         </div>
         {closest && (
-          <Link className="primary-action" href={edit}>
+          <PressLink className="primary-action" href={edit}>
             {en ? "Edit criteria" : "Изменить критерии подбора"}
-          </Link>
+          </PressLink>
         )}
       </Shell>
     );
@@ -324,16 +324,16 @@ export default async function QuizPage({
           ];
 
   return (
-    <Shell active="quiz" locale={locale} quizLayout>
+    <Shell quizLayout>
       <Heading title={t.quiz} />
       {step !== "type" && (
-        <Link
+        <PressLink
           className="round-action quiz-back"
           aria-label={t.back}
           href={previous === "type" ? base : quizStep(base, criteria, previous)}
         >
           <Art name="back" width={24} height={24} />
-        </Link>
+        </PressLink>
       )}
       <div className="quiz-content">
         <p className="quiz-progress">
@@ -351,17 +351,17 @@ export default async function QuizPage({
         </div>
         {step === "type" ? (
           <div className="quiz-options">
-            <Link className="quiz-option" href={`${base}?kind=places`}>
+            <PressLink className="quiz-option" href={`${base}?kind=places`}>
               <QuizIcon name="places" />
               {t.places}
-            </Link>
-            <Link className="quiz-option" href={`${base}?kind=route`}>
+            </PressLink>
+            <PressLink className="quiz-option" href={`${base}?kind=route`}>
               <QuizIcon name="routes" />
               {en ? "An authored route" : "Авторский маршрут"}
-            </Link>
+            </PressLink>
           </div>
         ) : (
-          <form action={base} className="quiz-form">
+          <PressForm action={base} className="quiz-form">
             {[...criteria]
               .filter(([name]) => name !== field)
               .map(([name, value]) => (
@@ -385,11 +385,7 @@ export default async function QuizPage({
                     : ["any"]
               }
             />
-            <button
-              className="primary-action quiz-continue"
-              type="submit"
-              data-press-transition
-            >
+            <PressButton className="primary-action quiz-continue" type="submit">
               {next !== "result"
                 ? en
                   ? "Continue"
@@ -401,8 +397,8 @@ export default async function QuizPage({
                   : en
                     ? "Show route"
                     : "Показать маршрут"}
-            </button>
-          </form>
+            </PressButton>
+          </PressForm>
         )}
       </div>
     </Shell>

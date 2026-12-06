@@ -23,7 +23,7 @@ export default async function Saved({
           : "places";
 
   return (
-    <Shell active="saved" locale={locale}>
+    <Shell>
       <PersonalLibrary
         key={`${view}:${id ?? ""}`}
         locale={locale}

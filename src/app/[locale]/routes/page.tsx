@@ -6,7 +6,7 @@ export default async function Routes({
 }: PageProps<"/[locale]/routes">) {
   const locale = catalogLocale((await params).locale);
   return (
-    <Shell active="routes" locale={locale}>
+    <Shell>
       <Heading title={labels[locale].routes} />
       <div className="catalog-list">
         {routes.map((route) => (

@@ -1,3 +1,4 @@
+import { PressAnchor } from "@/components/press-feedback";
 import type { Locale } from "./mock-catalog";
 import { googleMapsUrl, type GoogleMapsTarget } from "./google-maps-url";
 
@@ -12,13 +13,13 @@ export function GoogleMapsLink({
   if (!href) return null;
 
   return (
-    <a
+    <PressAnchor
       className="primary-action"
       href={href}
       target="_blank"
       rel="noopener noreferrer"
     >
       {locale === "en" ? "Open in Google Maps" : "Открыть в Google Maps"}
-    </a>
+    </PressAnchor>
   );
 }

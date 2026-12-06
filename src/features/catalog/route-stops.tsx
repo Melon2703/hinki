@@ -1,8 +1,9 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/press-feedback";
+
 import { motionTiming } from "@/components/motion-timing";
 
-import Link from "next/link";
 import { Bookmark } from "@/features/library/bookmarks";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -124,40 +125,37 @@ export function RouteStops({
         <div className="route-detail-actions">
           {schedule && <RouteSchedule locale={locale} items={schedule} />}
           <Bookmark id={slug} kind="route" locale={locale} />
-          <Link
+          <PressLink
             className="round-action route-switch"
             aria-label={grid ? t.carousel : t.grid}
             href={switchHref}
-            onNavigate={(event) => {
-              event.preventDefault();
-              switchView();
-            }}
+            onAction={switchView}
           >
             <Art name={grid ? "carousel" : "grid"} width={20} height={20} />
-          </Link>
+          </PressLink>
         </div>
       </div>
       {!grid && (
         <div className="stop-controls">
-          <button
+          <PressButton
             className="round-action"
             aria-label={t.prev}
             disabled={current === 0}
-            onClick={() => move(current - 1)}
+            onAction={() => move(current - 1)}
           >
             <Art name="back" width={24} height={24} />
-          </button>
+          </PressButton>
           <span aria-live="polite">
             {current + 1} / {stops.length}
           </span>
-          <button
+          <PressButton
             className="round-action"
             aria-label={t.next}
             disabled={current === stops.length - 1}
-            onClick={() => move(current + 1)}
+            onAction={() => move(current + 1)}
           >
             <Art name="forward" width={24} height={24} />
-          </button>
+          </PressButton>
         </div>
       )}
       <div

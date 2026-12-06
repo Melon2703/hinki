@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { PressLink, PressButton } from "@/components/press-feedback";
+
 import { Art } from "@/components/art";
 import {
   routes,
@@ -30,13 +31,13 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
               : "Проверьте доступ к хранилищу браузера и попробуйте снова"
           }
         />
-        <button
+        <PressButton
           className="primary-action"
           type="button"
-          onClick={libraryMarks.route.refresh}
+          onAction={libraryMarks.route.refresh}
         >
           {en ? "Try again" : "Повторить"}
-        </button>
+        </PressButton>
       </>
     );
   if (saved.length === 0)
@@ -50,9 +51,9 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
               : "Нажмите на закладку в маршруте, чтобы сохранить его здесь"
           }
         />
-        <Link className="primary-action" href={`/${locale}/routes`}>
+        <PressLink className="primary-action" href={`/${locale}/routes`}>
           {en ? "Browse routes" : "Смотреть маршруты"}
-        </Link>
+        </PressLink>
       </>
     );
   return (
@@ -61,7 +62,7 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
         .filter((route) => saved.includes(route.id))
         .map((route) => (
           <li className="saved-row" key={route.id}>
-            <Link
+            <PressLink
               className="library-row-main"
               href={`/${locale}/routes/${route.id}?from=saved`}
             >
@@ -75,7 +76,7 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
                     : `Остановок: ${route.stopIds.length}`
                 }
               />
-            </Link>
+            </PressLink>
             <div className="saved-mark-actions">
               {route.stopIds.length > 0 &&
                 route.stopIds.every((id) => visited.has(id)) && (

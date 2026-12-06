@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PressLink } from "@/components/press-feedback";
 import { getLocale } from "next-intl/server";
 import { catalogLocale, labels } from "@/features/catalog/mock-catalog";
 import { Art, Heading, Shell } from "@/features/catalog/presentation";
@@ -7,7 +7,7 @@ export default async function CatalogNotFound() {
   const locale = catalogLocale(await getLocale());
   const t = labels[locale];
   return (
-    <Shell active="places" locale={locale}>
+    <Shell>
       <Heading title={t.places} />
       <div className="state-icon">
         <Art name="info" width={24} height={24} />
@@ -20,9 +20,9 @@ export default async function CatalogNotFound() {
           ? "The link may be out of date or the place may no longer be published"
           : "Возможно, ссылка устарела или место сняли с публикации"}
       </p>
-      <Link className="primary-action" href={`/${locale}/places`}>
+      <PressLink className="primary-action" href={`/${locale}/places`}>
         {t.browse}
-      </Link>
+      </PressLink>
     </Shell>
   );
 }

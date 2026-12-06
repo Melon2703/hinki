@@ -1,5 +1,7 @@
 "use client";
 
+import { PressButton } from "@/components/press-feedback";
+
 import { useState } from "react";
 import { Art } from "@/components/art";
 import { labels, type Locale } from "@/features/catalog/mock-catalog";
@@ -22,13 +24,13 @@ export function VisitButton({
   const label = locale === "en" ? "Visited" : "Посещено";
   return (
     <span className="bookmark-control">
-      <button
+      <PressButton
         type="button"
         className={`round-action visit-button${compact ? " library-icon-action" : ""}`}
         aria-label={title ? `${label}: ${title}` : label}
         aria-pressed={visited}
         disabled={marks === undefined}
-        onClick={() => {
+        onAction={() => {
           try {
             libraryMarks.visited.toggle(id);
             setFailed(false);
@@ -37,12 +39,23 @@ export function VisitButton({
           }
         }}
       >
-        <Art
-          name={visited ? "success-checked" : "success"}
-          width={compact ? 16 : 24}
-          height={compact ? 16 : 24}
-        />
-      </button>
+        <span className="state-artwork">
+          <span data-state-artwork="idle">
+            <Art
+              name="success"
+              width={compact ? 16 : 24}
+              height={compact ? 16 : 24}
+            />
+          </span>
+          <span data-state-artwork="marked">
+            <Art
+              name="success-checked"
+              width={compact ? 16 : 24}
+              height={compact ? 16 : 24}
+            />
+          </span>
+        </span>
+      </PressButton>
       {failed && (
         <span className="save-error" role="alert">
           {labels[locale].storage}

@@ -1,5 +1,7 @@
 "use client";
 
+import { PressButton, PressForm } from "@/components/press-feedback";
+
 import { useId, useRef } from "react";
 import { Art } from "@/components/art";
 import type { Locale } from "./mock-catalog";
@@ -14,28 +16,31 @@ export function RouteSchedule({
   items: readonly ScheduleItem[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const heading = useId();
   const title = locale === "en" ? "Day schedule" : "Расписание дня";
   return (
     <>
-      <button
+      <PressButton
+        ref={trigger}
         type="button"
         className="round-action schedule-trigger"
-        data-press-transition
+        wait
         aria-label={title}
         aria-haspopup="dialog"
-        onClick={() => {
+        onAction={() => {
           dialog.current?.showModal();
           titleRef.current?.focus({ preventScroll: true });
         }}
       >
         <Art name="schedule" width={16} height={16} />
-      </button>
+      </PressButton>
       <dialog
         className="route-schedule"
         ref={dialog}
         aria-labelledby={heading}
+        onClose={() => trigger.current?.focus({ preventScroll: true })}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
@@ -45,18 +50,18 @@ export function RouteSchedule({
             <h2 id={heading} ref={titleRef} tabIndex={-1}>
               {title}
             </h2>
-            <form method="dialog">
-              <button
+            <PressForm method="dialog">
+              <PressButton
                 type="submit"
                 className="round-action schedule-close"
-                data-press-transition
+
                 aria-label={
                   locale === "en" ? "Close schedule" : "Закрыть расписание"
                 }
               >
                 <Art name="close" width={16} height={16} />
-              </button>
-            </form>
+              </PressButton>
+            </PressForm>
           </header>
           <ol>
             {items.map(({ id, at, label }) => (

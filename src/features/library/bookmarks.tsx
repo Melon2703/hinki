@@ -1,7 +1,8 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/press-feedback";
+
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { labels, places, type Locale } from "@/features/catalog/mock-catalog";
 
@@ -67,22 +68,28 @@ export function Bookmark({
           disabled={marks === undefined}
         />
       ) : (
-        <button
+        <PressButton
           type="button"
           className={`round-action bookmark-button bookmark-${size}`}
           aria-pressed={saved}
           aria-label={saved ? removeLabel : saveLabel}
           disabled={marks === undefined}
-          onClick={changeBookmark}
+          onAction={changeBookmark}
         >
-          <Image
-            src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${saved ? "-saved-grain.svg" : ".svg"}`}
-            alt=""
-            width={size === "compact" ? 19 : 23}
-            height={size === "compact" ? 19 : 23}
-            unoptimized
-          />
-        </button>
+          <span className="state-artwork">
+            {[false, true].map((marked) => (
+              <Image
+                key={String(marked)}
+                data-state-artwork={marked ? "marked" : "idle"}
+                src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${marked ? "-saved-grain.svg" : ".svg"}`}
+                alt=""
+                width={size === "compact" ? 19 : 23}
+                height={size === "compact" ? 19 : 23}
+                unoptimized
+              />
+            ))}
+          </span>
+        </PressButton>
       )}
       {failed && (
         <span className="save-error" role="alert">
@@ -113,12 +120,12 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
             ? "Check browser storage permissions and try again"
             : "Проверьте доступ к хранилищу браузера и попробуйте снова"}
         </p>
-        <button className="primary-action" onClick={retrySavedPlaces}>
+        <PressButton className="primary-action" onAction={retrySavedPlaces}>
           {locale === "en" ? "Try again" : "Повторить"}
-        </button>
-        <Link className="secondary-action" href={`/${locale}/places`}>
+        </PressButton>
+        <PressLink className="secondary-action" href={`/${locale}/places`}>
           {t.browse}
-        </Link>
+        </PressLink>
       </>
     );
   if (!saved.length)
@@ -132,9 +139,9 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
               : "Нажмите на закладку у места, чтобы вернуться к нему позже"
           }
         />
-        <Link className="primary-action" href={`/${locale}/places`}>
+        <PressLink className="primary-action" href={`/${locale}/places`}>
           {t.browse}
-        </Link>
+        </PressLink>
       </>
     );
   return (
@@ -143,9 +150,9 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
         .filter((place) => saved.includes(place.id))
         .map((place) => (
           <li className="saved-row saved-place-row" key={place.id}>
-            <Link href={`/${locale}/places/${place.id}?from=saved`}>
+            <PressLink href={`/${locale}/places/${place.id}?from=saved`}>
               <PlaceRowCopy place={place} locale={locale} />
-            </Link>
+            </PressLink>
             <div className="saved-mark-actions">
               <VisitButton
                 id={place.id}

@@ -1,3 +1,4 @@
+import { PressAnchor } from "@/components/press-feedback";
 import { labels, type Locale, type Place } from "./mock-catalog";
 import { Art, Flower, placeKind, Scenery, Shell } from "./presentation";
 import { GoogleMapsLink } from "./google-maps-link";
@@ -20,11 +21,7 @@ export function PlaceDetail({
   const t = labels[locale];
   const guide = olyaPlaceGuides[place.id];
   return (
-    <Shell
-      detail
-      active={inQuiz ? "quiz" : fromSaved ? "saved" : "places"}
-      locale={locale}
-    >
+    <Shell detail>
       <div className="place-hero">
         <Scenery terrain={place.editorial ? undefined : place.terrain} />
       </div>
@@ -103,14 +100,14 @@ export function PlaceDetail({
                 <h2>{title[locale]}</h2>
                 <p>{body[locale]}</p>
                 {source && (
-                  <a
+                  <PressAnchor
                     className="secondary-action"
                     href={source.href}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     {source.label[locale]}
-                  </a>
+                  </PressAnchor>
                 )}
               </section>
             ))}

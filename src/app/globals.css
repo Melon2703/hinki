@@ -7,6 +7,9 @@
 }
 
 body {
+  --shell-width: var(--size-390);
+  --capsule-height: var(--size-62);
+  --capsule-bottom: max(var(--size-31), env(safe-area-inset-bottom));
   background: var(--color-canvas) var(--grain-color-tint) 0 0 / 64px 64px;
   color: var(--color-ink);
   font-family: var(--font-family), system-ui, sans-serif;
@@ -18,13 +21,10 @@ body {
 }
 
 .shell {
-  --shell-width: var(--size-390);
   --page-gutter: var(--space-29);
   --wordmark-top-inset: var(--space-5);
   --detail-action-size: var(--size-44);
   --detail-icon-size: var(--size-20);
-  --capsule-height: var(--size-62);
-  --capsule-bottom: max(var(--size-31), env(safe-area-inset-bottom));
   position: relative;
   isolation: isolate;
   max-width: var(--shell-width);
@@ -78,7 +78,8 @@ body {
   inline-size: var(--size-48);
   font-size: var(--type-rem-size-0-8);
   padding: var(--space-8);
-  background: var(--color-white);
+  --press-surface: var(--color-white);
+  background: var(--press-surface);
   border-radius: var(--radius-12);
 }
 .home-cards,
@@ -111,16 +112,19 @@ body {
   color: var(--color-muted);
 }
 .home-card.quiz {
-  background: var(--color-home-card-quiz) var(--grain-color-home-card-quiz) 0
-    0 / 64px 64px;
+  --press-surface: var(--color-home-card-quiz) var(--grain-color-home-card-quiz)
+    0 0 / 64px 64px;
+  background: var(--press-surface);
 }
 .home-card.places {
-  background: var(--color-home-card-places) var(--grain-color-home-card-places)
-    0 0 / 64px 64px;
+  --press-surface: var(--color-home-card-places)
+    var(--grain-color-home-card-places) 0 0 / 64px 64px;
+  background: var(--press-surface);
 }
 .home-card.routes {
-  background: var(--color-home-card-routes) var(--grain-color-home-card-routes)
-    0 0 / 64px 64px;
+  --press-surface: var(--color-home-card-routes)
+    var(--grain-color-home-card-routes) 0 0 / 64px 64px;
+  background: var(--press-surface);
 }
 .screen-heading {
   display: grid;
@@ -158,31 +162,83 @@ h1 {
   place-items: center;
   min-width: var(--size-48);
   min-height: var(--size-48);
+  --nav-active-icon-ratio: 2;
   border-radius: 50%;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .capsule a:not(:active) {
-    transition-timing-function: var(--motion-easing-ease-out);
-  }
-
-  .capsule [aria-current="page"] > :is(img, [data-nav-icon]) {
-    animation: nav-icon-activate var(--motion-duration-200)
-      var(--motion-easing-ease-out);
-  }
+.nav-artwork {
+  display: grid;
+  place-items: center;
+  width: var(--size-48);
+  height: var(--size-48);
+}
+.nav-artwork > span {
+  grid-area: 1 / 1;
+}
+.nav-artwork-selected,
+.capsule [aria-current="page"] .nav-artwork-idle {
+  opacity: 0;
+}
+.capsule [aria-current="page"] .nav-artwork-selected {
+  opacity: 1;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .capsule [aria-current="page"] .nav-artwork {
+    animation: nav-icon-activate var(--motion-duration-200)
+      var(--motion-easing-ease-out) backwards;
+  }
+  .capsule [data-nav-exiting] .nav-artwork {
+    animation: nav-icon-exit var(--motion-duration-200)
+      var(--motion-easing-ease-out) backwards;
+  }
+  .capsule [aria-current="page"] .nav-artwork-selected,
+  .capsule [data-nav-exiting] .nav-artwork-idle {
+    animation: nav-artwork-fade var(--motion-duration-200)
+      var(--motion-easing-ease-out) backwards;
+  }
+  .capsule [aria-current="page"] .nav-artwork-idle,
+  .capsule [data-nav-exiting] .nav-artwork-selected {
+    animation: nav-artwork-fade var(--motion-duration-200)
+      var(--motion-easing-ease-out) reverse backwards;
+  }
+}
 @keyframes nav-icon-activate {
   from {
-    scale: 0.475;
+    transform: scale(
+      calc(var(--press-held-scale) / var(--nav-active-icon-ratio))
+    );
   }
   to {
-    scale: 1;
+    transform: scale(1);
   }
+}
+@keyframes nav-icon-exit {
+  from {
+    transform: scale(2);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes nav-artwork-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.capsule [aria-current="page"] .nav-artwork-idle {
+  scale: 2;
+}
+.capsule [data-nav-exiting] .nav-artwork-selected {
+  scale: 0.5;
 }
 .catalog-card {
   position: relative;
   min-width: 0;
-  background: var(--color-white);
+  --press-surface: var(--color-white);
+  background: var(--press-surface);
   border: var(--stroke-1) solid var(--color-line);
   border-radius: var(--radius-tile);
 }
@@ -222,8 +278,20 @@ h1 {
 }
 .card-bookmark {
   position: absolute;
-  right: var(--space-8);
-  bottom: var(--space-7);
+  inset: 0;
+  --bookmark-inline: var(--space-8);
+  --bookmark-block: var(--space-7);
+  --bookmark-align: end;
+  display: grid;
+  align-items: var(--bookmark-align);
+  justify-items: end;
+  padding-inline-end: var(--bookmark-inline);
+  padding-block-end: var(--bookmark-block);
+  pointer-events: none;
+
+  button {
+    pointer-events: auto;
+  }
 }
 .round-action {
   display: inline-grid;
@@ -235,7 +303,8 @@ h1 {
   --action-fill: var(--color-nav);
   --action-grain: var(--grain-color-nav);
   border: 0;
-  background: var(--action-fill) var(--action-grain) 0 0 / 64px 64px;
+  --press-surface: var(--action-fill) var(--action-grain) 0 0 / 64px 64px;
+  background: var(--press-surface);
   cursor: pointer;
 }
 .library-icon-action,
@@ -298,8 +367,8 @@ h1 {
   gap: var(--space-16) var(--space-12);
 }
 .stop-grid .card-bookmark {
-  top: var(--space-7);
-  bottom: auto;
+  --bookmark-align: start;
+  padding-block: var(--bookmark-block) 0;
 }
 .stop-grid .card-copy {
   padding-right: var(--space-12);
@@ -462,7 +531,7 @@ h1 {
   font-weight: var(--type-weight-500);
 }
 .catalog-list > :is(.place-card, .route-preview) .card-bookmark {
-  bottom: var(--space-5);
+  --bookmark-block: var(--space-5);
 }
 .bookmark-compact {
   width: var(--size-44);
@@ -574,7 +643,8 @@ h1 {
   place-items: center;
   flex: 1;
   min-height: var(--size-49);
-  background: var(--color-white);
+  --press-surface: var(--color-white);
+  background: var(--press-surface);
   color: var(--color-ink);
   border-radius: var(--radius-28);
   font-weight: var(--type-weight-600);
@@ -599,8 +669,8 @@ h1 {
   pointer-events: auto;
 }
 .stop-grid .card-bookmark {
-  top: var(--space-2);
-  right: var(--space-2);
+  --bookmark-block: var(--space-2);
+  --bookmark-inline: var(--space-2);
 }
 .stop-grid .card-copy {
   min-height: var(--size-66);
@@ -652,8 +722,9 @@ h1 {
   min-height: var(--size-48);
   margin-top: var(--space-16);
   border-radius: var(--radius-24);
-  background: var(--color-brand-blue) var(--grain-color-brand-blue) 0 0 / 64px
-    64px;
+  --press-surface: var(--color-brand-blue) var(--grain-color-brand-blue) 0 0 /
+    64px 64px;
+  background: var(--press-surface);
   color: var(--color-white);
   font-size: var(--type-size-14);
   font-weight: var(--type-weight-600);
@@ -725,7 +796,8 @@ button.primary-action {
   align-items: center;
   min-height: var(--size-46);
   margin-top: var(--space-12);
-  background: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  --press-surface: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  background: var(--press-surface);
   padding-inline: var(--space-14);
   color: var(--color-brand-blue);
   border-radius: var(--radius-19);
@@ -809,7 +881,7 @@ button.primary-action {
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 
-.shell:has(.library-top) .navigation-cutoff {
+body:has(.library-top) > .navigation-cutoff {
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
 
@@ -842,7 +914,8 @@ button.primary-action {
 }
 
 .library-content .primary-action:disabled {
-  background: var(--color-tint) var(--grain-color-tint) 0 0 / 64px 64px;
+  --press-surface: var(--color-tint) var(--grain-color-tint) 0 0 / 64px 64px;
+  background: var(--press-surface);
   color: var(--color-muted);
   border: 0;
 }
@@ -860,7 +933,8 @@ button.primary-action {
   padding-inline: var(--space-16);
   border: 0;
   border-radius: var(--radius-capsule);
-  background: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  --press-surface: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  background: var(--press-surface);
   color: var(--color-brand-blue);
   font-size: var(--type-size-13);
   font-weight: var(--type-weight-600);
@@ -870,8 +944,9 @@ button.primary-action {
 
 .library-pill[aria-current] {
   color: var(--color-white);
-  background: var(--color-brand-blue) var(--grain-color-brand-blue) 0 0 / 64px
-    64px;
+  --press-surface: var(--color-brand-blue) var(--grain-color-brand-blue) 0 0 /
+    64px 64px;
+  background: var(--press-surface);
 }
 
 .library-back,
@@ -1022,39 +1097,262 @@ button.primary-action {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :is(
-    button:enabled,
-    a.primary-action,
-    a.secondary-action,
-    a.library-pill,
-    a.round-action,
-    a.language,
-    a.home-card,
-    .quiz-option,
-    a.card-link,
-    .saved-row > a,
-    .carousel-actions > a,
-    .capsule a
-  ) {
-    --press-feedback: enabled;
-    transition: scale var(--motion-duration-260)
-      var(--motion-easing-press-rebound);
+/* Put feedback on the painted contents. The native control owns hit testing. */
+.press-visual {
+  --press-held-scale: 0.95;
+  display: block;
+  min-width: 0;
+}
 
-    &:not(.card-link, .saved-row > a):active {
-      scale: 0.95;
-      transition: scale var(--motion-duration-65) var(--motion-easing-ease-out);
+.state-artwork {
+  display: grid;
+  place-items: center;
+}
+.state-artwork > * {
+  grid-area: 1 / 1;
+}
+[aria-pressed="false"] [data-state-artwork="marked"],
+[aria-pressed="true"] [data-state-artwork="idle"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state-artwork] {
+    transition: opacity var(--motion-duration-200) var(--motion-easing-ease-out);
+  }
+}
+
+.card-link > .press-visual {
+  border-radius: inherit;
+}
+
+.home-card > .press-visual,
+.quiz-option > .press-visual,
+.saved-row > a > .press-visual {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+}
+
+.home-card > .press-visual {
+  justify-content: space-between;
+}
+
+/* Preserve the shared tab's original anonymous grid item at rest. */
+.library-tabs > a:not(:active) > .press-visual:not([data-press-animation]) {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press-visual:not([data-press-animation]) {
+    transition: transform var(--motion-duration-65)
+      var(--motion-easing-ease-out);
+  }
+  :is(.quiz-option, .library-pill, .round-action) {
+    transition:
+      background-color var(--motion-duration-200) var(--motion-easing-ease-out),
+      border-color var(--motion-duration-200) var(--motion-easing-ease-out),
+      color var(--motion-duration-200) var(--motion-easing-ease-out);
+  }
+  :is(button:enabled, a[href], label.quiz-option):active
+    > .press-visual:not([data-press-animation]) {
+    transform: scale(var(--press-held-scale));
+  }
+
+  /* Move the paint only while feedback is visible. The target keeps its box. */
+  :is(
+    .home-card,
+    .primary-action,
+    .secondary-action,
+    .round-action,
+    .library-pill,
+    .quiz-option,
+    .language,
+    .carousel-actions > a
+  ):has(> .press-visual[data-press-animation]),
+  :is(
+      .home-card,
+      .primary-action,
+      .secondary-action,
+      .round-action,
+      .library-pill,
+      .quiz-option,
+      .language,
+      .carousel-actions > a
+    ):active:not(:disabled):has(> .press-visual) {
+    background: none;
+    border-color: transparent;
+    transition: none;
+
+    > .press-visual {
+      position: relative;
+      isolation: isolate;
+      align-self: stretch;
+      justify-self: stretch;
+      border-radius: inherit;
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--press-inset, 0);
+        background: var(--press-surface);
+        border: var(--press-border, 0);
+        border-radius: inherit;
+        pointer-events: none;
+      }
     }
   }
-  :is(.catalog-card:has(> .card-link), .saved-row:has(> a)) {
-    transition: scale var(--motion-duration-260)
-      var(--motion-easing-press-rebound);
+
+  :is(
+      .primary-action,
+      .round-action,
+      .library-pill,
+      .language,
+      .carousel-actions > a
+    )
+    > .press-visual:is([data-press-animation]),
+  :is(
+      .primary-action,
+      .round-action,
+      .library-pill,
+      .language,
+      .carousel-actions > a
+    ):active
+    > .press-visual {
+    display: grid;
+    place-items: center;
   }
 
-  .catalog-card:has(> .card-link:active),
-  .saved-row:has(> a:active):not([data-suppress-card-click] *) {
-    scale: 0.95;
-    transition: scale var(--motion-duration-65) var(--motion-easing-ease-out);
+  .home-card {
+    --press-inset: calc(-1 * var(--space-16)) calc(-1 * var(--space-20));
+  }
+  .language {
+    --press-inset: calc(-1 * var(--space-8));
+  }
+  .library-pill {
+    --press-inset: 0 calc(-1 * var(--space-16));
+  }
+  .secondary-action {
+    --press-inset: 0 calc(-1 * var(--space-14));
+    > .press-visual {
+      flex: 1;
+      align-content: center;
+    }
+  }
+  .quiz-option {
+    --press-inset: calc(-1 * (var(--space-8) + var(--stroke-1)))
+      calc(-1 * (var(--space-16) + var(--stroke-1)));
+    --press-border: var(--stroke-1) solid var(--color-line);
+    &:has(:checked) {
+      --press-border: var(--stroke-1) solid var(--color-brand-blue);
+    }
+  }
+
+  .catalog-card:is(
+    :has(> .card-link:active),
+    :has(> .card-link > [data-press-animation])
+  ) {
+    background: none;
+    border-color: transparent;
+    transition: none;
+
+    > .card-link > .press-visual {
+      position: relative;
+      isolation: isolate;
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--stroke-1));
+        background: var(--press-surface);
+        border: var(--stroke-1) solid var(--color-line);
+        border-radius: inherit;
+        pointer-events: none;
+      }
+    }
+  }
+
+  /* Use the card center for both visual transforms. The button stays at its own grid position. */
+  .catalog-card:is(
+      :has(> .card-link:active),
+      :has(> .card-link > [data-press-animation])
+    )
+    > .card-bookmark:not(:has([data-press-animation])) {
+    .bookmark-control,
+    .bookmark-button {
+      position: static;
+    }
+    .bookmark-button::before {
+      visibility: hidden;
+    }
+    .press-visual {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr var(--size-44);
+      grid-template-rows: var(--bookmark-rows, 1fr var(--size-44));
+      place-items: center;
+      padding-inline-end: var(--bookmark-inline);
+      padding-block: var(--bookmark-visual-padding, 0 var(--bookmark-block));
+      pointer-events: none;
+
+      &::before,
+      > .state-artwork {
+        grid-column: 2;
+        grid-row: var(--bookmark-row, 2);
+      }
+
+      &::before {
+        content: "";
+        width: calc(var(--size-44) - 2 * var(--space-6));
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--action-fill) var(--action-grain) 0 0 / 64px 64px;
+      }
+
+      > .state-artwork {
+        z-index: 1;
+      }
+    }
+  }
+
+  .stop-grid .card-bookmark {
+    --bookmark-rows: var(--size-44) 1fr;
+    --bookmark-row: 1;
+    --bookmark-visual-padding: var(--bookmark-block) 0;
+  }
+
+  .catalog-card:has(> .card-link:active)
+    > .card-bookmark
+    .press-visual:not([data-press-animation]) {
+    transform: scale(var(--press-held-scale));
+  }
+  .catalog-card:has(> .card-link > [data-press-animation])
+    > .card-bookmark
+    .press-visual:not([data-press-animation]) {
+    animation: press-rebound var(--motion-duration-200)
+      var(--motion-easing-ease-out) both;
+  }
+
+  .press-visual[data-press-animation] {
+    transition: none;
+    pointer-events: none;
+  }
+
+  .press-visual[data-press-animation="rebound"] {
+    animation: press-rebound var(--motion-duration-200)
+      var(--motion-easing-ease-out) both;
+  }
+}
+
+@keyframes press-rebound {
+  from {
+    transform: scale(var(--press-held-scale));
+  }
+  to {
+    transform: scale(1);
   }
 }
 
@@ -1162,7 +1460,8 @@ button.primary-action {
   padding: var(--space-8) var(--space-16);
   border: var(--stroke-1) solid var(--color-line);
   border-radius: var(--radius-tile);
-  background: var(--color-white);
+  --press-surface: var(--color-white);
+  background: var(--press-surface);
   color: var(--color-ink);
   font-size: var(--type-size-14);
   font-weight: var(--type-weight-600);
@@ -1171,7 +1470,51 @@ button.primary-action {
 
 .quiz-option:has(:checked) {
   border-color: var(--color-brand-blue);
-  background: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  --press-surface: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+  background: var(--press-surface);
+}
+
+/* Keep both paints on the same moving layer so texture and border fade together. */
+label.quiz-option,
+label.quiz-option:has(:checked) {
+  background: none;
+  border-color: transparent;
+}
+label.quiz-option > .press-visual {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  border-radius: inherit;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * (var(--space-8) + var(--stroke-1)))
+      calc(-1 * (var(--space-16) + var(--stroke-1)));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  &::before {
+    background: var(--color-white);
+    border: var(--stroke-1) solid var(--color-line);
+  }
+
+  &::after {
+    background: var(--color-nav) var(--grain-color-nav) 0 0 / 64px 64px;
+    border: var(--stroke-1) solid var(--color-brand-blue);
+    opacity: 0;
+  }
+}
+label.quiz-option:has(:checked) > .press-visual::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  label.quiz-option > .press-visual::after {
+    transition: opacity var(--motion-duration-200) var(--motion-easing-ease-out);
+  }
 }
 
 .quiz-option:has(:focus-visible) {

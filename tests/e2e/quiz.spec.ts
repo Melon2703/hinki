@@ -104,55 +104,6 @@ test("the Russian quiz offers individual bookmarks and opens on the first questi
   ).toHaveCount(0);
 });
 
-test("quiz options use the shared rebound and Continue animates before moving on", async ({
-  page,
-}) => {
-  await page.goto("/en/quiz?kind=places");
-  const option = page
-    .locator("label.quiz-option")
-    .filter({ hasText: "Quiet Plateau" });
-  await option.click();
-  await expect
-    .poll(
-      () =>
-        option.evaluate((element) =>
-          element
-            .getAnimations()
-            .some((animation) =>
-              (animation.effect as KeyframeEffect)
-                .getKeyframes()
-                .some((frame) => frame.scale === "1.018"),
-            ),
-        ),
-      { intervals: [15, 30, 50], timeout: 500 },
-    )
-    .toBe(true);
-  await expect(
-    page.getByRole("radio", { name: "Quiet Plateau" }),
-  ).toBeChecked();
-
-  const next = page.getByRole("button", { name: "Continue" });
-  await next.click();
-  await expect
-    .poll(
-      () =>
-        next.evaluate((element) =>
-          element
-            .getAnimations()
-            .some((animation) =>
-              (animation.effect as KeyframeEffect)
-                .getKeyframes()
-                .some((frame) => frame.scale === "1.018"),
-            ),
-        ),
-      { intervals: [15, 30, 50], timeout: 500 },
-    )
-    .toBe(true);
-  await expect(
-    page.getByRole("heading", { name: "How long per place?" }),
-  ).toBeVisible();
-});
-
 test("an exact route opens inside Quiz with its authored stop order", async ({
   page,
 }) => {

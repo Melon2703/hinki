@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { PressLink, PressButton, PressForm } from "@/components/press-feedback";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -48,13 +49,13 @@ function CollectionScreen({
     <>
       <header className="library-top">
         {back ? (
-          <Link
+          <PressLink
             className="round-action library-back"
             href={back}
             aria-label={collectionCopy[locale].back}
           >
             <Art name="back" width={24} height={24} />
-          </Link>
+          </PressLink>
         ) : (
           <Wordmark />
         )}
@@ -104,9 +105,9 @@ function SaveError({ children }: { children: ReactNode }) {
 
 function BrowsePlaces({ locale }: { locale: Locale }) {
   return (
-    <Link className="primary-action" href={`/${locale}/places`}>
+    <PressLink className="primary-action" href={`/${locale}/places`}>
       {labels[locale].browse}
-    </Link>
+    </PressLink>
   );
 }
 
@@ -132,27 +133,27 @@ export function PersonalLibrary({
   const collection = collections?.find((entry) => entry.id === id);
   const tabs = (show: "places" | "collections" | "routes") => (
     <nav className="library-tabs" aria-label={labels[locale].saved}>
-      <Link
+      <PressLink
         className="library-pill"
         href={base}
         aria-current={show === "places" ? "page" : undefined}
       >
         {labels[locale].places}
-      </Link>
-      <Link
+      </PressLink>
+      <PressLink
         className="library-pill"
         href={index}
         aria-current={show === "collections" ? "page" : undefined}
       >
         {t.collections}
-      </Link>
-      <Link
+      </PressLink>
+      <PressLink
         className="library-pill"
         href={`${base}?view=routes`}
         aria-current={show === "routes" ? "page" : undefined}
       >
         {labels[locale].routes}
-      </Link>
+      </PressLink>
     </nav>
   );
 
@@ -185,16 +186,16 @@ export function PersonalLibrary({
       <CollectionScreen locale={locale} title={labels[locale].saved}>
         {tabs("collections")}
         <LibraryState icon="alert" title={t.loadError} copy={t.loadHelp} />
-        <button
+        <PressButton
           className="primary-action"
           type="button"
-          onClick={() => {
+          onAction={() => {
             retryCollectionRead();
             retrySavedPlaces();
           }}
         >
           {t.retry}
-        </button>
+        </PressButton>
       </CollectionScreen>
     );
 
@@ -274,7 +275,7 @@ export function PersonalLibrary({
             const members = resolvePlaces(entry.placeIds);
             return (
               <li className="saved-row" key={entry.id}>
-                <Link className="collection-preview" href={open(entry.id)}>
+                <PressLink className="collection-preview" href={open(entry.id)}>
                   {members[0] ? (
                     <PlaceRowCopy
                       place={members[0]}
@@ -293,7 +294,7 @@ export function PersonalLibrary({
                       </span>
                     </>
                   )}
-                </Link>
+                </PressLink>
                 <RemoveAction
                   label={`${t.deleteCollection}: ${entry.title}`}
                   onClick={() => removeCollection(entry.id)}
@@ -306,13 +307,13 @@ export function PersonalLibrary({
       {deleteFailed && (
         <>
           <SaveError>{t.deleteError}</SaveError>
-          <button
+          <PressButton
             type="button"
             className="primary-action"
-            onClick={() => removeCollection(deleteFailed)}
+            onAction={() => removeCollection(deleteFailed)}
           >
             {t.retry}
-          </button>
+          </PressButton>
         </>
       )}
       {!available.length && !collections.length ? (
@@ -326,9 +327,9 @@ export function PersonalLibrary({
             {!collections.length && (
               <LibraryEmpty title={t.noCollections} copy={t.groupPlaces} />
             )}
-            <Link className="primary-action" href={`${base}?view=new`}>
+            <PressLink className="primary-action" href={`${base}?view=new`}>
               {t.newCollection}
-            </Link>
+            </PressLink>
           </>
         )
       )}
@@ -346,7 +347,7 @@ function NewCollection({
   const t = collectionCopy[locale];
   const [title, setTitle] = useState("");
   return (
-    <form
+    <PressForm
       className="library-form"
       onSubmit={(event) => {
         event.preventDefault();
@@ -361,15 +362,14 @@ function NewCollection({
           placeholder={t.example}
         />
       </label>
-      <button
+      <PressButton
         className="primary-action"
         type="submit"
         disabled={!title.trim()}
-        data-press-transition
       >
         {t.continue}
-      </button>
-    </form>
+      </PressButton>
+    </PressForm>
   );
 }
 
@@ -432,14 +432,14 @@ function AddPlaces({
               <div className="library-row-main">
                 <PlaceRowCopy locale={locale} place={place} />
               </div>
-              <button
+              <PressButton
                 className={
                   checked ? "round-action library-back" : "library-pill"
                 }
                 type="button"
                 aria-pressed={checked}
                 aria-label={`${t.add} ${place.title[locale]}`}
-                onClick={() =>
+                onAction={() =>
                   setSelected((previous) =>
                     checked
                       ? previous.filter((id) => id !== place.id)
@@ -452,25 +452,25 @@ function AddPlaces({
                 ) : (
                   t.add
                 )}
-              </button>
+              </PressButton>
             </li>
           );
         })}
       </ul>
       {failed && <SaveError>{t.addError}</SaveError>}
-      <button
+      <PressButton
         type="button"
         className="primary-action"
         disabled={!count}
-        onClick={save}
-        data-press-transition
+        onAction={save}
+        wait
       >
         {failed
           ? t.retry
           : count
             ? `${t.add} ${placeCount(locale, count)}`
             : t.addPlaces}
-      </button>
+      </PressButton>
     </>
   );
 }
@@ -558,30 +558,30 @@ function CollectionContents({
       {removeFailed && (
         <>
           <SaveError>{t.removeError}</SaveError>
-          <button
+          <PressButton
             type="button"
             className="primary-action"
-            onClick={() => removePlace(removeFailed)}
+            onAction={() => removePlace(removeFailed)}
           >
             {t.retry}
-          </button>
+          </PressButton>
         </>
       )}
       {draft ? (
         <>
           <SaveError>{t.orderError}</SaveError>
-          <button
+          <PressButton
             type="button"
             className="primary-action"
-            onClick={() => saveOrder(draft, collection.revision)}
+            onAction={() => saveOrder(draft, collection.revision)}
           >
             {t.retry}
-          </button>
+          </PressButton>
         </>
       ) : hasCandidates ? (
-        <Link className="primary-action" href={addHref}>
+        <PressLink className="primary-action" href={addHref}>
           {t.addSaved}
-        </Link>
+        </PressLink>
       ) : (
         <>
           <p className="library-caption">{t.saveMore}</p>

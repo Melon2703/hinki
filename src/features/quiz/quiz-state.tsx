@@ -14,7 +14,7 @@ export function QuizState({
   children: ReactNode;
 }) {
   return (
-    <Shell active="quiz" locale={locale} quizLayout>
+    <Shell quizLayout>
       <Heading title={labels[locale].quiz} />
       <div className="quiz-content quiz-state">
         <div className="quiz-message">
