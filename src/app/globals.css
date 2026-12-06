@@ -28,9 +28,31 @@ body {
   outline-offset: var(--space-4);
 }
 
+.page-frame {
+  position: relative;
+  max-width: var(--shell-width);
+  margin-inline: auto;
+  background: var(--color-white);
+}
+
+.shared-wordmark {
+  display: none;
+  position: absolute;
+  top: calc(max(var(--space-29), env(safe-area-inset-top)) + var(--space-5));
+  left: max(var(--space-29), env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.page-frame:has(.wordmark) > .shared-wordmark {
+  display: block;
+}
+
+.page-frame:has(.detail-shell) > .flower-layer {
+  display: none;
+}
+
 .shell {
   --page-gutter: var(--space-29);
-  --wordmark-top-inset: var(--space-5);
   --detail-action-size: var(--size-44);
   --detail-icon-size: var(--size-20);
   position: relative;
@@ -38,7 +60,6 @@ body {
   max-width: var(--shell-width);
   min-height: 100svh;
   margin-inline: auto;
-  background: var(--color-white);
   overflow-x: clip;
 }
 .navigation-cutoff {
@@ -66,7 +87,7 @@ body {
   width: var(--size-392);
   pointer-events: none;
 }
-.flower img {
+.flower svg {
   max-width: none;
 }
 .home-heading,
@@ -141,7 +162,8 @@ body {
 }
 .wordmark {
   display: block;
-  padding-top: var(--wordmark-top-inset);
+  width: 67px;
+  height: calc(27px + var(--space-5));
 }
 h1 {
   font-size: clamp(var(--type-rem-size-1-8), 7.5vw, var(--type-rem-size-2-5));
@@ -211,7 +233,8 @@ h1 {
 .card-link > .press-visual {
   position: relative;
   background: var(--color-white);
-  border: var(--stroke-1) solid var(--color-line);
+  padding: var(--stroke-1);
+  box-shadow: inset 0 0 0 var(--stroke-1) var(--color-line);
 }
 .scenery {
   display: block;
@@ -399,7 +422,6 @@ h1 {
   background: var(--color-white);
   min-height: 105svh;
   padding-bottom: max(var(--space-130), var(--navigation-clearance));
-  overflow-x: clip;
 }
 .sheet-content {
   display: grid;
@@ -436,6 +458,15 @@ h1 {
 }
 .screen-heading .wordmark {
   margin-bottom: var(--space-37);
+}
+.primary-heading .wordmark {
+  margin-bottom: 39px;
+}
+.primary-heading h1 {
+  font-size: var(--type-size-34);
+  font-weight: var(--type-weight-700);
+  line-height: var(--type-line-ratio-1-5);
+  letter-spacing: normal;
 }
 .home-heading {
   margin-bottom: var(--space-32);
@@ -801,15 +832,15 @@ button.primary-action {
   height: var(--detail-icon-size);
 }
 
-.shell:has(.library-top) {
+.page-frame:has(.library-content) {
   border-radius: var(--radius-panel);
 }
 
-.shell:has(.library-top) .flower-layer {
+.page-frame:has(.library-content) > .flower-layer {
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 
-body:has(.library-top) > .navigation-cutoff {
+body:has(.library-content) > .navigation-cutoff {
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
 
@@ -1185,7 +1216,7 @@ body:has(.library-top) > .navigation-cutoff {
 }
 
 .quiz-option:has(:checked) > .press-visual {
-  border-color: var(--color-brand-blue);
+  border-color: transparent;
   background: var(--color-nav);
 }
 
@@ -1211,25 +1242,17 @@ body:has(.library-top) > .navigation-cutoff {
   margin-top: auto;
 }
 
-.place-list {
-  gap: var(--space-11);
-}
-
-main:has(> .place-list) .screen-heading {
-  margin-bottom: var(--space-11);
-}
-
-main:has(> .place-list) .screen-heading h1 {
+main:has(> .place-list) .screen-heading:not(.primary-heading) h1 {
   line-height: var(--type-line-ratio-1-5);
   letter-spacing: normal;
 }
 
-main:has(> .place-list) .screen-heading .wordmark,
-.quiz-shell .screen-heading .wordmark {
+main:has(> .place-list) .screen-heading:not(.primary-heading) .wordmark,
+.quiz-shell .screen-heading:not(.primary-heading) .wordmark {
   margin-bottom: var(--space-30);
 }
 
-.quiz-shell .screen-heading h1 {
+.quiz-shell .screen-heading:not(.primary-heading) h1 {
   font-size: clamp(var(--type-size-32), 10vw, var(--type-size-39));
   line-height: var(--type-line-ratio-1-077);
   letter-spacing: var(--type-tracking-negative-1-25);
@@ -1237,10 +1260,6 @@ main:has(> .place-list) .screen-heading .wordmark,
 
 .quiz-shell .screen-heading {
   margin-bottom: var(--space-16);
-}
-
-.quiz-shell main:has(.quiz-progress) .screen-heading {
-  margin-bottom: var(--space-12);
 }
 
 .quiz-message {
@@ -1417,15 +1436,37 @@ html:has(.route-schedule[open]) {
   height: var(--size-43);
   border-radius: var(--radius-12);
 }
-.skeleton-row {
-  min-height: var(--size-90);
-  border-radius: var(--radius-tile);
+.skeleton-copy {
+  display: grid;
+  gap: var(--space-8);
+  flex: 1;
 }
-
-.skeleton-route {
-  min-height: var(--size-506);
-  border-radius: var(--radius-tile);
+.skeleton-line {
+  display: block;
+  width: 90%;
+  height: 1em;
+  border-radius: var(--radius-12);
 }
-.quiz-shell .skeleton-row {
-  min-height: var(--size-48);
+.skeleton-short {
+  width: 55%;
+}
+.skeleton-mark {
+  flex: 0 0 var(--size-48);
+  height: var(--size-48);
+  border-radius: 50%;
+}
+.skeleton-cta {
+  flex: 1;
+  height: var(--size-49);
+  border-radius: var(--radius-28);
+}
+.carousel-card.skeleton {
+  background: var(--color-photo-placeholder);
+}
+.carousel-card.skeleton .skeleton {
+  background: var(--color-nav);
+}
+.stop-grid .skeleton-mark {
+  width: var(--size-44);
+  height: var(--size-44);
 }

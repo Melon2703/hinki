@@ -1,5 +1,6 @@
 import { PressLink } from "@/components/press-feedback";
-import { Art } from "@/components/art";
+import { FlowerArtwork } from "@/components/brand-artwork";
+import { terrainPhotos } from "./photos";
 export { Art } from "@/components/art";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -19,7 +20,7 @@ export function Flower({ clipped = false }: { clipped?: boolean }) {
       aria-hidden="true"
     >
       <div className="flower">
-        <Art name="flower-detail" width={392} height={296} />
+        <FlowerArtwork />
       </div>
     </div>
   );
@@ -44,7 +45,6 @@ export function Shell({
             : "shell"
       }
     >
-      {!detail && <Flower />}
       <main>{children}</main>
     </div>
   );
@@ -53,30 +53,53 @@ export function Shell({
 export function Wordmark() {
   return (
     <span className="wordmark">
-      <Art name="mimi" width={67} height={27} />
       <span className="sr-only">mimi</span>
     </span>
   );
 }
 
-export function Heading({ title }: { title: ReactNode }) {
+export function Heading({
+  title,
+  primary = false,
+}: {
+  title: ReactNode;
+  primary?: boolean;
+}) {
   return (
-    <header className="screen-heading">
+    <header
+      className={primary ? "screen-heading primary-heading" : "screen-heading"}
+    >
       <Wordmark />
       <h1>{title}</h1>
     </header>
   );
 }
 
-export function Scenery({ terrain }: { terrain?: Place["terrain"] }) {
+const scenerySizes = {
+  catalog: "(max-width: 390px) calc(100vw - 60px), 330px",
+  grid: "(max-width: 390px) calc(50vw - 37px), 158px",
+  carousel: "(max-width: 390px) calc(100vw - 88px), 302px",
+  hero: "(max-width: 390px) 100vw, 390px",
+};
+
+export function Scenery({
+  terrain,
+  slot = "catalog",
+  eager = false,
+}: {
+  terrain?: Place["terrain"];
+  slot?: keyof typeof scenerySizes;
+  eager?: boolean;
+}) {
   return (
     <span className="scenery" aria-hidden="true">
       {terrain && (
         <Image
-          src={`/mimi/${terrain}.png`}
+          src={terrainPhotos[terrain]}
           alt=""
           fill
-          sizes="(max-width: 560px) 100vw, 560px"
+          sizes={scenerySizes[slot]}
+          loading={eager ? "eager" : undefined}
         />
       )}
     </span>
@@ -90,6 +113,7 @@ export function PlaceCard({
   index,
   carousel = false,
   anchor,
+  eager = false,
 }: {
   place: Place;
   locale: Locale;
@@ -97,6 +121,7 @@ export function PlaceCard({
   index?: number;
   carousel?: boolean;
   anchor?: string;
+  eager?: boolean;
 }) {
   return (
     <article
@@ -109,7 +134,11 @@ export function PlaceCard({
     >
       {carousel ? (
         <>
-          <Scenery terrain={place.editorial ? undefined : place.terrain} />
+          <Scenery
+            terrain={place.editorial ? undefined : place.terrain}
+            slot="carousel"
+            eager={eager}
+          />
           <div className="carousel-copy">
             <h2>
               {place.id === "stone-arch" && locale === "en" ? (
@@ -140,7 +169,11 @@ export function PlaceCard({
             className="card-link"
             aria-label={place.title[locale]}
           >
-            <Scenery terrain={place.editorial ? undefined : place.terrain} />
+            <Scenery
+              terrain={place.editorial ? undefined : place.terrain}
+              slot={index === undefined ? "catalog" : "grid"}
+              eager={eager}
+            />
             {index !== undefined && (
               <span className="stop-number">
                 {String(index + 1).padStart(2, "0")}
@@ -169,10 +202,12 @@ export function RouteCard({
   route,
   locale,
   href,
+  eager = false,
 }: {
   route: Route;
   locale: Locale;
   href: string;
+  eager?: boolean;
 }) {
   const hours = Math.floor(route.durationMinutes / 60);
   const minutes = route.durationMinutes % 60;
@@ -191,6 +226,7 @@ export function RouteCard({
     <article className="catalog-card route-preview">
       <PressLink className="card-link" href={href}>
         <Scenery
+          eager={eager}
           terrain={
             route.editorial
               ? undefined

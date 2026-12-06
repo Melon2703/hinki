@@ -23,7 +23,11 @@ export function PlaceDetail({
   return (
     <Shell detail>
       <div className="place-hero">
-        <Scenery terrain={place.editorial ? undefined : place.terrain} />
+        <Scenery
+          terrain={place.editorial ? undefined : place.terrain}
+          slot="hero"
+          eager
+        />
       </div>
       <article className="place-sheet">
         <Flower clipped />

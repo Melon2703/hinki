@@ -7,12 +7,13 @@ export default async function Places({
   const locale = catalogLocale((await params).locale);
   return (
     <Shell>
-      <Heading title={labels[locale].places} />
+      <Heading primary title={labels[locale].places} />
       <div className="catalog-list place-list">
-        {places.map((place) => (
+        {places.map((place, index) => (
           <PlaceCard
             key={place.id}
             place={place}
+            eager={index === 0}
             locale={locale}
             href={`/${locale}/places/${place.id}`}
           />

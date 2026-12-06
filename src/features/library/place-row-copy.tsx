@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { terrainPhotos } from "@/features/catalog/photos";
 import {
   labels,
   placeKind,
@@ -24,7 +25,8 @@ export function PlaceRowCopy({
       ) : (
         <Image
           className="place-row-photo"
-          src={`/mimi/${place.terrain}.png`}
+          src={terrainPhotos[place.terrain]}
+          sizes="76px"
           width={76}
           height={70}
           alt=""

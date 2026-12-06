@@ -29,7 +29,7 @@ import {
 } from "@/features/quiz/quiz-catalog";
 import { QuizState } from "@/features/quiz/quiz-state";
 import { QuizOptions } from "@/features/quiz/quiz-options";
-import { QuizIcon } from "@/features/quiz/quiz-icon";
+import { QuizIntro } from "./quiz-intro";
 import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
 import { notFound } from "next/navigation";
 
@@ -246,6 +246,8 @@ export function QuizFlow({ locale }: { locale: Locale }) {
     );
   }
 
+  if (step === "type") return <QuizIntro locale={locale} />;
+
   const criteria = run?.criteria ?? new URLSearchParams();
   const kind = run?.answers.resultType;
   const next =
@@ -255,32 +257,27 @@ export function QuizFlow({ locale }: { locale: Locale }) {
   const back = previous === "type" ? base : quizStep(base, criteria, previous);
   const field =
     step === "region" ? "region" : step === "time" ? "minutes" : "interest";
-  const number =
-    step === "type" ? 1 : step === "region" ? 2 : step === "time" ? 3 : 4;
+  const number = step === "region" ? 2 : step === "time" ? 3 : 4;
   const title =
-    step === "type"
-      ? en
-        ? "What would you like to find?"
-        : "Что вы хотите найти?"
-      : step === "region"
+    step === "region"
+      ? kind === "places"
+        ? en
+          ? "Which region?"
+          : "Какой регион?"
+        : en
+          ? "Where will you start?"
+          : "Откуда начнёте поездку?"
+      : step === "time"
         ? kind === "places"
           ? en
-            ? "Which region?"
-            : "Какой регион?"
+            ? "How long per place?"
+            : "Сколько времени на место?"
           : en
-            ? "Where will you start?"
-            : "Откуда начнёте поездку?"
-        : step === "time"
-          ? kind === "places"
-            ? en
-              ? "How long per place?"
-              : "Сколько времени на место?"
-            : en
-              ? "How much time do you have?"
-              : "Сколько у вас времени?"
-          : en
-            ? "What interests you?"
-            : "Что вам интересно?";
+            ? "How much time do you have?"
+            : "Сколько у вас времени?"
+        : en
+          ? "What interests you?"
+          : "Что вам интересно?";
   const options =
     step === "region"
       ? [
@@ -345,17 +342,15 @@ export function QuizFlow({ locale }: { locale: Locale }) {
 
   return (
     <Shell quizLayout>
-      <Heading title={t.quiz} />
-      {step !== "type" && (
-        <PressLink
-          className="round-action quiz-back"
-          aria-label={t.back}
-          href={back}
-          local
-        >
-          <Art name="back" width={24} height={24} />
-        </PressLink>
-      )}
+      <Heading primary title={t.quiz} />
+      <PressLink
+        className="round-action quiz-back"
+        aria-label={t.back}
+        href={back}
+        local
+      >
+        <Art name="back" width={24} height={24} />
+      </PressLink>
       <div className="quiz-content">
         <p className="quiz-progress">
           {en ? `Question ${number} of 4` : `Вопрос ${number} из 4`}
@@ -370,82 +365,61 @@ export function QuizFlow({ locale }: { locale: Locale }) {
             </p>
           )}
         </div>
-        {step === "type" ? (
-          <div className="quiz-options">
-            <PressLink
-              className="quiz-option"
-              href={`${base}?kind=places`}
-              local
-            >
-              <QuizIcon name="places" />
-              {t.places}
-            </PressLink>
-            <PressLink
-              className="quiz-option"
-              href={`${base}?kind=route`}
-              local
-            >
-              <QuizIcon name="routes" />
-              {en ? "An authored route" : "Авторский маршрут"}
-            </PressLink>
-          </div>
-        ) : (
-          <form
-            action={base}
-            className="quiz-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const form = event.currentTarget;
-              const data = new FormData(form);
-              const nextQuery = new URLSearchParams();
-              for (const [name, value] of data) {
-                if (typeof value === "string") nextQuery.append(name, value);
-              }
-              const submitter = (event.nativeEvent as SubmitEvent).submitter;
-              const advance = () => go(`${base}?${nextQuery}`);
-              if (submitter instanceof HTMLElement)
-                navigateAfterPress(submitter, advance);
-              else advance();
-            }}
-          >
-            {[...criteria]
-              .filter(([name]) => name !== field)
-              .map(([name, value]) => (
-                <input
-                  key={`${name}:${value}`}
-                  type="hidden"
-                  name={name}
-                  value={value}
-                />
-              ))}
-            <input type="hidden" name="step" value={next} />
-            <QuizOptions
-              key={`${field}:${criteria}`}
-              field={field}
-              options={options}
-              initial={
-                criteria.has(field)
-                  ? criteria.getAll(field)
-                  : field === "interest"
-                    ? []
-                    : ["any"]
-              }
-            />
-            <PressButton className="primary-action quiz-continue" type="submit">
-              {next !== "result"
+        <form
+          action={base}
+          className="quiz-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const data = new FormData(form);
+            const nextQuery = new URLSearchParams();
+            for (const [name, value] of data) {
+              if (typeof value === "string") nextQuery.append(name, value);
+            }
+            const submitter = (event.nativeEvent as SubmitEvent).submitter;
+            const advance = () => go(`${base}?${nextQuery}`);
+            if (submitter instanceof HTMLElement)
+              navigateAfterPress(submitter, advance);
+            else advance();
+          }}
+        >
+          {[...criteria]
+            .filter(([name]) => name !== field)
+            .map(([name, value]) => (
+              <input
+                key={`${name}:${value}`}
+                type="hidden"
+                name={name}
+                value={value}
+              />
+            ))}
+          <input type="hidden" name="step" value={next} />
+          <QuizOptions
+            key={`${field}:${criteria}`}
+            field={field}
+            options={options}
+            initial={
+              criteria.has(field)
+                ? criteria.getAll(field)
+                : field === "interest"
+                  ? []
+                  : ["any"]
+            }
+          />
+          <PressButton className="primary-action quiz-continue" type="submit">
+            {next !== "result"
+              ? en
+                ? "Continue"
+                : "Далее"
+              : kind === "places"
                 ? en
-                  ? "Continue"
-                  : "Далее"
-                : kind === "places"
-                  ? en
-                    ? "Show places"
-                    : "Показать места"
-                  : en
-                    ? "Show route"
-                    : "Показать маршрут"}
-            </PressButton>
-          </form>
-        )}
+                  ? "Show places"
+                  : "Показать места"
+                : en
+                  ? "Show route"
+                  : "Показать маршрут"}
+          </PressButton>
+        </form>
       </div>
     </Shell>
   );

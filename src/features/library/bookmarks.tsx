@@ -106,7 +106,7 @@ export function Bookmark({
 export function SavedPlaces({ locale }: { locale: Locale }) {
   const saved = useSavedPlaceIds();
   const t = labels[locale];
-  if (saved === undefined) return <LoadingRows />;
+  if (saved === undefined) return <LoadingRows controls={2} />;
   if (!saved)
     return (
       <>

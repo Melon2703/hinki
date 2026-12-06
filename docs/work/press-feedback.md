@@ -41,3 +41,18 @@ include assertions for held scaling, rebound, View Transitions and grain
 assets that were removed. The
 [mobile performance baseline](mobile-performance-baseline.md) contains the
 physical-device verification protocol.
+
+## Visual consistency
+
+The locale layout keeps the flower and wordmark inline and mounted during tab
+navigation. Primary headings share the 34 px type and 51 px line box from the
+Saved, Routes, and Places design frames. Detail and nested library headers keep
+their own composition. Only the decorative flower wrapper clips at the top of
+the place sheet. Catalog cards retain a permanent inset contour on the press
+surface.
+
+The bundled terrain sources use content-hashed WebP imports. Next Image picks
+responsive variants for the actual slot. The first catalog card, the visible
+carousel stop, and the place hero load eagerly. Off-screen photos remain lazy.
+The local optimizer serves the hashed variants with immutable caching. The
+five-minute App Router cache applies to page navigation separately.

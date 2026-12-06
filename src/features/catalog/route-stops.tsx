@@ -176,6 +176,7 @@ export function RouteStops({
             locale={locale}
             index={index}
             carousel={!grid}
+            eager={grid ? index < 2 : index === restoreStop}
             href={`${root}/places/${place.id}?route=${slug}&view=${grid ? "grid" : "carousel"}&stop=${index}${placeContext}`}
           />
         ))}

@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { TabBar } from "@/features/catalog/tab-bar";
 import { labels } from "@/features/catalog/mock-catalog";
+import { WordmarkArtwork } from "@/components/brand-artwork";
+import { Flower } from "@/features/catalog/presentation";
 import "../globals.css";
 
 const poppins = localFont({
@@ -41,7 +43,13 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body className={poppins.variable}>
-        {children}
+        <div className="page-frame">
+          <Flower />
+          <div className="shared-wordmark" aria-hidden="true">
+            <WordmarkArtwork />
+          </div>
+          {children}
+        </div>
         <TabBar locale={locale} labels={labels[locale]} />
       </body>
     </html>

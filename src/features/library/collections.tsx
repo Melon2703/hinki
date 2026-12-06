@@ -11,7 +11,7 @@ import {
   type Locale,
   type Place,
 } from "@/features/catalog/mock-catalog";
-import { Art, Wordmark } from "@/features/catalog/presentation";
+import { Art, Heading } from "@/features/catalog/presentation";
 import {
   readSavedPlaceIds,
   retrySavedPlaces,
@@ -32,6 +32,7 @@ import { LibraryEmpty } from "./library-empty";
 import { RemoveAction } from "./remove-action";
 import { SavedRoutes } from "./saved-routes";
 import { OrderedPlaces } from "./ordered-places";
+import { LibraryTabs } from "./library-tabs";
 
 type View = "routes" | "places" | "collections" | "new" | "collection" | "add";
 
@@ -48,8 +49,8 @@ function CollectionScreen({
 }) {
   return (
     <>
-      <header className="library-top">
-        {back ? (
+      {back ? (
+        <header className="library-top">
           <PressLink
             local
             className="round-action library-back"
@@ -58,12 +59,12 @@ function CollectionScreen({
           >
             <Art name="back" width={24} height={24} />
           </PressLink>
-        ) : (
-          <Wordmark />
-        )}
-      </header>
+        </header>
+      ) : (
+        <Heading primary title={title} />
+      )}
       <div className="library-content">
-        <h1>{title}</h1>
+        {back && <h1>{title}</h1>}
         {children}
       </div>
     </>
@@ -155,39 +156,10 @@ function PersonalLibrary({
     `${index}&collection=${encodeURIComponent(collectionId)}`;
   const available = places.filter((place) => saved?.includes(place.id));
   const collection = collections?.find((entry) => entry.id === id);
-  const tabs = (show: "places" | "collections" | "routes") => (
-    <nav className="library-tabs" aria-label={labels[locale].saved}>
-      <PressLink
-        local
-        className="library-pill"
-        href={base}
-        aria-current={show === "places" ? "page" : undefined}
-      >
-        {labels[locale].places}
-      </PressLink>
-      <PressLink
-        local
-        className="library-pill"
-        href={index}
-        aria-current={show === "collections" ? "page" : undefined}
-      >
-        {t.collections}
-      </PressLink>
-      <PressLink
-        local
-        className="library-pill"
-        href={`${base}?view=routes`}
-        aria-current={show === "routes" ? "page" : undefined}
-      >
-        {labels[locale].routes}
-      </PressLink>
-    </nav>
-  );
-
   if (view === "routes")
     return (
       <CollectionScreen locale={locale} title={labels[locale].saved}>
-        {tabs("routes")}
+        <LibraryTabs locale={locale} show="routes" />
         <SavedRoutes locale={locale} />
       </CollectionScreen>
     );
@@ -195,7 +167,7 @@ function PersonalLibrary({
   if (view === "places")
     return (
       <CollectionScreen locale={locale} title={labels[locale].saved}>
-        {tabs("places")}
+        <LibraryTabs locale={locale} show="places" />
         <SavedPlaces locale={locale} />
       </CollectionScreen>
     );
@@ -203,7 +175,7 @@ function PersonalLibrary({
   if (saved === undefined || collections === undefined)
     return (
       <CollectionScreen locale={locale} title={labels[locale].saved}>
-        {tabs("collections")}
+        <LibraryTabs locale={locale} show="collections" />
         <LoadingRows />
       </CollectionScreen>
     );
@@ -211,7 +183,7 @@ function PersonalLibrary({
   if (!saved || !collections)
     return (
       <CollectionScreen locale={locale} title={labels[locale].saved}>
-        {tabs("collections")}
+        <LibraryTabs locale={locale} show="collections" />
         <LibraryState icon="alert" title={t.loadError} copy={t.loadHelp} />
         <PressButton
           className="primary-action"
@@ -295,7 +267,7 @@ function PersonalLibrary({
 
   return (
     <CollectionScreen locale={locale} title={labels[locale].saved}>
-      {tabs("collections")}
+      <LibraryTabs locale={locale} show="collections" />
       {collections.length > 0 && (
         <ul className="catalog-list">
           {collections.map((entry) => {
