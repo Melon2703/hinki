@@ -20,46 +20,47 @@ export function PlaceActions({
   canMarkVisited: boolean;
 }) {
   const actions = useRef<HTMLDivElement>(null);
+  const dockSentinel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const layer = actions.current;
-    const sheet = layer?.closest(".place-sheet");
-    if (!layer || !sheet) return;
+    const sentinel = dockSentinel.current;
+    if (!layer || !sentinel) return;
 
-    function dock() {
-      if (layer && sheet)
-        layer.toggleAttribute(
-          "data-docked",
-          sheet.getBoundingClientRect().top <= 84,
-        );
-    }
-
-    dock();
-    window.addEventListener("scroll", dock, { passive: true });
-    return () => window.removeEventListener("scroll", dock);
+    // The sentinel ends at the sheet's top and moves with the sheet.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const last = entries.at(-1);
+        if (last) layer.toggleAttribute("data-docked", !last.isIntersecting);
+      },
+      { rootMargin: "-84px 0px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div
-      className="place-actions"
-      ref={actions}
-      data-visit-enabled={canMarkVisited || undefined}
-    >
-      <PressLink
-        className="round-action place-back"
-        href={back}
-        aria-label={labels[locale].back}
+    <>
+      <div
+        ref={dockSentinel}
+        className="place-dock-sentinel"
+        aria-hidden="true"
+      />
+      <div
+        className="place-actions"
+        ref={actions}
+        data-visit-enabled={canMarkVisited || undefined}
       >
-        <Art name="back" width={24} height={24} />
-      </PressLink>
-      {canMarkVisited && (
-        <div className="place-visit">
-          <VisitButton id={id} locale={locale} />
-        </div>
-      )}
-      <div className="place-bookmark">
+        <PressLink
+          className="round-action"
+          href={back}
+          aria-label={labels[locale].back}
+        >
+          <Art name="back" width={24} height={24} />
+        </PressLink>
+        {canMarkVisited && <VisitButton id={id} locale={locale} />}
         <Bookmark id={id} locale={locale} size="hero" />
       </div>
-    </div>
+    </>
   );
 }

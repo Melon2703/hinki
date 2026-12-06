@@ -20,10 +20,16 @@ export default async function PlacePage({
     query.from === "collection" && typeof query.collection === "string"
       ? query.collection
       : undefined;
+  const collectionContext = new URLSearchParams({ view: "collections" });
+  if (collection !== undefined) collectionContext.set("collection", collection);
+  if (query.action === "edit") collectionContext.set("action", "edit");
+  if (query.layout === "grid" || query.layout === "carousel")
+    collectionContext.set("layout", query.layout);
+  if (typeof query.stop === "string") collectionContext.set("stop", query.stop);
   const back = route
     ? `/${locale}/routes/${route.id}?view=${query.view === "grid" ? "grid" : "carousel"}&stop=${route.stopIds.indexOf(slug)}${fromSavedRoute ? "&from=saved" : ""}`
     : collection !== undefined
-      ? `/${locale}/saved?view=collections&collection=${encodeURIComponent(collection)}`
+      ? `/${locale}/saved?${collectionContext}`
       : `/${locale}/${fallback}`;
   return (
     <PlaceDetail

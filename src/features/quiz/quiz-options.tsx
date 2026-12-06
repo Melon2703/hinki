@@ -9,7 +9,7 @@ export function QuizOptions({
   options,
   initial,
 }: {
-  field: "region" | "minutes" | "interest";
+  field: "kind" | "region" | "minutes" | "interest";
   options: { key: string; label: string; icon: string }[];
   initial: string[];
 }) {
@@ -24,6 +24,7 @@ export function QuizOptions({
             className: "sr-only",
             type: multiple ? "checkbox" : "radio",
             name: field,
+            required: field === "kind",
             value: key,
             checked: selected.includes(key),
             onChange: (event) => {

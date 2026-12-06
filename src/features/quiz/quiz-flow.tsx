@@ -29,7 +29,6 @@ import {
 } from "@/features/quiz/quiz-catalog";
 import { QuizState } from "@/features/quiz/quiz-state";
 import { QuizOptions } from "@/features/quiz/quiz-options";
-import { QuizIntro } from "./quiz-intro";
 import { quizStep, readQuiz } from "@/features/quiz/quiz-query";
 import { notFound } from "next/navigation";
 
@@ -95,6 +94,18 @@ export function QuizFlow({ locale }: { locale: Locale }) {
     }),
   );
 
+  return <QuizScreen locale={locale} query={query} />;
+}
+
+export function QuizScreen({
+  locale,
+  query = {},
+  loading = false,
+}: {
+  locale: Locale;
+  query?: Parameters<typeof readQuiz>[0];
+  loading?: boolean;
+}) {
   function go(href: string) {
     if (location.href !== new URL(href, location.href).href) {
       window.history.pushState(null, "", href);
@@ -106,11 +117,12 @@ export function QuizFlow({ locale }: { locale: Locale }) {
   const t = labels[locale];
   const base = `/${locale}/quiz`;
   const run = readQuiz(query);
-  const step = !run
-    ? "type"
-    : ["time", "interests", "result"].includes(String(query.step))
-      ? query.step
-      : "region";
+  const step =
+    !run || query.step === "type"
+      ? "type"
+      : ["time", "interests", "result"].includes(String(query.step))
+        ? query.step
+        : "region";
 
   if (run && step === "result") {
     const { answers, criteria } = run;
@@ -246,112 +258,142 @@ export function QuizFlow({ locale }: { locale: Locale }) {
     );
   }
 
-  if (step === "type") return <QuizIntro locale={locale} />;
-
   const criteria = run?.criteria ?? new URLSearchParams();
   const kind = run?.answers.resultType;
   const next =
-    step === "region" ? "time" : step === "time" ? "interests" : "result";
+    step === "type"
+      ? "region"
+      : step === "region"
+        ? "time"
+        : step === "time"
+          ? "interests"
+          : "result";
   const previous =
     step === "interests" ? "time" : step === "time" ? "region" : "type";
-  const back = previous === "type" ? base : quizStep(base, criteria, previous);
+  const back = quizStep(base, criteria, previous);
   const field =
-    step === "region" ? "region" : step === "time" ? "minutes" : "interest";
-  const number = step === "region" ? 2 : step === "time" ? 3 : 4;
+    step === "type"
+      ? "kind"
+      : step === "region"
+        ? "region"
+        : step === "time"
+          ? "minutes"
+          : "interest";
+  const number =
+    step === "type" ? 1 : step === "region" ? 2 : step === "time" ? 3 : 4;
   const title =
-    step === "region"
-      ? kind === "places"
-        ? en
-          ? "Which region?"
-          : "Какой регион?"
-        : en
-          ? "Where will you start?"
-          : "Откуда начнёте поездку?"
-      : step === "time"
+    step === "type"
+      ? en
+        ? "What would you like to find?"
+        : "Что вы хотите найти?"
+      : step === "region"
         ? kind === "places"
           ? en
-            ? "How long per place?"
-            : "Сколько времени на место?"
+            ? "Which region?"
+            : "Какой регион?"
           : en
-            ? "How much time do you have?"
-            : "Сколько у вас времени?"
-        : en
-          ? "What interests you?"
-          : "Что вам интересно?";
+            ? "Where will you start?"
+            : "Откуда начнёте поездку?"
+        : step === "time"
+          ? kind === "places"
+            ? en
+              ? "How long per place?"
+              : "Сколько времени на место?"
+            : en
+              ? "How much time do you have?"
+              : "Сколько у вас времени?"
+          : en
+            ? "What interests you?"
+            : "Что вам интересно?";
   const options =
-    step === "region"
+    step === "type"
       ? [
-          ...quizRegions.flatMap((key, i) =>
-            key === "tbilisi" && kind !== "route"
-              ? []
-              : [
-                  {
-                    key,
-                    label: regionalNames[locale][i],
-                    icon: i === 0 ? "elevation" : "map",
-                  },
-                ],
-          ),
+          { key: "places", icon: "places", label: t.places },
           {
-            key: "any",
-            label: en ? "Any region" : "Любой регион",
-            icon: "locate",
+            key: "route",
+            icon: "routes",
+            label: en ? "An authored route" : "Авторский маршрут",
           },
         ]
-      : step === "time" && kind
+      : step === "region"
         ? [
-            ...quizMinutes[kind].map((minutes) => ({
-              key: String(minutes),
-              label:
-                minutes === 930
-                  ? en
-                    ? "Full day"
-                    : "На весь день"
-                  : en
-                    ? minutes < 60
-                      ? `Up to ${minutes} min`
-                      : minutes === 60
-                        ? "Up to 1 hour"
-                        : "Up to 2 hours"
-                    : minutes < 60
-                      ? `До ${minutes} мин`
-                      : minutes === 60
-                        ? "До 1 часа"
-                        : "До 2 часов",
-              icon: minutes === 30 ? "duration-30" : "duration",
-            })),
+            ...quizRegions.flatMap((key, i) =>
+              key === "tbilisi" && kind !== "route"
+                ? []
+                : [
+                    {
+                      key,
+                      label: regionalNames[locale][i],
+                      icon: i === 0 ? "elevation" : "map",
+                    },
+                  ],
+            ),
             {
               key: "any",
-              label: en ? "Any duration" : "Любая длительность",
-              icon: "infinity",
+              label: en ? "Any region" : "Любой регион",
+              icon: "locate",
             },
           ]
-        : [
-            ...quizInterests.map((key, i) => ({
-              key,
-              label: interestNames[locale][i],
-              icon:
-                i === 0 ? "viewpoint" : key === "local-culture" ? "map" : key,
-            })),
-            {
-              key: "any",
-              label: en ? "No preference" : "Любые интересы",
-              icon: "filter",
-            },
-          ];
+        : step === "time" && kind
+          ? [
+              ...quizMinutes[kind].map((minutes) => ({
+                key: String(minutes),
+                label:
+                  minutes === 930
+                    ? en
+                      ? "Full day"
+                      : "На весь день"
+                    : en
+                      ? minutes < 60
+                        ? `Up to ${minutes} min`
+                        : minutes === 60
+                          ? "Up to 1 hour"
+                          : "Up to 2 hours"
+                      : minutes < 60
+                        ? `До ${minutes} мин`
+                        : minutes === 60
+                          ? "До 1 часа"
+                          : "До 2 часов",
+                icon: minutes === 30 ? "duration-30" : "duration",
+              })),
+              {
+                key: "any",
+                label: en ? "Any duration" : "Любая длительность",
+                icon: "infinity",
+              },
+            ]
+          : [
+              ...quizInterests.map((key, i) => ({
+                key,
+                label: interestNames[locale][i],
+                icon:
+                  i === 0 ? "viewpoint" : key === "local-culture" ? "map" : key,
+              })),
+              {
+                key: "any",
+                label: en ? "No preference" : "Любые интересы",
+                icon: "filter",
+              },
+            ];
 
   return (
     <Shell quizLayout>
       <Heading primary title={t.quiz} />
-      <PressLink
-        className="round-action quiz-back"
-        aria-label={t.back}
-        href={back}
-        local
+      {step !== "type" && (
+        <PressLink
+          className="round-action quiz-back"
+          aria-label={t.back}
+          href={back}
+          local
+        >
+          <Art name="back" width={24} height={24} />
+        </PressLink>
+      )}
+      <div
+        className="quiz-content"
+        aria-busy={loading || undefined}
+        inert={loading}
       >
-        <Art name="back" width={24} height={24} />
-      </PressLink>
-      <div className="quiz-content">
         <p className="quiz-progress">
           {en ? `Question ${number} of 4` : `Вопрос ${number} из 4`}
         </p>
@@ -376,8 +418,25 @@ export function QuizFlow({ locale }: { locale: Locale }) {
             for (const [name, value] of data) {
               if (typeof value === "string") nextQuery.append(name, value);
             }
+            const selectedKind = nextQuery.get("kind");
+            if (selectedKind !== "places" && selectedKind !== "route") return;
+            if (field === "kind" && selectedKind !== kind) {
+              nextQuery.delete("region");
+              nextQuery.delete("minutes");
+            }
+
             const submitter = (event.nativeEvent as SubmitEvent).submitter;
-            const advance = () => go(`${base}?${nextQuery}`);
+            const advance = () => {
+              if (field === "kind") {
+                // Keep the committed answer in the history entry for question one.
+                window.history.replaceState(
+                  null,
+                  "",
+                  quizStep(base, nextQuery, "type"),
+                );
+              }
+              go(`${base}?${nextQuery}`);
+            };
             if (submitter instanceof HTMLElement)
               navigateAfterPress(submitter, advance);
             else advance();
@@ -401,7 +460,7 @@ export function QuizFlow({ locale }: { locale: Locale }) {
             initial={
               criteria.has(field)
                 ? criteria.getAll(field)
-                : field === "interest"
+                : field === "interest" || field === "kind"
                   ? []
                   : ["any"]
             }

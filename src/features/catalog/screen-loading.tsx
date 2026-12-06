@@ -12,6 +12,7 @@ import {
   routes,
   routePlaces,
   type Locale,
+  type Place,
   type Route,
 } from "./mock-catalog";
 import { routeSummary } from "./route-detail";
@@ -40,66 +41,13 @@ export function ScreenLoading({
   if (screen === "place") {
     const place = places.find(({ id }) => id === slug);
     return (
-      <Shell detail>
-        <div className="place-hero">
-          <Scenery
-            terrain={place?.editorial ? undefined : place?.terrain}
-            slot="hero"
-            eager
-          />
-        </div>
-        <article className="place-sheet" aria-busy="true">
-          <Flower clipped />
-          <div className="sheet-content">
-            <div className="place-title-row">
-              {place?.id === "stone-arch" && locale === "en" ? (
-                <h1>
-                  Stone
-                  <br />
-                  Arch
-                </h1>
-              ) : place ? (
-                <h1>{place.title[locale]}</h1>
-              ) : (
-                <div className="skeleton skeleton-title" />
-              )}
-              <div className="place-actions" aria-hidden="true">
-                <span className="round-action skeleton place-back" />
-                <span className="round-action skeleton place-bookmark" />
-              </div>
-            </div>
-            {place && (
-              <>
-                <p className="place-category">{placeKind(place, locale)}</p>
-                <p className="place-description">{place.description[locale]}</p>
-              </>
-            )}
-            {place && (
-              <div className="metadata">
-                {!place.editorial && (
-                  <span>
-                    <Art name="walk" width={20} height={20} />
-                    {locale === "en" ? "On foot" : "Пешком"}
-                  </span>
-                )}
-                <span>
-                  <Art name="duration" width={20} height={20} />
-                  {place.minutes} {labels[locale].minute}
-                </span>
-              </div>
-            )}
-            <div className="detail-sections" aria-hidden="true">
-              {[0, 1].map((section) => (
-                <section key={section} className="skeleton-copy">
-                  <span className="skeleton skeleton-line skeleton-short" />
-                  <span className="skeleton skeleton-line" />
-                  <span className="skeleton skeleton-line skeleton-short" />
-                </section>
-              ))}
-            </div>
-          </div>
-        </article>
-      </Shell>
+      <Suspense fallback={<PlaceFallback locale={locale} place={place} />}>
+        <PlaceLoading
+          locale={locale}
+          place={place}
+          inQuiz={path[2] === "quiz"}
+        />
+      </Suspense>
     );
   }
 
@@ -108,6 +56,117 @@ export function ScreenLoading({
     <Suspense fallback={<RouteFallback locale={locale} route={route} />}>
       <RouteLoading locale={locale} route={route} />
     </Suspense>
+  );
+}
+
+function PlaceLoading({
+  locale,
+  place,
+  inQuiz,
+}: {
+  locale: Locale;
+  place?: Place;
+  inQuiz: boolean;
+}) {
+  const query = useSearchParams();
+  const from = query.get("from");
+  const route =
+    place &&
+    routes.find(
+      (item) =>
+        item.id === query.get("route") && item.stopIds.includes(place.id),
+    );
+  const canMarkVisited =
+    !inQuiz &&
+    (route
+      ? from === "saved-route"
+      : from === "saved" || (from === "collection" && query.has("collection")));
+  return (
+    <PlaceFallback
+      locale={locale}
+      place={place}
+      canMarkVisited={canMarkVisited}
+    />
+  );
+}
+
+function PlaceFallback({
+  locale,
+  place,
+  canMarkVisited = false,
+}: {
+  locale: Locale;
+  place?: Place;
+  canMarkVisited?: boolean;
+}) {
+  return (
+    <Shell detail>
+      <div className="place-hero">
+        <Scenery
+          terrain={place?.editorial ? undefined : place?.terrain}
+          slot="hero"
+          eager
+        />
+      </div>
+      <article className="place-sheet" aria-busy="true">
+        <Flower clipped />
+        {place ? (
+          <h1 className="place-title">
+            {place.id === "stone-arch" && locale === "en" ? (
+              <>
+                Stone
+                <br />
+                Arch
+              </>
+            ) : (
+              place.title[locale]
+            )}
+          </h1>
+        ) : (
+          <div className="place-title skeleton skeleton-title" />
+        )}
+        <div
+          className="place-actions"
+          data-visit-enabled={canMarkVisited || undefined}
+          aria-hidden="true"
+        >
+          <span className="round-action skeleton" />
+          {canMarkVisited && <span className="round-action skeleton" />}
+          <span className="round-action skeleton" />
+        </div>
+        <div className="sheet-content">
+          {place && (
+            <>
+              <p className="place-category">{placeKind(place, locale)}</p>
+              <p className="place-description">{place.description[locale]}</p>
+            </>
+          )}
+          {place && (
+            <div className="metadata">
+              {!place.editorial && (
+                <span>
+                  <Art name="walk" width={20} height={20} />
+                  {locale === "en" ? "On foot" : "Пешком"}
+                </span>
+              )}
+              <span>
+                <Art name="duration" width={20} height={20} />
+                {place.minutes} {labels[locale].minute}
+              </span>
+            </div>
+          )}
+          <div className="detail-sections" aria-hidden="true">
+            {[0, 1].map((section) => (
+              <section key={section} className="skeleton-copy">
+                <span className="skeleton skeleton-line skeleton-short" />
+                <span className="skeleton skeleton-line" />
+                <span className="skeleton skeleton-line skeleton-short" />
+              </section>
+            ))}
+          </div>
+        </div>
+      </article>
+    </Shell>
   );
 }
 

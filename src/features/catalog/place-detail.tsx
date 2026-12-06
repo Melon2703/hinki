@@ -31,26 +31,24 @@ export function PlaceDetail({
       </div>
       <article className="place-sheet">
         <Flower clipped />
+        <h1 className="place-title">
+          {place.id === "stone-arch" && locale === "en" ? (
+            <>
+              Stone
+              <br />
+              Arch
+            </>
+          ) : (
+            place.title[locale]
+          )}
+        </h1>
+        <PlaceActions
+          back={back}
+          id={place.id}
+          locale={locale}
+          canMarkVisited={fromSaved && !inQuiz}
+        />
         <div className="sheet-content">
-          <div className="place-title-row">
-            <h1>
-              {place.id === "stone-arch" && locale === "en" ? (
-                <>
-                  Stone
-                  <br />
-                  Arch
-                </>
-              ) : (
-                place.title[locale]
-              )}
-            </h1>
-            <PlaceActions
-              back={back}
-              id={place.id}
-              locale={locale}
-              canMarkVisited={fromSaved && !inQuiz}
-            />
-          </div>
           <p className="place-category">{placeKind(place, locale)}</p>
           <p className="place-description">{place.description[locale]}</p>
           <div className="metadata">

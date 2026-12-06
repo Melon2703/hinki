@@ -4,7 +4,7 @@ import { LoadingRows } from "@/components/loading-rows";
 
 import { PressLink, PressButton } from "@/components/press-feedback";
 
-import { Art } from "@/components/art";
+import { VisitCompletion } from "./visit-completion";
 import {
   routes,
   routePlaces,
@@ -82,15 +82,7 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
             <div className="saved-mark-actions">
               {route.stopIds.length > 0 &&
                 route.stopIds.every((id) => visited.has(id)) && (
-                  <span
-                    className="saved-route-complete"
-                    role="img"
-                    aria-label={
-                      en ? "All places visited" : "Все места посещены"
-                    }
-                  >
-                    <Art name="success-checked" width={16} height={16} />
-                  </span>
+                  <VisitCompletion locale={locale} />
                 )}
               <Bookmark id={route.id} locale={locale} kind="route" removeOnly />
             </div>

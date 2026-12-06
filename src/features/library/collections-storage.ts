@@ -92,9 +92,11 @@ export function createCollection(title: string, placeIds: string[]) {
   return collection.id;
 }
 
-export function updateCollection(
+function patchCollection(
   id: string,
-  update: (collection: Collection) => string[],
+  update: (
+    collection: Collection,
+  ) => Pick<Collection, "title"> | Pick<Collection, "placeIds">,
 ) {
   write((current) => {
     if (!current.some((collection) => collection.id === id))
@@ -103,12 +105,25 @@ export function updateCollection(
       collection.id === id
         ? {
             ...collection,
-            placeIds: update(collection),
+            ...update(collection),
             revision: collection.revision + 1,
           }
         : collection,
     );
   });
+}
+
+export function updateCollection(
+  id: string,
+  update: (collection: Collection) => string[],
+) {
+  patchCollection(id, (collection) => ({ placeIds: update(collection) }));
+}
+
+export function renameCollection(id: string, title: string) {
+  const name = title.trim();
+  if (!name) throw new Error("Collection name required");
+  patchCollection(id, () => ({ title: name }));
 }
 
 export function deleteCollection(id: string) {

@@ -6,10 +6,22 @@ test("places keep the quiz context when opening a result", async ({ page }) => {
     .getByRole("navigation")
     .getByRole("link", { name: "Quiz" })
     .click();
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Places", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/en\/quiz$/);
+  await page.getByText("An authored route", { exact: true }).click();
+  await expect(
+    page.getByRole("radio", { name: "An authored route" }),
+  ).toBeChecked();
+  await page.getByRole("main").getByText("Places", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Places" })).toBeChecked();
+  await expect(page).toHaveURL(/\/en\/quiz$/);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Which region?" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("radio", { name: "Places" })).toBeChecked();
+  await page.goForward();
   await page.getByText("Quiet Plateau", { exact: true }).click();
   await expect(
     page.getByRole("radio", { name: "Quiet Plateau" }),
@@ -34,6 +46,18 @@ test("places keep the quiz context when opening a result", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("link", { name: "Edit criteria" }).click();
   await expect(page.getByRole("checkbox", { name: "Views" })).toBeChecked();
+  for (const step of ["time", "region", "type"]) {
+    await page.getByRole("link", { name: "Back" }).click();
+    await expect(page).toHaveURL(new RegExp(`[?&]step=${step}$`));
+  }
+  await expect(page.getByRole("radio", { name: "Places" })).toBeChecked();
+  await page.getByText("An authored route", { exact: true }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Where will you start?" }),
+  ).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("region")).toBeNull();
+  expect(new URL(page.url()).searchParams.get("minutes")).toBeNull();
 });
 
 test("the closest route explains the mismatch and preserves its route stop on return", async ({

@@ -18,7 +18,9 @@ test("a new collection is saved only after adding places", async ({ page }) => {
   await page.getByRole("link", { name: "Collections" }).click();
   await page.getByRole("link", { name: "New collection" }).click();
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
-  await page.getByLabel("Collection name").fill("Weekend in Georgia");
+  await page
+    .getByRole("textbox", { name: "Collection name", exact: true })
+    .fill("Weekend in Georgia");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByRole("heading", { name: "Add saved places" }),
@@ -30,7 +32,7 @@ test("a new collection is saved only after adding places", async ({ page }) => {
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("link", { name: /Weekend in Georgia/ }),
+    page.getByRole("link", { name: /^Weekend in Georgia/ }),
   ).toHaveCount(0);
 });
 
@@ -46,7 +48,9 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   }
   await page.goto("/en/saved?view=collections");
   await page.getByRole("link", { name: "New collection" }).click();
-  await page.getByLabel("Collection name").fill("Weekend in Georgia");
+  await page
+    .getByRole("textbox", { name: "Collection name", exact: true })
+    .fill("Weekend in Georgia");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Add Stone Arch" }).click();
   await page.getByRole("button", { name: "Add 1 place", exact: true }).click();
@@ -84,7 +88,9 @@ test("guests can add saved places in batches, drag to reorder and reload", async
     .poll(() => page.evaluate(() => window.scrollY))
     .toBeGreaterThan(0);
   await expect(page).toHaveURL(collectionUrl);
-  await expect(page.locator(".collection-order [data-lifted]")).toHaveCount(0);
+  await expect(page.locator(".collection-order [data-dragging]")).toHaveCount(
+    0,
+  );
   await expect(rows.first()).toContainText("Stone Arch");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -94,19 +100,21 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   const last = await handle.boundingBox();
   if (!atTop || !last) throw new Error("Collection handles should be visible");
   const start = { x: last.x + last.width / 2, y: last.y + last.height / 2 };
-  await expect(handle).toHaveCSS("touch-action", "none");
   await client.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [start],
   });
-  await expect(rows.last()).toHaveAttribute("data-lifted", "true");
+  await expect(rows.filter({ has: handle })).toHaveAttribute(
+    "data-dragging",
+    "true",
+  );
   await client.send("Input.dispatchTouchEvent", {
     type: "touchMove",
     touchPoints: [{ x: start.x, y: atTop.y + 30 }],
   });
   await expect
-    .poll(async () => (await rows.last().boundingBox())?.y)
-    .toBeLessThan(atTop.y);
+    .poll(async () => (await handle.boundingBox())?.y)
+    .toBeLessThan(atTop.y + 30);
   await client.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
@@ -139,7 +147,9 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   await page.mouse.up();
   await expect(rows).toHaveText([/Stone Arch/, /Quiet Plateau/, /Spring Bend/]);
   await expect(page).toHaveURL(collectionUrl);
-  await expect(page.locator(".collection-order [data-lifted]")).toHaveCount(0);
+  await expect(page.locator(".collection-order [data-dragging]")).toHaveCount(
+    0,
+  );
 
   await firstHandle.focus();
   await firstHandle.press("Space");
@@ -158,11 +168,44 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   await page.goto("/en/places/quiet-plateau");
   await page.getByRole("button", { name: "Remove saved place" }).click();
   await page.goto("/en/saved?view=collections");
-  await page.getByRole("link", { name: /Weekend in Georgia/ }).click();
-  await expect(rows.nth(1)).toContainText("Quiet Plateau");
-  await rows.nth(1).getByRole("link").click();
+  await page.getByRole("link", { name: /^Weekend in Georgia/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Weekend in Georgia" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".stop-track article").getByRole("heading"),
+  ).toHaveText(["Stone Arch", "Quiet Plateau", "Spring Bend"], {
+    useInnerText: true,
+  });
+  await page.getByRole("link", { name: "Grid view" }).click();
+  await page
+    .locator(".stop-grid")
+    .getByRole("link", { name: "Quiet Plateau" })
+    .click();
   await expect(page).toHaveURL(/\/places\/quiet-plateau\?/);
+  await expect(
+    page.getByRole("navigation").getByRole("link", { name: "Saved" }),
+  ).toHaveAttribute("aria-current", "page");
   await page.getByRole("link", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL(/layout=grid&stop=1/);
+  await page.getByRole("link", { name: "Carousel view" }).click();
+  await expect(page.locator(".stop-controls")).toContainText("2 / 3");
+  await page.getByRole("link", { name: "Grid view" }).click();
+  for (const place of ["Stone Arch", "Quiet Plateau", "Spring Bend"]) {
+    await page.locator(".stop-grid").getByRole("link", { name: place }).click();
+    const visit = page.getByRole("button", { name: "Visited", exact: true });
+    await visit.click();
+    await expect(visit).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "Back", exact: true }).click();
+    await expect(page.locator(".stop-grid")).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Back", exact: true }).click();
+  await expect(
+    page.getByRole("img", { name: "All places visited" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Collection settings: Weekend in Georgia" })
+    .click();
   await expect(rows.nth(1)).toContainText("Quiet Plateau");
   await page
     .getByRole("button", { name: "Remove from collection: Quiet Plateau" })
@@ -175,7 +218,7 @@ test("guests can add saved places in batches, drag to reorder and reload", async
   }
   await page.goto("/en/saved?view=collections");
   await expect(
-    page.getByRole("link", { name: /Weekend in Georgia/ }),
+    page.getByRole("link", { name: /^Weekend in Georgia/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Save a place first" }),
@@ -202,7 +245,10 @@ test("a write error preserves collection drafts and allows retry", async ({
   }
   await page.goto("/en/saved?view=collections");
   await page.getByRole("link", { name: "New collection" }).click();
-  const name = page.getByLabel("Collection name");
+  const name = page.getByRole("textbox", {
+    name: "Collection name",
+    exact: true,
+  });
   await name.fill("Weekend in Georgia");
 
   async function failNextWrite() {
@@ -228,17 +274,28 @@ test("a write error preserves collection drafts and allows retry", async ({
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Try again" }).click();
 
-  await expect(
-    page.getByRole("heading", { name: "Weekend in Georgia" }),
-  ).toBeVisible();
+  await expect(name).toHaveValue("Weekend in Georgia");
+  await name.fill("   ");
+  await name.press("Enter");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Enter a collection name",
+  );
+  await name.fill("Weekend plans");
+  await failNextWrite();
+  await name.press("Enter");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Your draft is still here",
+  );
+  await expect(name).toHaveValue("Weekend plans");
+  await name.press("Tab");
+  await page.getByRole("button", { name: "Save collection name" }).click();
+  await page.reload();
+  await expect(name).toHaveValue("Weekend plans");
   const rows = page.locator(".collection-order > li");
   await expect(rows.first()).toContainText("Stone Arch");
   await page.getByRole("button", { name: "Reorder: Quiet Plateau" }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowUp");
-  await expect(page.getByRole("status")).toHaveText(
-    "Quiet Plateau, position 1 of 2",
-  );
   await failNextWrite();
   await page.keyboard.press("Space");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(

@@ -9,7 +9,7 @@
 - RU and EN Home, Routes, Places, and Saved screens with 10 local fixture places and two routes. Unknown routes and places return 404
 - Routes open in the carousel. Carousel and Grid keep the current stop when switching, and place details link back to the originating view and stop
 - Guest bookmarks can be added and removed and persist after reload in the same browser. Storage errors report the failed operation
-- Place detail has a photo behind the scrolling sheet. The flower is clipped to the sheet. Back and Bookmark animate beside the title after the sheet reaches the threshold, with an immediate transition under reduced motion. The navigation cover starts at the capsule midpoint
+- Place Detail uses a viewport-fixed photograph behind the scrolling sheet, with clipping local to the photograph and flower. Back, Visit when available, and Bookmark overlap the sheet edge. An intersection observer docks them beside the title in space reserved before scrolling. The navigation cover starts at the capsule midpoint
 - The local Postgres schema covers places, routes, localized text, ordered place and auxiliary stops, and read-only public policies. The app currently reads the TypeScript fixture catalog independently of Postgres
 
 ## Evidence

@@ -197,7 +197,10 @@ test("the flower and all three actions stay attached to the sheet and dock besid
   expect(center.x + center.width / 2).toBeCloseTo(
     initialSheet.x + initialSheet.width / 2,
   );
-  await expect(back).toHaveCSS("background-color", "rgb(237, 243, 253)");
+  await expect(back.locator(".press-visual")).toHaveCSS(
+    "background-color",
+    "rgb(237, 243, 253)",
+  );
   await expect(bookmark).toHaveCSS("border-top-width", "0px");
 
   await page.evaluate(() => window.scrollTo(0, 280));
@@ -239,7 +242,7 @@ test("the flower and all three actions stay attached to the sheet and dock besid
   const saved = page.getByRole("button", { name: "Remove saved place" });
   await expect(saved.locator('[data-state-artwork="marked"]')).toHaveAttribute(
     "src",
-    "/mimi/bookmark-hero-saved-grain.svg",
+    "/mimi/bookmark-hero-saved.svg",
   );
   await expect(saved).toHaveAttribute("aria-pressed", "true");
 });

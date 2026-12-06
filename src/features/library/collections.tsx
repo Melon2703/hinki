@@ -2,6 +2,7 @@
 
 import { PressLink, PressButton } from "@/components/press-feedback";
 
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { LoadingRows } from "@/components/loading-rows";
 import { useEffect, useState, type ReactNode } from "react";
@@ -11,6 +12,7 @@ import {
   type Locale,
   type Place,
 } from "@/features/catalog/mock-catalog";
+import { PlaceStops } from "@/features/catalog/place-stops";
 import { Art, Heading } from "@/features/catalog/presentation";
 import {
   readSavedPlaceIds,
@@ -22,6 +24,7 @@ import { collectionCopy, placeCount } from "./collection-copy";
 import {
   createCollection,
   deleteCollection,
+  renameCollection,
   retryCollectionRead,
   updateCollection,
   useCollections,
@@ -31,10 +34,17 @@ import { PlaceRowCopy } from "./place-row-copy";
 import { LibraryEmpty } from "./library-empty";
 import { RemoveAction } from "./remove-action";
 import { SavedRoutes } from "./saved-routes";
-import { OrderedPlaces } from "./ordered-places";
+import { useLibraryMarks } from "./library-marks";
+import { VisitCompletion } from "./visit-completion";
 import { LibraryTabs } from "./library-tabs";
 
-type View = "routes" | "places" | "collections" | "new" | "collection" | "add";
+const OrderedPlaces = dynamic(
+  () => import("./ordered-places").then((module) => module.OrderedPlaces),
+  { loading: () => <LoadingRows /> },
+);
+
+type View =
+  "routes" | "places" | "collections" | "new" | "collection" | "edit" | "add";
 
 function CollectionScreen({
   title,
@@ -42,7 +52,7 @@ function CollectionScreen({
   back,
   locale,
 }: {
-  title: string;
+  title?: string;
   children: ReactNode;
   back?: string;
   locale: Locale;
@@ -64,7 +74,7 @@ function CollectionScreen({
         <Heading primary title={title} />
       )}
       <div className="library-content">
-        {back && <h1>{title}</h1>}
+        {back && title && <h1>{title}</h1>}
         {children}
       </div>
     </>
@@ -118,9 +128,10 @@ export function LibraryView({ locale }: { locale: Locale }) {
   const query = useSearchParams();
   const id = query.get("collection") ?? undefined;
   const section = query.get("view");
+  const action = query.get("action");
   const view = id
-    ? query.get("action") === "add"
-      ? "add"
+    ? action === "add" || action === "edit"
+      ? action
       : "collection"
     : section === "new" || section === "collections" || section === "routes"
       ? section
@@ -132,6 +143,8 @@ export function LibraryView({ locale }: { locale: Locale }) {
       locale={locale}
       view={view}
       id={id}
+      grid={query.get("layout") === "grid"}
+      stop={Number(query.get("stop"))}
     />
   );
 }
@@ -140,20 +153,26 @@ function PersonalLibrary({
   locale,
   view,
   id,
+  grid,
+  stop,
 }: {
   locale: Locale;
   view: View;
   id?: string;
+  grid: boolean;
+  stop: number;
 }) {
   const [draftTitle, setDraftTitle] = useState("");
   const [deleteFailed, setDeleteFailed] = useState<string | null>(null);
   const saved = useSavedPlaceIds();
   const collections = useCollections();
+  const visited = new Set(useLibraryMarks("visited") ?? []);
   const t = collectionCopy[locale];
   const base = `/${locale}/saved`;
   const index = `${base}?view=collections`;
   const open = (collectionId: string) =>
     `${index}&collection=${encodeURIComponent(collectionId)}`;
+  const edit = (collectionId: string) => `${open(collectionId)}&action=edit`;
   const available = places.filter((place) => saved?.includes(place.id));
   const collection = collections?.find((entry) => entry.id === id);
   if (view === "routes")
@@ -206,7 +225,7 @@ function PersonalLibrary({
             locale={locale}
             candidates={available}
             fallbackHref={index}
-            persist={(ids) => open(createCollection(draftTitle, ids))}
+            persist={(ids) => edit(createCollection(draftTitle, ids))}
           />
         </CollectionScreen>
       );
@@ -218,7 +237,50 @@ function PersonalLibrary({
     );
   }
 
-  if ((view === "collection" || view === "add") && collection) {
+  if (view === "collection" && collection) {
+    const members = resolvePlaces(collection.placeIds);
+    const count = placeCount(locale, members.length);
+    const selected =
+      Number.isInteger(stop) && stop >= 0 && stop < members.length ? stop : 0;
+    return (
+      <>
+        <div className="route-page-actions">
+          <PressLink
+            local
+            className="round-action"
+            href={index}
+            aria-label={t.back}
+          >
+            <Art name="back" width={20} height={20} />
+          </PressLink>
+        </div>
+        <Heading title={collection.title} />
+        {members.length ? (
+          <PlaceStops
+            locale={locale}
+            stops={members}
+            grid={grid}
+            selected={selected}
+            summary={count}
+            viewParam="layout"
+            viewHref={(grid, index) =>
+              `${open(collection.id)}&layout=${grid ? "grid" : "carousel"}&stop=${index}`
+            }
+            placeHref={(place, grid, index) =>
+              `/${locale}/places/${place.id}?from=collection&collection=${encodeURIComponent(collection.id)}&layout=${grid ? "grid" : "carousel"}&stop=${index}`
+            }
+          />
+        ) : (
+          <>
+            <p className="library-caption">{count}</p>
+            <LibraryEmpty title={t.noPlaces} copy={t.addFromSaved} />
+          </>
+        )}
+      </>
+    );
+  }
+
+  if ((view === "edit" || view === "add") && collection) {
     const candidates = available.filter(
       (place) => !collection.placeIds.includes(place.id),
     );
@@ -227,24 +289,24 @@ function PersonalLibrary({
         <CollectionScreen
           locale={locale}
           title={t.addSaved}
-          back={open(collection.id)}
+          back={edit(collection.id)}
         >
           <AddPlaces
             key={collection.id}
             locale={locale}
             candidates={candidates}
-            fallbackHref={open(collection.id)}
+            fallbackHref={edit(collection.id)}
             persist={(ids) => {
               updateCollection(collection.id, (current) => [
                 ...new Set([...current.placeIds, ...ids]),
               ]);
-              return open(collection.id);
+              return edit(collection.id);
             }}
           />
         </CollectionScreen>
       );
     return (
-      <CollectionScreen locale={locale} title={collection.title} back={index}>
+      <CollectionScreen locale={locale} back={index}>
         <CollectionContents
           key={collection.id}
           locale={locale}
@@ -273,10 +335,10 @@ function PersonalLibrary({
           {collections.map((entry) => {
             const members = resolvePlaces(entry.placeIds);
             return (
-              <li className="saved-row" key={entry.id}>
+              <li className="saved-row collection-row" key={entry.id}>
                 <PressLink
                   local
-                  className="collection-preview"
+                  className="library-row-main"
                   href={open(entry.id)}
                 >
                   {members[0] ? (
@@ -298,10 +360,24 @@ function PersonalLibrary({
                     </>
                   )}
                 </PressLink>
-                <RemoveAction
-                  label={`${t.deleteCollection}: ${entry.title}`}
-                  onClick={() => removeCollection(entry.id)}
-                />
+                <div className="saved-mark-actions">
+                  {entry.placeIds.length > 0 &&
+                    entry.placeIds.every((id) => visited.has(id)) && (
+                      <VisitCompletion locale={locale} />
+                    )}
+                  <PressLink
+                    local
+                    className="round-action library-icon-action"
+                    href={edit(entry.id)}
+                    aria-label={`${t.settings}: ${entry.title}`}
+                  >
+                    <Art name="quiz-filter" width={16} height={16} />
+                  </PressLink>
+                  <RemoveAction
+                    label={`${t.deleteCollection}: ${entry.title}`}
+                    onClick={() => removeCollection(entry.id)}
+                  />
+                </div>
               </li>
             );
           })}
@@ -490,6 +566,87 @@ function resolvePlaces(ids: string[]) {
   });
 }
 
+function CollectionTitle({
+  collection,
+  locale,
+}: {
+  collection: Collection;
+  locale: Locale;
+}) {
+  const t = collectionCopy[locale];
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    if (draft === null) return;
+    const title = draft.trim();
+    if (!title) {
+      setError(t.nameRequired);
+      return;
+    }
+    try {
+      if (title !== collection.title) renameCollection(collection.id, title);
+      setDraft(null);
+      setError(null);
+    } catch {
+      setError(t.nameError);
+    }
+  }
+
+  return (
+    <>
+      <form
+        className="collection-field collection-title"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) save();
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <input
+          aria-label={t.name}
+          aria-invalid={error === t.nameRequired || undefined}
+          aria-describedby={error ? "collection-title-error" : undefined}
+          aria-required="true"
+          value={draft ?? collection.title}
+          onChange={(event) => {
+            setDraft(event.currentTarget.value);
+            setError(null);
+          }}
+        />
+        <PressButton
+          className="round-action library-icon-action"
+          type="submit"
+          aria-label={t.saveName}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M13.5 7a5.5 5.5 0 1 0-.9 4.2M13.5 3.5V7H10"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </PressButton>
+      </form>
+      {error && (
+        <div id="collection-title-error">
+          <SaveError>{error}</SaveError>
+        </div>
+      )}
+    </>
+  );
+}
+
 function CollectionContents({
   locale,
   collection,
@@ -543,6 +700,7 @@ function CollectionContents({
 
   return (
     <>
+      <CollectionTitle collection={collection} locale={locale} />
       {members.length ? (
         <>
           {!draft && (

@@ -4,6 +4,10 @@ export const collectionCopy = {
   en: {
     collections: "Collections",
     deleteCollection: "Delete collection",
+    settings: "Collection settings",
+    saveName: "Save collection name",
+    nameRequired: "Enter a collection name",
+    nameError: "Couldn’t save the name. Your draft is still here",
     deleteError: "Couldn’t delete the collection",
     removePlace: "Remove from collection",
     removeError: "Couldn’t remove the place",
@@ -36,6 +40,10 @@ export const collectionCopy = {
   ru: {
     collections: "Коллекции",
     deleteCollection: "Удалить коллекцию",
+    settings: "Настройки коллекции",
+    saveName: "Сохранить название коллекции",
+    nameRequired: "Введите название коллекции",
+    nameError: "Не удалось сохранить название. Черновик остался на экране",
     deleteError: "Не удалось удалить коллекцию",
     removePlace: "Убрать из коллекции",
     removeError: "Не удалось убрать место",

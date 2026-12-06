@@ -3,8 +3,7 @@
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { catalogLocale, type Locale } from "@/features/catalog/mock-catalog";
-import { QuizFlow } from "@/features/quiz/quiz-flow";
-import { QuizIntro } from "@/features/quiz/quiz-intro";
+import { QuizFlow, QuizScreen } from "@/features/quiz/quiz-flow";
 
 function QuizLoading({ locale }: { locale: Locale }) {
   const query = useSearchParams();
@@ -13,14 +12,14 @@ function QuizLoading({ locale }: { locale: Locale }) {
       <QuizFlow locale={locale} />
     </div>
   ) : (
-    <QuizIntro locale={locale} loading />
+    <QuizScreen locale={locale} loading />
   );
 }
 
 export default function Loading() {
   const locale = catalogLocale(usePathname().split("/")[1]);
   return (
-    <Suspense fallback={<QuizIntro locale={locale} loading />}>
+    <Suspense fallback={<QuizScreen locale={locale} loading />}>
       <QuizLoading locale={locale} />
     </Suspense>
   );
