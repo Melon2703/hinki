@@ -76,16 +76,57 @@ test("rapid taps on different navbar controls settle on the last destination", a
 test("repeated switch taps create one history entry and Back/Forward restores it", async ({
   page,
   hasTouch,
+  browserName,
 }) => {
   await page.goto(route);
   const check = noReloads(page);
   const initialLength = await page.evaluate(() => history.length);
-  const { x, y } = await point(page.getByRole("link", { name: "Grid view" }));
+  await page.setViewportSize({ width: 320, height: 560 });
+  const track = page.locator(".stop-track");
+  if (browserName === "webkit") {
+    // Mobile WebKit cannot synthesize a wheel event in Playwright.
+    await page.getByRole("button", { name: "Next stop" }).press("Enter");
+  } else {
+    const bounds = await track.boundingBox();
+    if (!bounds) throw new Error("The carousel should be visible");
+    const x = bounds.x + bounds.width * 0.8;
+    const y = bounds.y + 70;
+    if (hasTouch) {
+      const client = await page.context().newCDPSession(page);
+      await client.send("Input.synthesizeScrollGesture", {
+        x,
+        y,
+        xDistance: -bounds.width * 0.7,
+        speed: 400,
+        preventFling: true,
+        gestureSourceType: "touch",
+      });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(bounds.width, 0);
+    }
+  }
+  await expect(page.locator(".stop-controls")).toContainText("2 / 5");
+  await page.setViewportSize({ width: 560, height: 320 });
+  await expect
+    .poll(() =>
+      track.evaluate((element) =>
+        Math.abs(
+          element.scrollLeft - (element.children[1] as HTMLElement).offsetLeft,
+        ),
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+  await expect(page.locator(".stop-controls")).toContainText("2 / 5");
+
+  const switcher = page.getByRole("link", { name: "Grid view" });
+  await switcher.scrollIntoViewIfNeeded();
+  const { x, y } = await point(switcher);
   for (let i = 0; i < 3; i++) {
     if (hasTouch) await page.touchscreen.tap(x, y);
     else await page.mouse.click(x, y);
   }
-  await expect(page).toHaveURL(/view=grid&stop=0$/);
+  await expect(page).toHaveURL(/view=grid&stop=1$/);
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-route-transition",
     /./,
@@ -94,9 +135,10 @@ test("repeated switch taps create one history entry and Back/Forward restores it
   await page.goBack();
   await expect(page.getByRole("link", { name: "Grid view" })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${route}$`));
+  await expect(page.locator(".stop-controls")).toContainText("2 / 5");
   await page.goForward();
   await expect(page.getByRole("link", { name: "Carousel view" })).toBeVisible();
-  await expect(page).toHaveURL(/view=grid&stop=0$/);
+  await expect(page).toHaveURL(/view=grid&stop=1$/);
   check();
 });
 

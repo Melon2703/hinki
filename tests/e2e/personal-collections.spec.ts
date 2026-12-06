@@ -60,11 +60,41 @@ test("guests can add saved places in batches, drag to reorder and reload", async
 
   const rows = page.locator(".collection-order > li");
   await expect(rows).toHaveCount(3);
-  const atTop = await rows.first().boundingBox();
-  const last = await rows.last().boundingBox();
-  if (!atTop || !last) throw new Error("Collection rows should be visible");
   const client = await page.context().newCDPSession(page);
-  const start = { x: last.x + 110, y: last.y + last.height / 2 };
+  await page.setViewportSize({ width: 390, height: 430 });
+  const placeLink = rows.first().getByRole("link");
+  await expect(placeLink).toHaveCSS("touch-action", "auto");
+  const place = await placeLink.boundingBox();
+  if (!place) throw new Error("The first collection link should be visible");
+  const origin = { x: place.x + place.width / 2, y: place.y + 15 };
+  const collectionUrl = page.url();
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [origin],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ ...origin, y: origin.y - 110 }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+  await expect(page).toHaveURL(collectionUrl);
+  await expect(page.locator(".collection-order [data-lifted]")).toHaveCount(0);
+  await expect(rows.first()).toContainText("Stone Arch");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const handle = page.getByRole("button", { name: "Reorder: Quiet Plateau" });
+  await handle.scrollIntoViewIfNeeded();
+  const atTop = await rows.first().boundingBox();
+  const last = await handle.boundingBox();
+  if (!atTop || !last) throw new Error("Collection handles should be visible");
+  const start = { x: last.x + last.width / 2, y: last.y + last.height / 2 };
+  await expect(handle).toHaveCSS("touch-action", "none");
   await client.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [start],
@@ -81,33 +111,24 @@ test("guests can add saved places in batches, drag to reorder and reload", async
     type: "touchEnd",
     touchPoints: [],
   });
+  await expect(page).toHaveURL(collectionUrl);
   await expect(rows.first()).toContainText("Quiet Plateau");
-  await expect
-    .poll(() =>
-      rows.first().evaluate((row) =>
-        row.getAnimations().some((animation) => {
-          const keyframes = (animation.effect as KeyframeEffect).getKeyframes();
-          const start = keyframes[0]?.transform;
-          return (
-            typeof start === "string" &&
-            new DOMMatrix(start).m42 < -5 &&
-            new DOMMatrix(String(keyframes.at(-1)?.transform)).m42 === 0
-          );
-        }),
-      ),
-    )
-    .toBe(true);
 
   await page.reload();
   await expect(rows).toHaveText([/Quiet Plateau/, /Stone Arch/, /Spring Bend/]);
   const top = await rows.first().boundingBox();
-  const neighbor = rows.nth(1);
-  const lower = await neighbor.boundingBox();
-  if (!top || !lower) throw new Error("Collection rows should be visible");
+  const lower = await rows.nth(1).boundingBox();
+  const firstHandle = page.getByRole("button", {
+    name: "Reorder: Quiet Plateau",
+  });
+  const grip = await firstHandle.boundingBox();
+  if (!top || !lower || !grip)
+    throw new Error("Collection handles should be visible");
   const displaced = rows.filter({ hasText: "Stone Arch" });
-  await page.mouse.move(top.x + 110, top.y + top.height / 2);
+  const gripX = grip.x + grip.width / 2;
+  await page.mouse.move(gripX, grip.y + grip.height / 2);
   await page.mouse.down();
-  await page.mouse.move(top.x + 110, lower.y + lower.height / 2 + 15, {
+  await page.mouse.move(gripX, lower.y + lower.height / 2 + 15, {
     steps: 5,
   });
   await expect
@@ -117,17 +138,22 @@ test("guests can add saved places in batches, drag to reorder and reload", async
     .toBeLessThan(0.5);
   await page.mouse.up();
   await expect(rows).toHaveText([/Stone Arch/, /Quiet Plateau/, /Spring Bend/]);
-  expect(
-    await displaced.evaluate((row) =>
-      row.getAnimations().map((animation) => ({
-        kind: animation.constructor.name,
-        frames: (animation.effect as KeyframeEffect).getKeyframes(),
-      })),
-    ),
-  ).toEqual([]);
-  expect(
-    Math.abs(((await displaced.boundingBox())?.y ?? 0) - top.y),
-  ).toBeLessThan(0.5);
+  await expect(page).toHaveURL(collectionUrl);
+  await expect(page.locator(".collection-order [data-lifted]")).toHaveCount(0);
+
+  await firstHandle.focus();
+  await firstHandle.press("Space");
+  await firstHandle.press("ArrowUp");
+  await firstHandle.press("Escape");
+  await expect(rows).toHaveText([/Stone Arch/, /Quiet Plateau/, /Spring Bend/]);
+  await firstHandle.press("Space");
+  await firstHandle.press("ArrowUp");
+  await firstHandle.press("Space");
+  await expect(rows).toHaveText([/Quiet Plateau/, /Stone Arch/, /Spring Bend/]);
+  await firstHandle.press("Space");
+  await firstHandle.press("ArrowDown");
+  await firstHandle.press("Space");
+  await expect(rows).toHaveText([/Stone Arch/, /Quiet Plateau/, /Spring Bend/]);
 
   await page.goto("/en/places/quiet-plateau");
   await page.getByRole("button", { name: "Remove saved place" }).click();
@@ -207,7 +233,7 @@ test("a write error preserves collection drafts and allows retry", async ({
   ).toBeVisible();
   const rows = page.locator(".collection-order > li");
   await expect(rows.first()).toContainText("Stone Arch");
-  await rows.last().focus();
+  await page.getByRole("button", { name: "Reorder: Quiet Plateau" }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("status")).toHaveText(

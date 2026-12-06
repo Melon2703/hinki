@@ -4,8 +4,8 @@ Implementation scope: guest creation, adding saved places and drag reorder in [t
 
 - New collections require a saved place and are written only when the first selection of places is saved. Leaving the creation flow discards the draft. Multiple collections can reference the same place, with one membership per place within each collection
 - Collections use the versioned `hinki.library.v1` browser record and read existing bookmarks through the Browse & Save store. Reordering writes on drop. The current view retains the draft on a failed write and offers retry. Browser storage remains subject to the same durability and cross-tab limitations as guest bookmarks
-- Touch reorder uses a short hold before dragging. Keyboard reorder uses Space, arrow keys and Space to drop, with Escape to cancel. Reduced motion suppresses row transitions
-- A place in a collection opens its catalog detail with a link back to that collection. The shared Remove action removes a bookmark, a collection membership or a collection according to its list. Landing animations start from the actual on-screen release coordinates. A displaced row that has reached its slot stays in place. Saved buttons compress while pressed and rebound on release
+- Drag the 44 px handle with a touch or mouse. The rest of the row scrolls natively and its link opens the place. The focused handle supports Space or Enter to pick up and drop, arrow keys to move, and Escape to cancel. The handle is a frontend addition to the approved collection row to distinguish scrolling from reordering.
+- A place in a collection opens its catalog detail with a link back to that collection. The shared Remove action removes a bookmark, a collection membership or a collection according to its list. Saved actions use the shared press feedback.
 
 ## Verification
 

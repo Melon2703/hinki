@@ -6,20 +6,18 @@
 }
 
 html {
-  scroll-padding-bottom: var(--space-112);
-}
-
-body {
   --shell-width: var(--size-390);
   --capsule-height: var(--size-62);
-  --indicator-bottom: max(var(--space-10), env(safe-area-inset-bottom));
-  --capsule-bottom: max(
-    var(--size-31),
-    calc(var(--indicator-bottom) + var(--space-20))
-  );
+  --capsule-gutter: var(--size-31);
+  --capsule-bottom: max(var(--capsule-gutter), env(safe-area-inset-bottom));
   --navigation-clearance: calc(
     var(--capsule-bottom) + var(--capsule-height) + var(--space-20)
   );
+  scroll-padding-top: max(var(--space-12), env(safe-area-inset-top));
+  scroll-padding-bottom: var(--navigation-clearance);
+}
+
+body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--poppins), system-ui, sans-serif;
@@ -38,7 +36,7 @@ body {
   position: relative;
   isolation: isolate;
   max-width: var(--shell-width);
-  min-height: 100dvh;
+  min-height: 100svh;
   margin-inline: auto;
   background: var(--color-white);
   overflow-x: clip;
@@ -56,8 +54,10 @@ body {
 .shell > main {
   position: relative;
   z-index: 1;
-  padding: max(var(--page-gutter), env(safe-area-inset-top)) var(--page-gutter)
+  padding-block: max(var(--page-gutter), env(safe-area-inset-top))
     var(--navigation-clearance);
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+    max(var(--page-gutter), env(safe-area-inset-right));
 }
 .flower {
   position: absolute;
@@ -397,7 +397,7 @@ h1 {
   margin-top: var(--space-negative-107);
   border-radius: var(--radius-30) var(--radius-30) 0 0;
   background: var(--color-white);
-  min-height: 105dvh;
+  min-height: 105svh;
   padding-bottom: max(var(--space-130), var(--navigation-clearance));
   overflow-x: clip;
 }
@@ -426,18 +426,6 @@ h1 {
 }
 .flower-clip {
   border-radius: var(--radius-30) var(--radius-30) 0 0;
-}
-.home-indicator {
-  position: fixed;
-  z-index: 9;
-  left: 50%;
-  bottom: var(--indicator-bottom);
-  pointer-events: none;
-  transform: translateX(-50%);
-  width: var(--size-112);
-  height: var(--size-4);
-  border-radius: var(--radius-3);
-  background: var(--color-ink);
 }
 .screen-heading h1 {
   font-size: var(--type-size-34);
@@ -1014,32 +1002,43 @@ body:has(.library-top) > .navigation-cutoff {
   position: relative;
 }
 
-.collection-order[data-sortable="true"] > li {
+.collection-order > li {
   position: relative;
+}
+.collection-order a {
+  min-width: 0;
+}
+.reorder-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-44);
+  height: var(--size-44);
+  border-radius: 50%;
+  color: var(--color-muted);
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: none;
 }
-
-.collection-order[data-shifting] > li {
-  transition: transform var(--motion-duration-160) var(--motion-easing-ease-out);
+.reorder-handle > svg {
+  pointer-events: none;
 }
-
 .collection-order > li[data-lifted] {
   z-index: 1;
-  cursor: grabbing;
   border-color: var(--color-brand-blue);
-  transition: none;
+}
+.reorder-handle[aria-pressed="true"] {
+  cursor: grabbing;
+  color: var(--color-brand-blue);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .collection-order[data-shifting] > li {
-    transition: none;
+@media (max-width: 360px) {
+  .collection-order .place-row-photo {
+    width: var(--size-48);
+    height: var(--size-48);
   }
 }
 
-/* Put feedback on the painted contents. The native control owns hit testing. */
 .press-visual {
   display: block;
   min-width: 0;
@@ -1050,6 +1049,7 @@ body:has(.library-top) > .navigation-cutoff {
   -webkit-tap-highlight-color: transparent;
 }
 .state-artwork {
+  pointer-events: none;
   display: inline-grid;
   place-items: center;
 }
@@ -1065,7 +1065,8 @@ body:has(.library-top) > .navigation-cutoff {
   [data-state-artwork] {
     transition: opacity var(--motion-duration-200) var(--motion-easing-ease-out);
   }
-  .press-visual.is-pressing {
+  .press-visual.is-pressing,
+  .card-link:has(> .is-pressing) + .card-bookmark .state-artwork {
     animation: press var(--motion-duration-200) var(--motion-easing-ease-in-out);
   }
 }
@@ -1314,7 +1315,7 @@ html:has(.route-schedule[open]) {
   margin: 0 auto;
   width: min(100%, var(--size-390));
   max-width: none;
-  height: 50dvh;
+  height: min(max(50svh, 12rem), calc(100svh - env(safe-area-inset-top)));
   max-height: none;
   overflow: hidden;
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
@@ -1390,12 +1391,21 @@ html:has(.route-schedule[open]) {
   }
 }
 
-@media (max-height: 550px) {
-  body {
-    --capsule-bottom: max(var(--space-12), env(safe-area-inset-bottom));
+@media (pointer: coarse) {
+  html {
+    --capsule-gutter: var(--space-20);
   }
-  .home-indicator {
-    display: none;
+  .collection-field input {
+    font-size: var(--type-size-16);
+  }
+  body:has(.collection-field input:focus) > :is(.capsule, .navigation-cutoff) {
+    visibility: hidden;
+  }
+}
+
+@media (max-height: 550px) {
+  html {
+    --capsule-gutter: var(--space-12);
   }
 }
 

@@ -9,6 +9,17 @@ import { labels, type Locale, type Place } from "./mock-catalog";
 import { RouteSchedule, type ScheduleItem } from "./route-schedule";
 import { Art, PlaceCard } from "./presentation";
 
+function savedStop(pathname: string, count: number, fallback: number) {
+  const saved = window.history.state?.hinkiRouteStop;
+  return window.location.pathname === pathname &&
+    saved?.url === window.location.href &&
+    Number.isInteger(saved.index) &&
+    saved.index >= 0 &&
+    saved.index < count
+    ? Number(saved.index)
+    : fallback;
+}
+
 export function RouteStops({
   locale,
   slug,
@@ -32,6 +43,7 @@ export function RouteStops({
 }) {
   const pathname = usePathname();
   const track = useRef<HTMLDivElement>(null);
+  const snapSpacing = useRef(0);
   const [{ grid, restoreStop }, setView] = useState({
     grid: initialGrid,
     restoreStop: selected,
@@ -52,18 +64,35 @@ export function RouteStops({
       container.scrollLeft = child.offsetLeft;
   }
   useLayoutEffect(() => {
-    if (!grid) move(restoreStop);
-  }, [restoreStop, grid]);
+    const container = track.current;
+    if (grid || !container) return;
+
+    function measure() {
+      const first = container?.firstElementChild;
+      const second = first?.nextElementSibling;
+      snapSpacing.current =
+        first instanceof HTMLElement && second instanceof HTMLElement
+          ? second.offsetLeft - first.offsetLeft
+          : 0;
+    }
+
+    measure();
+    move(savedStop(pathname, stops.length, restoreStop));
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [restoreStop, grid, pathname, stops.length]);
 
   useEffect(() => {
     function restoreView() {
       if (window.location.pathname !== pathname) return;
       const query = new URLSearchParams(window.location.search);
       const index = Number(query.get("stop"));
-      const stop =
+      const fallback =
         Number.isInteger(index) && index >= 0 && index < stops.length
           ? index
           : 0;
+      const stop = savedStop(pathname, stops.length, fallback);
       setView({ grid: query.get("view") === "grid", restoreStop: stop });
       setCurrent(stop);
     }
@@ -120,19 +149,24 @@ export function RouteStops({
       <div
         ref={track}
         className={grid ? "stop-grid" : "stop-track"}
-        onScroll={() => {
-          if (grid || !track.current) return;
-          const container = track.current;
-          const closest = [...container.children].reduce(
-            (best, child, index) => {
-              const distance = Math.abs(
-                (child as HTMLElement).offsetLeft - container.scrollLeft,
-              );
-              return distance < best.distance ? { index, distance } : best;
-            },
-            { index: 0, distance: Infinity },
-          );
-          setCurrent(closest.index);
+        onScroll={(event) => {
+          const spacing = snapSpacing.current;
+          if (grid || spacing <= 0) return;
+          // Cards share one width and gap. Scroll Snap handles resize and alignment.
+          const closest = Math.round(event.currentTarget.scrollLeft / spacing);
+          const index = Math.max(0, Math.min(stops.length - 1, closest));
+          if (index === current || window.location.pathname !== pathname)
+            return;
+          setCurrent(index);
+          // Keep the entry's scroll position without changing the shareable URL.
+          if (savedStop(pathname, stops.length, -1) !== index)
+            window.history.replaceState(
+              {
+                ...window.history.state,
+                hinkiRouteStop: { url: window.location.href, index },
+              },
+              "",
+            );
         }}
       >
         {stops.map((place, index) => (

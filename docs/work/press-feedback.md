@@ -17,7 +17,10 @@ detail-page context.
 Grid and carousel switches update the URL and restore the selected stop
 directly after press feedback. Place controls snap into their docked positions.
 The schedule uses the native dialog. Collection reordering keeps live
-pointer and keyboard feedback.
+pointer and keyboard feedback through a dedicated handle. Native Scroll Snap
+keeps the current carousel card aligned, with spacing measured on resize. Each
+carousel history entry remembers its stop without changing the shared URL. The
+capsule uses the native bottom safe area, and the browser supplies system UI.
 
 ## Loading and reuse
 

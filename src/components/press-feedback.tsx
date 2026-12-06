@@ -8,6 +8,16 @@ function press(control: HTMLElement) {
   const visual = control.querySelector(":scope > .press-visual");
   if (!visual || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  const bookmark = control.nextElementSibling?.querySelector<HTMLElement>(
+    ":scope.card-bookmark .state-artwork",
+  );
+  if (bookmark) {
+    // The icon follows the card center, while its own button stays put.
+    const card = visual.getBoundingClientRect();
+    const icon = bookmark.getBoundingClientRect();
+    bookmark.style.transformOrigin = `${card.left + card.width / 2 - icon.left}px ${card.top + card.height / 2 - icon.top}px`;
+  }
+
   visual.classList.add("is-pressing");
   const animation = visual.getAnimations()[0];
   if (!animation) {

@@ -94,7 +94,6 @@ function TabBarView({
           );
         })}
       </nav>
-      <span className="home-indicator" aria-hidden="true" />
     </>
   );
 }
