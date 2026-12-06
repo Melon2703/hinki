@@ -71,7 +71,7 @@ function CollectionScreen({
           </PressLink>
         </header>
       ) : (
-        <Heading primary title={title} />
+        <Heading title={title} />
       )}
       <div className="library-content">
         {back && title && <h1>{title}</h1>}
@@ -244,17 +244,21 @@ function PersonalLibrary({
       Number.isInteger(stop) && stop >= 0 && stop < members.length ? stop : 0;
     return (
       <>
-        <div className="route-page-actions">
-          <PressLink
-            local
-            className="round-action"
-            href={index}
-            aria-label={t.back}
-          >
-            <Art name="back" width={20} height={20} />
-          </PressLink>
-        </div>
-        <Heading title={collection.title} />
+        <Heading
+          variant="detail"
+          title={collection.title}
+          actionPosition="brand"
+          actions={
+            <PressLink
+              local
+              className="round-action"
+              href={index}
+              aria-label={t.back}
+            >
+              <Art name="back" width={20} height={20} />
+            </PressLink>
+          }
+        />
         {members.length ? (
           <PlaceStops
             locale={locale}

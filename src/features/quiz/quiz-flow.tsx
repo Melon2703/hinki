@@ -1,11 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import {
-  PressLink,
-  PressButton,
-  navigateAfterPress,
-} from "@/components/press-feedback";
+import { PressLink, navigateAfterPress } from "@/components/press-feedback";
 import {
   type Locale,
   labels,
@@ -205,55 +201,60 @@ export function QuizScreen({
     return (
       <Shell quizLayout={closest}>
         <Heading
+          variant={closest ? "result" : "section"}
           title={
             closest ? (en ? "Closest match" : "Ближайший вариант") : t.places
           }
-        />
-        {closest ? (
-          <p className="quiz-explanation">{explanation}</p>
-        ) : (
-          <PressLink
-            className="round-action quiz-back"
-            href={edit}
-            local
-            aria-label={en ? "Edit criteria" : "Изменить критерии подбора"}
-          >
-            <Art name="back" width={24} height={24} />
-          </PressLink>
-        )}
-        <div
-          className={
-            result.kind === "places" && !closest
-              ? "catalog-list place-list"
-              : "catalog-list"
+          actionPosition="brand"
+          actions={
+            !closest && (
+              <PressLink
+                className="round-action"
+                href={edit}
+                local
+                aria-label={en ? "Edit criteria" : "Изменить критерии подбора"}
+              >
+                <Art name="back" width={24} height={24} />
+              </PressLink>
+            )
           }
-        >
-          {placeIds.map((id) => {
-            const place = places.find((item) => item.id === id);
-            if (!place) return null;
-            return (
-              <PlaceCard
-                key={id}
-                place={place}
+        />
+        <div className="quiz-results">
+          {closest && <p className="quiz-explanation">{explanation}</p>}
+          <div
+            className={
+              result.kind === "places" && !closest
+                ? "catalog-list place-list"
+                : "catalog-list"
+            }
+          >
+            {placeIds.map((id) => {
+              const place = places.find((item) => item.id === id);
+              if (!place) return null;
+              return (
+                <PlaceCard
+                  key={id}
+                  place={place}
+                  locale={locale}
+                  href={`${base}/places/${id}?${criteria}`}
+                  anchor={`quiz-place-${id}`}
+                />
+              );
+            })}
+            {route && (
+              <RouteCard
+                route={route}
                 locale={locale}
-                href={`${base}/places/${id}?${criteria}`}
-                anchor={`quiz-place-${id}`}
+                href={`${base}/routes/${route.id}?${criteria}`}
               />
-            );
-          })}
-          {route && (
-            <RouteCard
-              route={route}
-              locale={locale}
-              href={`${base}/routes/${route.id}?${criteria}`}
-            />
+            )}
+          </div>
+          {closest && (
+            <PressLink className="primary-action" href={edit} local>
+              {en ? "Edit criteria" : "Изменить критерии подбора"}
+            </PressLink>
           )}
         </div>
-        {closest && (
-          <PressLink className="primary-action" href={edit} local>
-            {en ? "Edit criteria" : "Изменить критерии подбора"}
-          </PressLink>
-        )}
       </Shell>
     );
   }
@@ -378,17 +379,21 @@ export function QuizScreen({
 
   return (
     <Shell quizLayout>
-      <Heading primary title={t.quiz} />
-      {step !== "type" && (
-        <PressLink
-          className="round-action quiz-back"
-          aria-label={t.back}
-          href={back}
-          local
-        >
-          <Art name="back" width={24} height={24} />
-        </PressLink>
-      )}
+      <Heading
+        title={t.quiz}
+        actions={
+          step !== "type" && (
+            <PressLink
+              className="round-action"
+              aria-label={t.back}
+              href={back}
+              local
+            >
+              <Art name="back" width={24} height={24} />
+            </PressLink>
+          )
+        }
+      />
       <div
         className="quiz-content"
         aria-busy={loading || undefined}
@@ -464,20 +469,20 @@ export function QuizScreen({
                   ? []
                   : ["any"]
             }
-          />
-          <PressButton className="primary-action quiz-continue" type="submit">
-            {next !== "result"
-              ? en
-                ? "Continue"
-                : "Далее"
-              : kind === "places"
+            submitLabel={
+              next !== "result"
                 ? en
-                  ? "Show places"
-                  : "Показать места"
-                : en
-                  ? "Show route"
-                  : "Показать маршрут"}
-          </PressButton>
+                  ? "Continue"
+                  : "Далее"
+                : kind === "places"
+                  ? en
+                    ? "Show places"
+                    : "Показать места"
+                  : en
+                    ? "Show route"
+                    : "Показать маршрут"
+            }
+          />
         </form>
       </div>
     </Shell>

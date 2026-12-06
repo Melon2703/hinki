@@ -40,6 +40,7 @@ export function RouteStops({
       grid={grid}
       selected={selected}
       summary={summary}
+      scheduled={Boolean(schedule)}
       viewHref={(grid, index) =>
         `${pathname}?view=${grid ? "grid" : "carousel"}&stop=${index}${routeContext}${quizResult}`
       }
@@ -49,7 +50,12 @@ export function RouteStops({
       actions={
         <>
           {schedule && <RouteSchedule locale={locale} items={schedule} />}
-          <Bookmark id={slug} kind="route" locale={locale} />
+          <Bookmark
+            id={slug}
+            kind="route"
+            locale={locale}
+            detailCompact={Boolean(schedule)}
+          />
         </>
       }
     />

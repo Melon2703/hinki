@@ -46,19 +46,21 @@ export function RouteDetail({
     quiz?.back ?? (fromSaved ? `/${locale}/saved?view=routes` : undefined);
   return (
     <Shell>
-      {back && (
-        <div className="route-page-actions">
-          <PressLink
-            href={back}
-            local={localBack}
-            className="round-action"
-            aria-label={labels[locale].back}
-          >
-            <Art name="back" width={20} height={20} />
-          </PressLink>
-        </div>
-      )}
       <Heading
+        variant={route.editorial ? "editorial" : "detail"}
+        actionPosition="brand"
+        actions={
+          back && (
+            <PressLink
+              href={back}
+              local={localBack}
+              className="round-action"
+              aria-label={labels[locale].back}
+            >
+              <Art name="back" width={20} height={20} />
+            </PressLink>
+          )
+        }
         title={
           route.id === "trail-to-quiet-plateau" && locale === "en" ? (
             <>
@@ -71,9 +73,11 @@ export function RouteDetail({
           )
         }
       />
-      <p className="route-tags">
-        {route.tags.map((tag) => tag[locale]).join(" · ")}
-      </p>
+      {route.editorial && (
+        <p className="route-tags">
+          {route.tags.map((tag) => tag[locale]).join(" · ")}
+        </p>
+      )}
       <RouteStops
         key={`${route.id}:${grid}:${selected}`}
         locale={locale}

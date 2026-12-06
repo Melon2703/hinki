@@ -7,7 +7,7 @@ export default async function Routes({
   const locale = catalogLocale((await params).locale);
   return (
     <Shell>
-      <Heading primary title={labels[locale].routes} />
+      <Heading title={labels[locale].routes} />
       <div className="catalog-list">
         {routes.map((route, index) => (
           <RouteCard

@@ -33,6 +33,7 @@ export function PlaceStops({
   viewHref,
   placeHref,
   viewParam = "view",
+  scheduled = false,
 }: {
   locale: Locale;
   stops: readonly Place[];
@@ -43,6 +44,7 @@ export function PlaceStops({
   viewHref: (grid: boolean, index: number) => string;
   placeHref: (place: Place, grid: boolean, index: number) => string;
   viewParam?: string;
+  scheduled?: boolean;
 }) {
   const pathname = usePathname();
   const track = useRef<HTMLDivElement>(null);
@@ -105,7 +107,11 @@ export function PlaceStops({
 
   return (
     <>
-      <div className="route-options">
+      <div
+        className={
+          scheduled ? "route-options route-options--scheduled" : "route-options"
+        }
+      >
         <p>{summary}</p>
         <div className="route-detail-actions">
           {actions}

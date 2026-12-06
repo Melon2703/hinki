@@ -1,17 +1,38 @@
-// Run this script in Hinki with the Figma use_figma tool.
-const collection = await figma.variables.getVariableCollectionByIdAsync(
-  "VariableCollectionId:56:996",
-);
-if (collection?.name !== "Hinki — Foundations") {
-  throw new Error("Hinki — Foundations collection not found.");
+// Run in Hinki with the Figma use_figma tool. Export each requested collection
+// in slices if the tool truncates the response, then combine the arrays.
+const collectionNames = ["Hinki — Foundations", "Hinki — Semantic"];
+const collections = await figma.variables.getLocalVariableCollectionsAsync();
+const variables = [];
+
+for (const name of collectionNames) {
+  const collection = collections.find((entry) => entry.name === name);
+  if (!collection) throw new Error(`Figma collection missing: ${name}`);
+
+  for (const id of collection.variableIds) {
+    const variable = await figma.variables.getVariableByIdAsync(id);
+    const raw = variable.valuesByMode[collection.defaultModeId];
+    const value =
+      raw?.type === "VARIABLE_ALIAS"
+        ? { alias: (await figma.variables.getVariableByIdAsync(raw.id)).name }
+        : raw;
+
+    variables.push({
+      name: variable.name,
+      type: variable.resolvedType,
+      web: variable.codeSyntax.WEB,
+      value,
+    });
+  }
 }
 
-const variables = await figma.variables.getLocalVariablesAsync();
-return variables
-  .filter((variable) => variable.variableCollectionId === collection.id)
-  .map((variable) => ({
-    name: variable.name,
-    type: variable.resolvedType,
-    web: variable.codeSyntax.WEB,
-    value: variable.valuesByMode[collection.defaultModeId],
+const textStyles = (await figma.getLocalTextStylesAsync())
+  .filter((style) => style.fontName.family === "Poppins")
+  .map((style) => ({
+    name: style.name,
+    font: style.fontName,
+    size: style.fontSize,
+    lineHeight: style.lineHeight,
+    tracking: style.letterSpacing,
   }));
+
+return { variables, textStyles };

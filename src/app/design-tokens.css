@@ -1,4 +1,4 @@
-/* Shared with Hinki — Foundations in Figma. Figma variables carry these CSS names. */
+/* Shared with the Hinki Foundations, Semantic and Poppins text styles in Figma. */
 :root {
   --font-family: Poppins;
   --color-tint: #f4f7fe;
@@ -161,4 +161,68 @@
   --motion-easing-ease-in-out: ease-in-out;
   --motion-duration-440: 440ms;
   --motion-easing-route-layout: cubic-bezier(0.35, 0, 0.65, 1);
+
+  /* Semantic aliases */
+  --page-reference-width: var(--size-390);
+  --page-content-width: var(--size-332);
+  --page-gutter: var(--space-29);
+  --header-safe-area-baseline: var(--space-29);
+  --header-wordmark-offset: var(--space-5);
+  --header-secondary-content-offset: var(--space-37);
+  --gap-section: var(--space-16);
+  --gap-compact: var(--space-8);
+  --gap-metadata: var(--space-4);
+  --control-height: var(--size-48);
+  --icon-compact: var(--size-16);
+  --icon-standard: var(--size-24);
+  --icon-nav-active: var(--size-48);
+  --radius-catalog: var(--radius-tile);
+  --radius-cover: var(--radius-carousel);
+  --radius-row: var(--space-17);
+  --radius-action: var(--radius-24);
+  --radius-sheet: var(--radius-panel);
+  --surface-base: var(--color-white);
+  --surface-tinted: var(--color-nav);
+  --surface-action: var(--color-brand-blue);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --text-inverse: var(--color-white);
+  --border-default: var(--color-line);
+  --header-wordmark-to-title: var(--size-66);
+
+  /* Text roles */
+  --role-route-title: 700 39px/42px var(--poppins);
+  --role-route-title-tracking: -1.25px;
+  --role-place-title: 700 39px/41px var(--poppins);
+  --role-place-title-tracking: -0.85px;
+  --role-place-category: 600 13px/19px var(--poppins);
+  --role-place-category-tracking: 0px;
+  --role-body: 400 14px/23px var(--poppins);
+  --role-body-tracking: 0px;
+  --role-card-cover: 700 29px/30px var(--poppins);
+  --role-card-cover-tracking: -0.4px;
+  --role-card-duration: 700 16px/22px var(--poppins);
+  --role-card-duration-tracking: 0px;
+  --role-tile-title: 600 15px/21px var(--poppins);
+  --role-tile-title-tracking: 0px;
+  --role-tile-caption: 500 11px/16px var(--poppins);
+  --role-tile-caption-tracking: 0px;
+  --role-action: 600 14px/21px var(--poppins);
+  --role-action-tracking: 0px;
+  --role-section-heading: 700 34px/51px var(--poppins);
+  --role-section-heading-tracking: 0px;
+  --role-quiz-question: 700 37px/41px var(--poppins);
+  --role-quiz-question-tracking: -1.15px;
+  --role-catalog-place-title: 700 16px/24px var(--poppins);
+  --role-catalog-place-title-tracking: 0px;
+  --role-catalog-route-title: 700 20px/30px var(--poppins);
+  --role-catalog-route-title-tracking: 0px;
+  --role-catalog-place-caption: 500 11px/16.5px var(--poppins);
+  --role-catalog-place-caption-tracking: 0px;
+  --role-catalog-route-caption: 500 12px/18px var(--poppins);
+  --role-catalog-route-caption-tracking: 0px;
+  --role-saved-row-title: 600 15px/22.5px var(--poppins);
+  --role-saved-row-title-tracking: 0px;
+  --role-saved-row-caption: 500 11px/16.5px var(--poppins);
+  --role-saved-row-caption-tracking: 0px;
 }

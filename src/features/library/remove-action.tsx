@@ -18,7 +18,7 @@ export function RemoveAction({
       onAction={onClick}
       disabled={disabled}
     >
-      <Image src="/mimi/close.svg" alt="" width={24} height={24} unoptimized />
+      <Image src="/mimi/close.svg" alt="" width={16} height={16} unoptimized />
     </PressButton>
   );
 }

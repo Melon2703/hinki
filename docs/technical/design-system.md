@@ -1,6 +1,6 @@
 # Hinki design system
 
-[Figma design system](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=38-49) is the reference for shared UI. The [web token file](../../src/app/design-tokens.css) mirrors the active `Hinki — Foundations` collection. Each variable's Web code syntax points to the matching CSS custom property. The collection and CSS were checked against each other for variable names, types, values and Web code syntax on 2026-12-05.
+The [reconciled Figma design system](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=104-969) defines shared UI. The [versioned export](../../scripts/design/figma-tokens.json) contains 161 Foundations variables, 26 Semantic aliases and the Poppins text styles read on 2026-12-07. [Design tokens](../../src/app/design-tokens.css) is the CSS source for those variables and the text roles used by the frontend. The root layout loads Poppins from the existing 400, 500, 600 and 700 font files. CSS roles and inputs share that font family.
 
 Figma numeric values for CSS `rem` tokens are the pixel equivalents at a 16 px root size. The browser retains relative units and responsive formulas. Figma text styles define typography roles. Motion durations are in milliseconds. Runtime feedback uses the shared CSS duration and easing tokens. SVG artwork and individual screen positioning are maintained as part of their respective assets and layouts.
 
@@ -26,7 +26,7 @@ The route card master and its catalog and Quiz instances now use stop count, dep
 
 [Action / Google Maps link](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=204-1124) uses the existing primary action tokens and a localized label. Its code counterpart is [`GoogleMapsLink`](../../src/features/catalog/google-maps-link.tsx), used in the Location section of place details when a verified map target is available. Library publication and Code Connect mapping for this new master are pending.
 
-Figma MCP verified the file-level paths for all 14 components or component sets below. Bookmark returns the explicit component name and a rendered CLI template. The other checked mappings are file-level. All six Bookmark variants, both Route View Switch variants, and all five Navigation Capsule variants have verified paths. The Quiz State Message mapping was verified on its master and both screen instances.
+The earlier Figma audit checked 14 file-level mappings. The table gives the current code counterparts. Bookmark returns the explicit component name and a rendered CLI template. The other checked mappings are file-level. All six Bookmark variants, both Route View Switch variants, and all five Navigation Capsule variants have verified paths. The Quiz State Message mapping was verified on its master and both screen instances.
 
 | Figma component | Code counterpart |
 | --- | --- |
@@ -34,33 +34,32 @@ Figma MCP verified the file-level paths for all 14 components or component sets 
 | [Place catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=101-1614) | [`PlaceCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Route catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=81-1205) | [`RouteCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Bookmark action](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1098) | [`Bookmark`](../../src/features/library/bookmarks.tsx) |
-| [Route view switch](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1109) | View switch in [`RouteStops`](../../src/features/catalog/route-stops.tsx) |
+| [Route view switch](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1109) | View switch in [`PlaceStops`](../../src/features/catalog/place-stops.tsx), shared by authored routes and personal collections |
 | [Saved visit](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-1094) and [detail visit](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-1103) | [`VisitButton`](../../src/features/library/visit-button.tsx) |
-| [Saved route complete](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=178-2318) | Passive status in [`SavedRoutes`](../../src/features/library/saved-routes.tsx) |
+| [Saved route complete](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=178-2318) | [`VisitCompletion`](../../src/features/library/visit-completion.tsx), used by Saved routes and collections |
 | [Quiz answer control](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=153-1566) | Option rendering in [`QuizOptions`](../../src/features/quiz/quiz-options.tsx) |
 | [Quiz state message](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=178-2319) | Message in [`QuizState`](../../src/features/quiz/quiz-state.tsx). File-level mapping verified. |
 | [Saved remove](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-1090) | [`RemoveAction`](../../src/features/library/remove-action.tsx) |
-| [Saved tabs](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-1068) | Tabs in [`PersonalLibrary`](../../src/features/library/collections.tsx) |
-| [Wordmark](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=78-1114) | [`Wordmark`](../../src/features/catalog/presentation.tsx) |
+| [Saved tabs](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-1068) | [`LibraryTabs`](../../src/features/library/library-tabs.tsx), also used in loading |
+| [Wordmark](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=78-1114) | [`WordmarkArtwork`](../../src/components/brand-artwork.tsx), mounted in the locale layout. [`Wordmark`](../../src/features/catalog/presentation.tsx) reserves its slot in the screen header. |
 | [Language switch](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=106-892) | Switch in the [locale home page](../../src/app/%5Blocale%5D/page.tsx) |
+
+The 03.2b live lookup confirmed that Bookmark still resolves to all six template variants. The main header resolves to [`presentation.tsx`](../../src/features/catalog/presentation.tsx), where `Heading` defines the section, detail, editorial and result roles. The live Figma mappings still point to the old view switch, Saved tabs, completion and wordmark sources. Figma rejected the four replacement mappings because writing connections requires an Organization or Enterprise library. The table records the verified frontend counterparts.
+
+## Stylesheet entry point
+
+[`globals.css`](../../src/app/globals.css) loads Tailwind, design tokens, [shell and navigation](../../src/app/shell.css), [catalog and detail components](../../src/app/catalog.css), [personal library](../../src/app/library.css), and [product states](../../src/app/product-states.css) in that order. Screen headers own their back actions. Catalog and stop cards select a visual variant directly. The Saved and loading rows share row dimensions and thumbnail slots.
 
 ## Verification
 
-Run [the read-only export](../../scripts/design/export-figma-tokens.txt) in the Hinki file using Figma's `use_figma` tool, save its returned JSON array, and run `pnpm check:design-tokens <export.json>` (or pass the JSON on stdin with `-`). Use a fresh export when checking the live library. The command reports missing, duplicate, or differing values and Figma Web code syntax, with a failing exit status on drift.
-
+Run [the read-only export](../../scripts/design/export-figma-tokens.txt) in Hinki using Figma's `use_figma` tool. Save the returned variables and text styles, then run `pnpm check:design-tokens scripts/design/figma-tokens.json` against the refreshed file. The checker compares both variable collections, Web syntax, alias targets and the implemented CSS text roles.
 Run `pnpm build` followed by `pnpm test:visual` to compare the mobile Chromium snapshots for the place card, route card, closest route in Quiz, completed route in Saved, and both route layouts. The initial baselines were captured on macOS. Playwright keeps baselines per platform. Use `pnpm test:visual --update-snapshots` when recording approved visual changes. The mobile interaction record documents the current animation and loading behavior.
 
-### Figma comparison
+### 03.2b Figma comparison
 
-The 2026-12-05 audit compared English mobile renders at 390 × 844 with the current Figma screen exports. All 161 tokens matched the live collection. Playwright snapshots compare browser output with browser baselines. The direct Figma review identified these open differences:
+The production check used English fixture or editorial content at 390 × 844 and additional Russian layouts at widths down to 320 px and heights down to 550 px. Places and Routes both start the first card at x=29, y=167. The photo slots remain 106 and 154 px tall. Route and collection stops share the same card treatment. The English reference route starts its carousel and grid at y=243, with a 302 × 506 px cover and 160 × 218 px single-line grid tiles. The first Saved row starts at x=29, y=231 and measures 332 × 90 px. Quiz entry matches the 34/51 px heading, 37/41 px question and 48 px Continue control. The schedule occupies the bottom 422 px. These are measured layout checks with screenshot comparisons on selected states.
 
-| Screen | Difference |
-| --- | --- |
-| [Places](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=87-1607) | Card bounds and image height match. The frontend card copy sits slightly higher and its bookmark sits lower than in Figma. |
-| [Routes](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=82-1253) | The first browser card starts at approximately 149 px, compared with 167 px in Figma. The second route title has tighter line spacing in the browser. |
-| [Quiz closest route](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=146-1163) | Main layout aligns. The route thumbnail crop and the alignment of the card metadata and bookmark differ slightly. |
-| [Saved route complete](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=173-2871) | Completion and remove controls align. The browser shows the first stop photo, while Figma shows the route cover. |
-| [Route grid](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=53-1058) | Card boundaries align. Card text alignment, typography, and some photo crops differ. The recorded bookmark states also differ between the fixture and the design. |
+Known differences include the photos and saved marks in some fixture states and the solid navigation artwork documented below. The schedule uses static 50% shading in the browser to preserve the mobile performance treatment. Touch, Safari viewport behavior and safe-area behavior still require physical-device verification. Mobile layout can grow for localized text and uses natural document scrolling around fixed media and navigation.
 
 ## Bookmark template pilot
 

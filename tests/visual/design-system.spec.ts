@@ -55,7 +55,7 @@ test("route carousel and grid share the summary and navigation", async ({
   await expect(page).toHaveScreenshot("route-grid.png");
 });
 
-test("the schedule covers the navigation with a blurred backdrop", async ({
+test("the schedule covers the navigation with static shading", async ({
   page,
 }) => {
   await page.goto("/en/routes/tbilisi-rabati-vardzia-borjomi");

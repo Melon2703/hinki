@@ -1,6 +1,6 @@
 import { PressLink } from "@/components/press-feedback";
 import { FlowerArtwork } from "@/components/brand-artwork";
-import { terrainPhotos } from "./photos";
+import { routeCoverTerrain, terrainPhotos } from "./photos";
 export { Art } from "@/components/art";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -60,17 +60,22 @@ export function Wordmark() {
 
 export function Heading({
   title,
-  primary = false,
+  variant = "section",
+  actions,
+  actionPosition = "title",
 }: {
   title: ReactNode;
-  primary?: boolean;
+  variant?: "section" | "detail" | "editorial" | "result";
+  actions?: ReactNode;
+  actionPosition?: "title" | "brand";
 }) {
   return (
     <header
-      className={primary ? "screen-heading primary-heading" : "screen-heading"}
+      className={`screen-heading screen-heading--${variant}${actions ? ` screen-heading--action screen-heading--${actionPosition}-action` : ""}`}
     >
       <Wordmark />
       <h1>{title}</h1>
+      {actions && <div className="screen-heading-actions">{actions}</div>}
     </header>
   );
 }
@@ -129,7 +134,9 @@ export function PlaceCard({
       className={
         carousel
           ? "catalog-card place-card carousel-card"
-          : "catalog-card place-card"
+          : index === undefined
+            ? "catalog-card place-card catalog-place"
+            : "catalog-card place-card grid-card"
       }
     >
       {carousel ? (
@@ -227,13 +234,7 @@ export function RouteCard({
       <PressLink className="card-link" href={href}>
         <Scenery
           eager={eager}
-          terrain={
-            route.editorial
-              ? undefined
-              : route.id === "trail-to-quiet-plateau"
-                ? "green"
-                : "water"
-          }
+          terrain={routeCoverTerrain(route) ?? undefined}
         />
         <div className="card-copy">
           <h2>{route.title[locale]}</h2>

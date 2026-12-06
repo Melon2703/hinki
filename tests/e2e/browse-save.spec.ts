@@ -18,15 +18,18 @@ test("the catalog includes the reviewed itinerary and returns 404 for unknown en
   expect((await request.get("/en/routes/missing-route")).status()).toBe(404);
 });
 
-test("place and route cards use the original route card spacing", async ({
-  page,
-}) => {
-  for (const section of ["places", "routes"]) {
+test("catalog cards keep distinct photo and text roles", async ({ page }) => {
+  for (const { section, photoHeight, titleLineHeight } of [
+    { section: "places", photoHeight: "106px", titleLineHeight: "24px" },
+    { section: "routes", photoHeight: "154px", titleLineHeight: "30px" },
+  ]) {
     await page.goto(`/en/${section}`);
-    const copy = page.locator(".catalog-list .card-copy").first();
-    await expect(copy).toHaveCSS("padding", "13px 61px 15px 18px");
-    await expect(copy).toHaveCSS("min-height", "80px");
-    await expect(copy).toHaveCSS("gap", "4px");
+    const card = page.locator(".catalog-list article").first();
+    await expect(card.locator(".scenery")).toHaveCSS("height", photoHeight);
+    await expect(card.locator(".card-copy")).toHaveCSS("min-height", "80px");
+    await expect(card.locator(".card-copy")).toHaveCSS("gap", "4px");
+    await expect(card.locator("h2")).toHaveCSS("line-height", titleLineHeight);
+    await expect(card.locator(".card-copy p")).toHaveCSS("font-weight", "500");
   }
 });
 
@@ -49,14 +52,14 @@ test("a guest can browse, return to a stop, save, reload and remove a bookmark",
   await expect(
     page.getByRole("button", { name: "Remove saved place" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.locator(".place-back").click();
+  await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(page).toHaveURL(/view=carousel&stop=1$/);
   await expect(page.locator(".stop-controls")).toContainText("2 / 5");
   await page.getByRole("link", { name: "Grid view" }).click();
   await expect(page.locator(".stop-grid > article")).toHaveCount(5);
   await page.getByRole("link", { name: "Stone Arch" }).click();
   await expect(page).toHaveURL(/\/places\/stone-arch\?/);
-  await page.locator(".place-back").click();
+  await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(page).toHaveURL(/view=grid&stop=0$/);
   await page.getByRole("link", { name: "Saved", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/saved$/);
@@ -69,46 +72,13 @@ test("a guest can browse, return to a stop, save, reload and remove a bookmark",
 test("switching route views preserves the current carousel stop", async ({
   page,
 }) => {
-  const expectCardTransition = async () => {
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() => {
-            const root = document.documentElement;
-            const card = document
-              .getAnimations()
-              .find((animation) =>
-                (
-                  animation.effect as KeyframeEffect | null
-                )?.pseudoElement?.startsWith(
-                  "::view-transition-group(route-stop-",
-                ),
-              );
-            if (!card?.effect) return null;
-            return {
-              duration: card.effect.getTiming().duration,
-              cutoffLayer: getComputedStyle(
-                root,
-                "::view-transition-group(route-navigation-cutoff)",
-              ).zIndex,
-              navbarLayer: getComputedStyle(
-                root,
-                "::view-transition-group(route-navbar)",
-              ).zIndex,
-            };
-          }),
-        { intervals: [20, 40, 60] },
-      )
-      .toEqual({ duration: 440, cutoffLayer: "1", navbarLayer: "2" });
-  };
   await page.goto("/en/routes/trail-to-quiet-plateau");
   const track = page.locator(".stop-track");
   const summary = page.getByText("5 stops · On foot · 100 min at the stops");
   await expect(summary).toBeVisible();
-  await expect(track.locator(".bookmark-button").first()).toHaveCSS(
-    "background-color",
-    "rgb(237, 243, 253)",
-  );
+  await expect(
+    track.locator(".bookmark-button > .press-visual").first(),
+  ).toHaveCSS("background-color", "rgb(237, 243, 253)");
   await track.evaluate((element) => {
     const third = element.children[2] as HTMLElement;
     element.scrollLeft = third.offsetLeft;
@@ -117,29 +87,18 @@ test("switching route views preserves the current carousel stop", async ({
 
   await page.getByRole("link", { name: "Grid view" }).click();
   await expect(page).toHaveURL(/view=grid&stop=2$/);
-  await expectCardTransition();
   await expect(summary).toBeVisible();
-  await expect(page.locator("html")).not.toHaveAttribute(
-    "data-route-transition",
-  );
-  const gridBookmark = page.locator(".stop-grid .bookmark-button").first();
-  expect(
-    await gridBookmark.evaluate(
-      (button) => getComputedStyle(button, "::before").backgroundColor,
-    ),
-  ).toBe("rgb(237, 243, 253)");
+  await expect(
+    page.locator(".stop-grid .bookmark-button > .press-visual").first(),
+  ).toHaveCSS("background-color", "rgb(237, 243, 253)");
 
   await page.getByRole("link", { name: "Carousel view" }).click();
   await expect(page).toHaveURL(/view=carousel&stop=2$/);
-  await expectCardTransition();
   await expect(summary).toBeVisible();
   await expect(page.locator(".stop-controls")).toContainText("3 / 5");
   await expect(
     track.getByRole("link", { name: "Quiet Plateau" }),
   ).toBeInViewport();
-  await expect(page.locator("html")).not.toHaveAttribute(
-    "data-route-transition",
-  );
   await page.goBack();
   await expect(page.getByRole("link", { name: "Carousel view" })).toBeVisible();
 });
@@ -150,9 +109,6 @@ test("reduced motion switches route views directly", async ({ page }) => {
   await page.getByRole("link", { name: "Grid view" }).click();
   await expect(page).toHaveURL(/view=grid&stop=2$/);
   await expect(page.locator(".stop-grid > article")).toHaveCount(5);
-  await expect(page.locator("html")).not.toHaveAttribute(
-    "data-route-transition",
-  );
 });
 
 test("failed writes do not report a successful save", async ({ page }) => {

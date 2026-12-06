@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/art";
 import { LoadingRows } from "@/components/loading-rows";
 
 import { PressLink, PressButton } from "@/components/press-feedback";
@@ -30,12 +31,14 @@ export function Bookmark({
   size = "standard",
   removeOnly = false,
   kind = "place",
+  detailCompact = false,
 }: {
   id: string;
   locale: Locale;
   size?: "compact" | "standard" | "hero";
   removeOnly?: boolean;
   kind?: "place" | "route";
+  detailCompact?: boolean;
 }) {
   const marks = useLibraryMarks(kind);
   const saved = marks?.includes(id) ?? false;
@@ -72,7 +75,7 @@ export function Bookmark({
       ) : (
         <PressButton
           type="button"
-          className={`round-action bookmark-button bookmark-${size}`}
+          className={`round-action bookmark-button bookmark-${size}${detailCompact ? " bookmark-detail-compact" : ""}`}
           aria-pressed={marks === undefined ? undefined : saved}
           data-mark-pending={marks === undefined || undefined}
           aria-label={saved ? removeLabel : saveLabel}
@@ -86,8 +89,8 @@ export function Bookmark({
                 data-state-artwork={marked ? "marked" : "idle"}
                 src={`/mimi/bookmark-${size === "compact" ? "compact" : "hero"}${marked ? "-saved.svg" : ".svg"}`}
                 alt=""
-                width={size === "compact" ? 19 : 23}
-                height={size === "compact" ? 19 : 23}
+                width={detailCompact ? 16 : size === "compact" ? 19 : 23}
+                height={detailCompact ? 16 : size === "compact" ? 19 : 23}
                 unoptimized
               />
             ))}
@@ -110,24 +113,27 @@ export function SavedPlaces({ locale }: { locale: Locale }) {
   if (!saved)
     return (
       <>
-        <div className="state-icon">
-          <Image src="/mimi/alert.svg" alt="" width={24} height={24} />
+        <div className="library-state library-state--error">
+          <div className="state-icon">
+            <Art name="alert" width={24} height={24} eager />
+          </div>
+          <h2 className="state-title">
+            {locale === "en"
+              ? "Saved places couldn’t load"
+              : "Не удалось загрузить сохранённое"}
+          </h2>
+          <p className="state-copy">
+            {locale === "en"
+              ? "Check browser storage permissions and try again"
+              : "Проверьте доступ к хранилищу браузера и попробуйте снова"}
+          </p>
         </div>
-        <h2 className="state-title">
-          {locale === "en"
-            ? "Saved places couldn’t load"
-            : "Не удалось загрузить сохранённое"}
-        </h2>
-        <p className="state-copy">
-          {locale === "en"
-            ? "Check browser storage permissions and try again"
-            : "Проверьте доступ к хранилищу браузера и попробуйте снова"}
-        </p>
         <PressButton className="primary-action" onAction={retrySavedPlaces}>
           {locale === "en" ? "Try again" : "Повторить"}
         </PressButton>
         <PressLink className="secondary-action" href={`/${locale}/places`}>
           {t.browse}
+          <Art name="places" width={20} height={20} eager />
         </PressLink>
       </>
     );

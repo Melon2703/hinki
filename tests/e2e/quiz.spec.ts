@@ -6,7 +6,7 @@ test("places keep the quiz context when opening a result", async ({ page }) => {
     .getByRole("navigation")
     .getByRole("link", { name: "Quiz" })
     .click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await expect(page).toHaveURL(/\/en\/quiz$/);
   await page.getByText("An authored route", { exact: true }).click();
   await expect(

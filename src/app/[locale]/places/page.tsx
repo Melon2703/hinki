@@ -7,7 +7,7 @@ export default async function Places({
   const locale = catalogLocale((await params).locale);
   return (
     <Shell>
-      <Heading primary title={labels[locale].places} />
+      <Heading title={labels[locale].places} />
       <div className="catalog-list place-list">
         {places.map((place, index) => (
           <PlaceCard

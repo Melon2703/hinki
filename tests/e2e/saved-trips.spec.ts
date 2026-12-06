@@ -106,7 +106,7 @@ test("a saved route displays completion only while every place is visited", asyn
   await expect(complete.locator("img")).toHaveCSS("width", "16px");
   await expect(complete.locator("img")).toHaveAttribute(
     "src",
-    "/mimi/success-checked-grain.svg",
+    "/mimi/success-checked.svg",
   );
   await page.goto(stop);
   await page.getByRole("button", { name: "Visited", exact: true }).click();

@@ -1,5 +1,6 @@
 "use client";
 
+import { routeCoverTerrain } from "@/features/catalog/photos";
 import { LoadingRows } from "@/components/loading-rows";
 
 import { PressLink, PressButton } from "@/components/press-feedback";
@@ -71,6 +72,7 @@ export function SavedRoutes({ locale }: { locale: Locale }) {
               <PlaceRowCopy
                 place={routePlaces(route)[0]}
                 title={route.title[locale]}
+                photoTerrain={routeCoverTerrain(route)}
                 locale={locale}
                 facts={
                   en

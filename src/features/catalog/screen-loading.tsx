@@ -30,7 +30,7 @@ export function ScreenLoading({
   if (screen === "saved")
     return (
       <Shell>
-        <Heading primary title={labels[locale].saved} />
+        <Heading title={labels[locale].saved} />
         <div className="library-content">
           <LibraryTabs locale={locale} show="places" />
           <LoadingRows controls={2} />
@@ -199,6 +199,7 @@ function RouteFallback({
     <Shell>
       {route ? (
         <Heading
+          variant={route.editorial ? "editorial" : "detail"}
           title={
             route.id === "trail-to-quiet-plateau" && locale === "en" ? (
               <>
@@ -212,33 +213,47 @@ function RouteFallback({
           }
         />
       ) : (
-        <header className="screen-heading">
+        <header className="screen-heading screen-heading--detail">
           <Wordmark />
           <div className="skeleton skeleton-title" />
         </header>
       )}
       <div aria-busy="true">
-        {route && (
+        {route?.editorial && (
           <p className="route-tags">
             {route.tags.map((tag) => tag[locale]).join(" · ")}
           </p>
         )}
-        <div className="route-options">
+        <div
+          className={
+            route?.editorial
+              ? "route-options route-options--scheduled"
+              : "route-options"
+          }
+        >
           {route ? (
             <p>{routeSummary(route, locale, places)}</p>
           ) : (
             <span className="skeleton skeleton-line" />
           )}
           <div className="route-detail-actions" aria-hidden="true">
-            {route?.editorial && <span className="round-action skeleton" />}
-            <span className="round-action skeleton" />
-            <span className="round-action skeleton" />
+            {route?.editorial && (
+              <span className="round-action schedule-trigger skeleton" />
+            )}
+            <span
+              className={
+                route?.editorial
+                  ? "round-action bookmark-detail-compact skeleton"
+                  : "round-action bookmark-standard skeleton"
+              }
+            />
+            <span className="round-action route-switch skeleton" />
           </div>
         </div>
         {grid ? (
           <div className="stop-grid" aria-hidden="true">
             {places.slice(0, 2).map((place, index) => (
-              <div className="catalog-card place-card" key={place.id}>
+              <div className="catalog-card place-card grid-card" key={place.id}>
                 <div className="card-link">
                   <div className="press-visual">
                     <Scenery
@@ -286,7 +301,7 @@ function RouteFallback({
               </div>
               <div className="carousel-actions">
                 <span className="skeleton skeleton-cta" />
-                <span className="round-action skeleton" />
+                <span className="round-action bookmark-standard skeleton" />
               </div>
             </div>
           </div>

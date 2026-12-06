@@ -15,7 +15,7 @@ const poppins = localFont({
     { path: "../../../public/fonts/Poppins-Regular.ttf", weight: "400" },
     { path: "../../../public/fonts/Poppins-Medium.ttf", weight: "500" },
     { path: "../../../public/fonts/Poppins-SemiBold.ttf", weight: "600" },
-    { path: "../../../public/fonts/Poppins-Bold.ttf", weight: "700 900" },
+    { path: "../../../public/fonts/Poppins-Bold.ttf", weight: "700" },
   ],
   variable: "--poppins",
   fallback: ["system-ui", "sans-serif"],
@@ -41,8 +41,8 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale}>
-      <body className={poppins.variable}>
+    <html lang={locale} className={poppins.variable}>
+      <body>
         <div className="page-frame">
           <Flower />
           <div className="shared-wordmark" aria-hidden="true">
