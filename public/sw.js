@@ -5,6 +5,9 @@ const documents = prefix + version + "-documents";
 const assets = prefix + version + "-assets";
 const launchLocale = "/pwa/launch-locale";
 const catalog = /^\/(en|ru)(?:\/(?:saved|places|routes))?$/;
+const assetLimit = 256;
+const pendingDocuments = new Map();
+let cacheWrites = Promise.resolve();
 const immutable = /^\/_next\/static\/(?:chunks|media)\//;
 
 self.addEventListener("activate", (event) => {
@@ -22,6 +25,9 @@ self.addEventListener("activate", (event) => {
               .map((key) => caches.delete(key)),
           ),
         ),
+      writeCache(async () =>
+        makeAssetRoom(await caches.open(assets), []),
+      ).catch(() => {}),
       clients.claim(),
     ]),
   );
@@ -30,7 +36,7 @@ self.addEventListener("activate", (event) => {
 function documentKey(url) {
   if (!catalog.test(url.pathname)) return null;
   if (url.pathname.endsWith("/saved")) return url.origin + url.pathname;
-  return url.search ? null : url.href;
+  return url.search ? null : url.origin + url.pathname;
 }
 
 function cacheable(response, type) {
@@ -45,14 +51,42 @@ function cacheable(response, type) {
   );
 }
 
-async function remember(cache, key, response, limit) {
-  await cache.put(key, response);
+function writeCache(write) {
+  const result = cacheWrites.then(write);
+  cacheWrites = result.catch(() => {});
+  return result;
+}
+
+async function makeAssetRoom(cache, entries, required = []) {
   const keys = await cache.keys();
-  await Promise.all(
-    keys
-      .slice(0, Math.max(0, keys.length - limit))
-      .map((old) => cache.delete(old)),
-  );
+  const incoming = await Promise.all(entries.map(([key]) => cache.match(key)));
+  const excess =
+    keys.length + incoming.filter((entry) => !entry).length - assetLimit;
+  if (excess <= 0) return true;
+
+  // Keep all entry URLs needed by retained documents and the pending replacement.
+  const keep = new Set([
+    ...required,
+    ...entries.map(([key]) => (typeof key === "string" ? key : key.url)),
+  ]);
+  const snapshots = await caches.open(documents);
+  for (const key of await snapshots.keys()) {
+    if (!catalog.test(new URL(key.url).pathname)) continue;
+    const snapshot = await snapshots.match(key);
+    if (snapshot) {
+      for (const url of dependencies(await snapshot.text())) keep.add(url);
+    }
+  }
+  const evictable = keys.filter(({ url }) => !keep.has(url));
+  if (evictable.length < excess) return false;
+  for (const key of evictable.slice(0, excess)) await cache.delete(key);
+  return true;
+}
+
+async function storeAssets(cache, entries, required) {
+  if (!(await makeAssetRoom(cache, entries, required))) return false;
+  for (const [key, response] of entries) await cache.put(key, response);
+  return true;
 }
 
 function dependencies(html) {
@@ -62,7 +96,8 @@ function dependencies(html) {
         html.matchAll(
           /(?:src|href)="(\/_next\/static\/chunks\/[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g,
         ),
-        ([, url]) => url.replaceAll("&amp;", "&"),
+        ([, url]) =>
+          new URL(url.replaceAll("&amp;", "&"), self.location.origin).href,
       ),
     ),
   ];
@@ -74,37 +109,96 @@ async function rememberDocument(key, response, prepareArtwork = false) {
   const urls = dependencies(html);
   if (urls.length === 0) return;
 
-  // Publish a snapshot only after its exact JS and CSS entry URLs are available.
+  // Stage the replacement without evicting any part of the current snapshot.
   const cache = await caches.open(assets);
-  await Promise.all(
+  const missing = await Promise.all(
     urls.map(async (url) => {
-      if (await cache.match(url)) return;
+      if (await cache.match(url)) return null;
       const asset = await fetch(url);
+      const css = new URL(url).pathname.endsWith(".css");
+      const type = asset.headers.get("content-type") ?? "";
       if (
-        !asset.ok ||
-        asset.redirected ||
-        !asset.headers.get("cache-control")?.includes("immutable")
+        !cacheStatic(asset) ||
+        !(css
+          ? type.startsWith("text/css")
+          : /^(?:text|application)\/javascript\b/i.test(type))
       )
         throw new Error("Offline entry asset unavailable");
-      await cache.put(url, asset);
+      return [url, asset];
     }),
   );
-  await remember(await caches.open(documents), key, response, 40);
-  if (prepareArtwork) {
+
+  const published = await writeCache(async () => {
+    if (!(await storeAssets(cache, missing.filter(Boolean), urls)))
+      return false;
+    // An asset previously found in the cache could have been evicted during staging.
+    if (
+      !(await Promise.all(urls.map((url) => cache.match(url)))).every(Boolean)
+    )
+      return false;
+    await (await caches.open(documents)).put(key, response);
+    return true;
+  });
+  if (published && prepareArtwork) {
     const artwork = new Set(
       Array.from(
         html.matchAll(/src="(\/mimi\/[\w-]+\.svg)"/g),
-        ([, url]) => url,
+        ([, url]) => new URL(url, self.location.origin).href,
       ),
     );
     await Promise.allSettled(
       [...artwork].map(async (url) => {
         if (await cache.match(url)) return;
         const image = await fetch(url);
-        if (cacheable(image, "image/")) await remember(cache, url, image, 256);
+        if (cacheable(image, "image/"))
+          await writeCache(() => storeAssets(cache, [[url, image]]));
       }),
     );
   }
+}
+
+function queueDocument(key, refresh, joinPending = false) {
+  const pending = pendingDocuments.get(key);
+  if (pending && joinPending) return pending;
+  const next = (pending ?? Promise.resolve()).then(refresh).catch(() => {});
+  pendingDocuments.set(key, next);
+  return next.finally(() => {
+    if (pendingDocuments.get(key) === next) pendingDocuments.delete(key);
+  });
+}
+
+async function refreshDocument(key, warmOnly = false) {
+  const cache = await caches.open(documents);
+  if (warmOnly && (await cache.match(key))) return;
+
+  return queueDocument(
+    key,
+    async () => {
+      const previous = await cache.match(key);
+      const headers = { Accept: "text/html" };
+      const etag = previous?.headers.get("etag");
+      if (etag) headers["If-None-Match"] = etag;
+      const response = await fetch(key, {
+        headers,
+        cache: etag ? "no-store" : "no-cache",
+      });
+      if (response.status === 304 && previous) {
+        // Normally a no-op. Repair an older snapshot if its entries went missing.
+        const cache = await caches.open(assets);
+        const urls = dependencies(await previous.clone().text());
+        if (
+          (await Promise.all(urls.map((url) => cache.match(url)))).every(
+            Boolean,
+          )
+        )
+          return;
+        await rememberDocument(key, previous, true);
+      } else {
+        await rememberDocument(key, response, true);
+      }
+    },
+    true,
+  );
 }
 
 self.addEventListener("message", (event) => {
@@ -122,12 +216,7 @@ self.addEventListener("message", (event) => {
       await Promise.all(
         [...paths].map(async (path) => {
           const key = documentKey(new URL(path, self.location.origin));
-          if (!key || (await cache.match(key))) return;
-          await rememberDocument(
-            key,
-            await fetch(key, { headers: { Accept: "text/html" } }),
-            true,
-          );
+          if (key) await refreshDocument(key, path !== pathname);
         }),
       );
     })().catch(() => {}),
@@ -186,10 +275,12 @@ self.addEventListener("fetch", (event) => {
     if (key && !url.search) {
       const copy = network.then((response) => response.clone());
       event.waitUntil(
-        copy
-          .then((response) => rememberDocument(key, response))
-          .catch(() => {}),
+        queueDocument(key, async () => rememberDocument(key, await copy)),
       );
+      // The queued callback may run after a failed network request has rejected.
+      void copy.catch(() => {});
+    } else if (key) {
+      event.waitUntil(network.then(() => refreshDocument(key)).catch(() => {}));
     }
     event.respondWith(
       network.catch(() =>
@@ -238,7 +329,8 @@ self.addEventListener("fetch", (event) => {
   event.waitUntil(
     response
       .then(({ saved, cache }) => {
-        if (saved) return remember(cache, request, saved, 256);
+        if (saved)
+          return writeCache(() => storeAssets(cache, [[request, saved]]));
       })
       .catch(() => {}),
   );
@@ -247,7 +339,7 @@ self.addEventListener("fetch", (event) => {
 
 function cacheStatic(response) {
   return (
-    response.ok &&
+    response.status === 200 &&
     response.type === "basic" &&
     !response.redirected &&
     response.headers.get("cache-control")?.includes("immutable")

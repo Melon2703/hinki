@@ -44,6 +44,16 @@ test("launches offline with cached public lists and keeps guest edits across win
       )
       .toBe(true);
   }
+  await nav.getByRole("link", { name: "Home" }).click();
+  await expect(launch).toHaveURL(/\/en$/);
+  const revalidation = context.waitForEvent("request", {
+    predicate: (request) =>
+      request.serviceWorker() !== null &&
+      new URL(request.url()).pathname === "/en/places",
+  });
+  await nav.getByRole("link", { name: "Places" }).click();
+  expect((await revalidation).headers()["if-none-match"]).toBeTruthy();
+
   await context.setOffline(true);
   await launch.goto("/");
   await expect(launch).toHaveURL(/\/en$/);
