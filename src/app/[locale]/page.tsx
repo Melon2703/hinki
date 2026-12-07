@@ -1,7 +1,8 @@
 import { PressLink } from "@/components/press-feedback";
 import { setRequestLocale } from "next-intl/server";
 import { catalogLocale, labels } from "@/features/catalog/mock-catalog";
-import { Art, Shell, Wordmark } from "@/features/catalog/presentation";
+import { Art } from "@/components/art";
+import { Shell, Wordmark } from "@/features/catalog/shell";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const locale = catalogLocale((await params).locale);

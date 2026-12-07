@@ -1,22 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { places, routes } from "@/features/catalog/mock-catalog";
+import { createStorageSnapshot } from "./storage-snapshot";
 
-function createMarkStore(
-  key: string,
-  changed: string,
-  catalogIds: ReadonlySet<string>,
-) {
-  const unavailable = "!";
-  function read() {
-    try {
-      return localStorage.getItem(key) ?? "[]";
-    } catch {
-      return unavailable;
-    }
-  }
-
-  function decode(raw: string | null) {
-    if (raw === null || raw === unavailable) return null;
+function createMarkStore(key: string, catalogIds: ReadonlySet<string>) {
+  const store = createStorageSnapshot(key, "[]", (raw) => {
     try {
       const value: unknown = JSON.parse(raw);
       if (!Array.isArray(value) || !value.every((id) => typeof id === "string"))
@@ -25,55 +12,50 @@ function createMarkStore(
     } catch {
       return null;
     }
-  }
-
-  function subscribe(update: () => void) {
-    window.addEventListener(changed, update);
-    window.addEventListener("storage", update);
-    return () => {
-      window.removeEventListener(changed, update);
-      window.removeEventListener("storage", update);
-    };
-  }
-
-  function refresh() {
-    window.dispatchEvent(new Event(changed));
-  }
+  });
 
   function toggle(id: string, removeOnly = false) {
-    const current = decode(read());
+    const current = store.readLatest();
     if (!current || !catalogIds.has(id)) throw new Error("Mark unavailable");
     const values =
       removeOnly || current.includes(id)
         ? current.filter((entry) => entry !== id)
         : [...current, id];
-    localStorage.setItem(key, JSON.stringify(values));
-    refresh();
+    store.write(JSON.stringify(values));
   }
 
-  return { read, decode, subscribe, refresh, toggle };
+  return { ...store, toggle };
 }
 
 export const libraryMarks = {
   place: createMarkStore(
     "mimi:mock-bookmarks:v1",
-    "mimi:bookmarks",
     new Set(places.map(({ id }) => id)),
   ),
   route: createMarkStore(
     "hinki.saved-routes.v1",
-    "hinki:saved-routes",
     new Set(routes.map(({ id }) => id)),
   ),
   visited: createMarkStore(
     "hinki.visited-places.v1",
-    "hinki:visited-places",
     new Set(places.map(({ id }) => id)),
   ),
 };
 
 export function useLibraryMarks(kind: keyof typeof libraryMarks) {
   const store = libraryMarks[kind];
-  const raw = useSyncExternalStore(store.subscribe, store.read, () => null);
-  return raw === null ? undefined : store.decode(raw);
+  return useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    () => undefined,
+  );
+}
+
+export function useLibraryMark(kind: keyof typeof libraryMarks, id: string) {
+  const store = libraryMarks[kind];
+  return useSyncExternalStore(
+    store.subscribe,
+    () => store.getSnapshot()?.includes(id) ?? false,
+    () => undefined,
+  );
 }

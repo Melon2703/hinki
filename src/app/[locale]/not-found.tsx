@@ -1,7 +1,8 @@
 import { PressLink } from "@/components/press-feedback";
 import { getLocale } from "next-intl/server";
 import { catalogLocale, labels } from "@/features/catalog/mock-catalog";
-import { Art, Heading, Shell } from "@/features/catalog/presentation";
+import { Art } from "@/components/art";
+import { Heading, Shell } from "@/features/catalog/shell";
 
 export default async function CatalogNotFound() {
   const locale = catalogLocale(await getLocale());

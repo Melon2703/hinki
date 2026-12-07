@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { createStorageSnapshot } from "./storage-snapshot";
 
 export type Collection = {
   id: string;
@@ -6,19 +7,6 @@ export type Collection = {
   placeIds: string[];
   revision: number;
 };
-
-const key = "hinki.library.v1";
-const changed = "mimi:collections";
-const unavailable = "?";
-const empty = '{"version":1,"collections":[]}';
-
-function read() {
-  try {
-    return localStorage.getItem(key) ?? empty;
-  } catch {
-    return unavailable;
-  }
-}
 
 function isCollection(value: unknown): value is Collection {
   if (!value || typeof value !== "object") return false;
@@ -51,32 +39,29 @@ function decode(
   }
 }
 
-function subscribe(update: () => void) {
-  window.addEventListener(changed, update);
-  window.addEventListener("storage", update);
-  return () => {
-    window.removeEventListener(changed, update);
-    window.removeEventListener("storage", update);
-  };
-}
+const store = createStorageSnapshot(
+  "hinki.library.v1",
+  '{"version":1,"collections":[]}',
+  decode,
+);
 
 export function useCollections() {
-  const raw = useSyncExternalStore(subscribe, read, () => null);
-  return raw === null ? undefined : (decode(raw)?.collections ?? null);
+  const snapshot = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    () => undefined,
+  );
+  return snapshot && snapshot.collections;
 }
 
-export function retryCollectionRead() {
-  window.dispatchEvent(new Event(changed));
-}
+export const retryCollectionRead = store.refresh;
 
 function write(update: (current: Collection[]) => Collection[]) {
-  const current = decode(read());
+  const current = store.readLatest();
   if (!current) throw new Error("Collections unavailable");
-  localStorage.setItem(
-    key,
+  store.write(
     JSON.stringify({ ...current, collections: update(current.collections) }),
   );
-  retryCollectionRead();
 }
 
 export function createCollection(title: string, placeIds: string[]) {

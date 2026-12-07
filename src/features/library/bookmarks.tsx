@@ -13,7 +13,7 @@ import { LibraryEmpty } from "./library-empty";
 import { PlaceRowCopy } from "./place-row-copy";
 import { RemoveAction } from "./remove-action";
 
-import { libraryMarks, useLibraryMarks } from "./library-marks";
+import { libraryMarks, useLibraryMark, useLibraryMarks } from "./library-marks";
 import { VisitButton } from "./visit-button";
 
 export function useSavedPlaceIds() {
@@ -22,7 +22,7 @@ export function useSavedPlaceIds() {
 
 export const retrySavedPlaces = libraryMarks.place.refresh;
 export function readSavedPlaceIds() {
-  return libraryMarks.place.decode(libraryMarks.place.read());
+  return libraryMarks.place.readLatest();
 }
 
 export function Bookmark({
@@ -40,8 +40,7 @@ export function Bookmark({
   kind?: "place" | "route";
   detailCompact?: boolean;
 }) {
-  const marks = useLibraryMarks(kind);
-  const saved = marks?.includes(id) ?? false;
+  const saved = useLibraryMark(kind, id);
   const [failed, setFailed] = useState(false);
   const t = labels[locale];
   const saveLabel =
@@ -70,16 +69,16 @@ export function Bookmark({
         <RemoveAction
           label={removeLabel}
           onClick={changeBookmark}
-          disabled={marks === undefined}
+          disabled={saved === undefined}
         />
       ) : (
         <PressButton
           type="button"
           className={`round-action bookmark-button bookmark-${size}${detailCompact ? " bookmark-detail-compact" : ""}`}
-          aria-pressed={marks === undefined ? undefined : saved}
-          data-mark-pending={marks === undefined || undefined}
+          aria-pressed={saved}
+          data-mark-pending={saved === undefined || undefined}
           aria-label={saved ? removeLabel : saveLabel}
-          disabled={marks === undefined}
+          disabled={saved === undefined}
           onAction={changeBookmark}
         >
           <span className="state-artwork">

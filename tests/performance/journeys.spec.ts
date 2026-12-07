@@ -77,6 +77,7 @@ test("production journeys with cold and warm home", async ({
       await navigate("Routes");
       await tap(main.getByRole("link", { name: /Trail to Quiet Plateau/ }));
       await expect(page).toHaveURL(/trail-to-quiet-plateau$/);
+      await expect(page.locator(".stop-track > article")).toHaveCount(5);
       await page.locator(".stop-track").evaluate((track) => {
         const second = track.children[1] as HTMLElement;
         track.scrollTo({ left: second.offsetLeft, behavior: "smooth" });
@@ -104,7 +105,9 @@ test("production journeys with cold and warm home", async ({
     });
     await audit.step("quiz", async () => {
       await navigate("Quiz");
-      await tap(link("Places"));
+      await tap(main.getByText("Places", { exact: true }));
+      await expect(main.getByRole("radio", { name: "Places" })).toBeChecked();
+      await tap(button("Continue"));
       await tap(main.getByText("Quiet Plateau", { exact: true }));
       await expect(
         main.getByRole("radio", { name: "Quiet Plateau" }),
@@ -159,33 +162,41 @@ test("production journeys with cold and warm home", async ({
       ]);
     });
     await audit.step("reorder and remove collection items", async () => {
+      const handle = button("Reorder: Quiet Plateau");
       if (hasTouch && audit.cdp) {
+        await handle.scrollIntoViewIfNeeded();
         const first = await rows.first().boundingBox();
-        const last = await rows.last().boundingBox();
+        const last = await handle.boundingBox();
         if (!first || !last) throw new Error("Missing collection row geometry");
-        const start = { x: last.x + 110, y: last.y + last.height / 2 };
+        const start = {
+          x: last.x + last.width / 2,
+          y: last.y + last.height / 2,
+        };
         await audit.cdp.send("Input.dispatchTouchEvent", {
           type: "touchStart",
           touchPoints: [start],
         });
-        await expect(rows.last()).toHaveAttribute("data-lifted", "true");
+        await expect(rows.filter({ has: handle })).toHaveAttribute(
+          "data-dragging",
+          "true",
+        );
         await audit.cdp.send("Input.dispatchTouchEvent", {
           type: "touchMove",
           touchPoints: [{ x: start.x, y: first.y + 24 }],
         });
         await expect
-          .poll(async () => (await rows.last().boundingBox())?.y)
-          .toBeLessThan(first.y);
+          .poll(async () => (await handle.boundingBox())?.y)
+          .toBeLessThan(first.y + 24);
         await audit.cdp.send("Input.dispatchTouchEvent", {
           type: "touchEnd",
           touchPoints: [],
         });
       } else {
         // The accessible reorder path is portable to the WebKit runner.
-        await rows.last().press("Space");
-        await rows.last().press("ArrowUp");
-        await rows.last().press("ArrowUp");
-        await rows.last().press("Space");
+        await handle.press("Space");
+        await handle.press("ArrowUp");
+        await handle.press("ArrowUp");
+        await handle.press("Space");
       }
       await expect(rows.first()).toContainText("Quiet Plateau");
       await tap(button("Remove from collection: Spring Bend"));

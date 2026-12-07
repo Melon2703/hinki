@@ -5,7 +5,7 @@ import { PressButton } from "@/components/press-feedback";
 import { useState } from "react";
 import { Art } from "@/components/art";
 import { labels, type Locale } from "@/features/catalog/mock-catalog";
-import { libraryMarks, useLibraryMarks } from "./library-marks";
+import { libraryMarks, useLibraryMark } from "./library-marks";
 
 export function VisitButton({
   id,
@@ -18,8 +18,7 @@ export function VisitButton({
   title?: string;
   compact?: boolean;
 }) {
-  const marks = useLibraryMarks("visited");
-  const visited = marks?.includes(id) ?? false;
+  const visited = useLibraryMark("visited", id);
   const [failed, setFailed] = useState(false);
   const label = locale === "en" ? "Visited" : "Посещено";
   return (
@@ -28,9 +27,9 @@ export function VisitButton({
         type="button"
         className={`round-action visit-button${compact ? " library-icon-action" : ""}`}
         aria-label={title ? `${label}: ${title}` : label}
-        aria-pressed={marks === undefined ? undefined : visited}
-        data-mark-pending={marks === undefined || undefined}
-        disabled={marks === undefined}
+        aria-pressed={visited}
+        data-mark-pending={visited === undefined || undefined}
+        disabled={visited === undefined}
         onAction={() => {
           try {
             libraryMarks.visited.toggle(id);

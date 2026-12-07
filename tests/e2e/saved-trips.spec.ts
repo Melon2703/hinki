@@ -158,3 +158,44 @@ test("a route saved from the quiz keeps visit progress across tabs", async ({
   await page.reload();
   await expect(synced).toHaveAttribute("aria-pressed", "false");
 });
+
+test("open Saved tabs reflect marks, collections and storage clearing across tabs", async ({
+  page,
+  context,
+}) => {
+  const editor = await context.newPage();
+  await page.goto("/en/saved");
+  await editor.goto("/en/places/stone-arch");
+  await editor.getByRole("button", { name: "Save place" }).click();
+  await expect(page.getByRole("link", { name: /Stone Arch/ })).toBeVisible();
+
+  await editor.goto("/en/places/stone-arch?from=saved");
+  await editor.getByRole("button", { name: "Visited", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Visited: Stone Arch" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  const tabs = page.getByRole("navigation", { name: "Saved" });
+  await tabs.getByRole("link", { name: "Routes" }).click();
+  await expect(page.getByText("No saved routes yet")).toBeVisible();
+  await editor.goto("/en/routes/trail-to-quiet-plateau");
+  await editor.getByRole("button", { name: "Save route" }).click();
+  await expect(
+    page.getByRole("link", { name: /Trail to Quiet Plateau/ }),
+  ).toBeVisible();
+
+  await tabs.getByRole("link", { name: "Collections" }).click();
+  await expect(page.getByText("No collections yet")).toBeVisible();
+  await editor.goto("/en/saved?view=collections");
+  await editor.getByRole("link", { name: "New collection" }).click();
+  await editor.getByLabel("Collection name").fill("Across tabs");
+  await editor.getByRole("button", { name: "Continue" }).click();
+  await editor.getByRole("button", { name: "Add Stone Arch" }).click();
+  await editor.getByRole("button", { name: "Add 1 place" }).click();
+  await expect(page.getByRole("link", { name: /^Across tabs / })).toBeVisible();
+
+  await editor.evaluate(() => localStorage.clear());
+  await expect(page.getByText("Save a place first")).toBeVisible();
+  await tabs.getByRole("link", { name: "Routes" }).click();
+  await expect(page.getByText("No saved routes yet")).toBeVisible();
+});

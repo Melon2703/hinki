@@ -82,7 +82,8 @@ test("repeated switch taps create one history entry and Back/Forward restores it
   const check = noReloads(page);
   const initialLength = await page.evaluate(() => history.length);
   await page.setViewportSize({ width: 320, height: 560 });
-  const track = page.locator(".stop-track");
+  const track = page.locator(".stop-track:not([aria-hidden])");
+  await expect(track).toBeVisible();
   if (browserName === "webkit") {
     // Mobile WebKit cannot synthesize a wheel event in Playwright.
     await page.getByRole("button", { name: "Next stop" }).press("Enter");

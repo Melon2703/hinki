@@ -323,3 +323,128 @@ Build and runtime artifacts are ignored by Git. The working set includes the
 JSONL analyzer graph, `sizes.json`, one `baseline.json` per profile, the
 combined runtime summary, and the compressed Chromium timeline for each
 Chromium profile.
+
+## Runtime and data optimization
+
+The fresh baseline used application revision
+`8b753e7886cb16fd4ac26c18e564213b6b375d26` (build `OAfkSJkBaVU0kwRwyTrK1`).
+The final candidate was built from the working tree (build
+`xw2Qy5EJHyxvY5dM46Yxg`). Both ran three serial English fixture journeys
+against loopback on Apple M4 and macOS 26.5.2. The existing `android-throttled`
+profile used a 412 × 839 Pixel 7 viewport, 2.625 DPR, touch, 4× CPU slowdown,
+150 ms latency and 1,600/750 Kibit/s down/up. The host ran cached Chromium
+156.0.8078.4 with Playwright 1.65.2 after the pinned browser installation ran
+out of disk space. These are emulated results. The original audit runs remain
+historical because the application revision, browser and journey differ.
+The journey now waits for mounted stop cards and follows the current Quiz
+and collection reorder controls. Both builds used that same sequence.
+
+### Production comparison
+
+Medians are shown with the three-run range where it varied. Transferred bytes
+include the browser-reported overhead. Request counts come from Playwright
+request events and can include cache hits and cancellations.
+
+| Measurement                                                   |                    Baseline |                   Candidate |
+| ------------------------------------------------------------- | --------------------------: | --------------------------: |
+| Cold Home LCP                                                 |            676 ms (676–680) |            708 ms (708–744) |
+| Warm Home LCP                                                 |            184 ms (184–188) |            184 ms (184–188) |
+| Cold Home total transfer                                      | 339,277 B (339,276–339,277) | 341,784 B (341,768–341,786) |
+| Warm Home total transfer                                      |    21,082 B (21,081–21,586) |    21,713 B (21,208–21,714) |
+| Cold Home JS started before the first prefetch                |                   151,406 B |                   143,124 B |
+| Cold Home JS including background prefetch                    |                   179,068 B |                   181,450 B |
+| Warm Home JS                                                  |                         0 B |                         0 B |
+| Full journey JS transfer                                      |                   225,094 B |                   228,443 B |
+| Full journey requests                                         |               161 (161–162) |               165 (164–165) |
+| Full journey RSC requests                                     |                  64 (64–65) |                  65 (64–65) |
+| Full journey speculative RSC requests                         |                  59 (59–60) |                  60 (59–60) |
+| Unexpected document navigations                               |                           0 |                           0 |
+| Browser long tasks, cold Home / warm document through journey |                       1 / 0 |                       1 / 0 |
+
+Both builds performed exactly two deliberate document loads. Places and Home
+revisits issued zero new requests. The grid and carousel switches produced
+zero navigation RSC requests and five to six speculative requests for
+visible stop links, depending on when viewport prefetch ran. The Quiz issued
+one navigation RSC request on entry and two result-link prefetches. Answers
+and result submission progressed locally. The duplicate-looking RSC
+pathnames sampled for Stone Arch used distinct request signatures. The
+candidate used up to two more aborted fetches across a tour (baseline 15–16,
+candidate 16–17). Both builds reported no browser errors. No fetch or cache
+policy change was justified by these observations.
+
+### Local storage and rendering
+
+A temporary probe counted reads of the four guest keys, while the React
+DevTools commit hook counted committed function work for bookmark and visit
+controls. The hook recognizes the shared control wrapper. These counts
+describe this fixture and action sequence.
+
+| Interaction or scope                      | Storage reads, baseline → candidate | Control renders, baseline → candidate |
+| ----------------------------------------- | ----------------------------------: | ------------------------------------: |
+| Enter Places and open the first detail    |                              42 → 3 |                               14 → 14 |
+| Save, open Saved, reopen detail and visit |                              34 → 9 |                                 6 → 6 |
+| Revisit Places and bookmark two items     |                             119 → 3 |                               39 → 15 |
+| Create a collection and add more places   |                             92 → 24 |                                 6 → 6 |
+| Reorder and remove collection items       |                              12 → 2 |                                 0 → 0 |
+| Full journey                              |                            378 → 57 |                               98 → 74 |
+
+The previous subscriptions read storage per consumer and decoded the same
+mark list on each control render. Each store now shares one decoded
+snapshot, refreshes on relevant cross-tab changes and publishes successful
+same-tab writes directly. Each mark control subscribes to its own boolean.
+Mutations still check current storage, including revision checks and
+failure paths. Existing formats and the distinction between hydration
+pending and storage unavailable are preserved. Completion remains derived
+from visit marks.
+
+### Bundles, cache and scroll
+
+- The baseline Home client-reference manifest listed `Bookmark`. Home and
+  the locale layout imported shell components through catalog presentation,
+  and the client error boundary also imported presentation and catalog data.
+  The shared shell now imports artwork and layout markup directly. The
+  candidate Home manifest omits `Bookmark` and its initial chunks omit the
+  Stone Arch fixture. Normal RSC prefetch still stages catalog code, taking
+  the full journey transfer up by 3,349 B. The split reduced the first
+  script wave by 8,282 B. The lab did not show an LCP improvement.
+- The 95,839 B raw drag-and-drop chunk was requested only when mounting the
+  collection editor in all six runs. Home, Places, Routes, Quiz and ordinary
+  Saved navigation ran without it. Home, list routes and Saved shells are
+  prerendered. Query-dependent details and Quiz are served on demand.
+- Next.js 16.5.0 sets the experimental dynamic client router stale time to
+  300 s in this app. This is distinct from the sampled public `/mimi/home.svg`
+  HTTP max-age of 300 s and from persistent guest storage. The sampled hashed
+  WebP derivative advertised public immutable caching, as did hashed JS.
+  Quiz document and RSC responses advertised private, no-store. The Saved
+  shell is public HTML and hydrates each browser's local data. Cache settings
+  remain appropriate for these boundaries.
+- Place docking uses an IntersectionObserver. Carousel geometry is measured
+  on layout/resize or explicit movement. Its scroll callback reads
+  `scrollLeft` and only updates when the nearest stop changes. Geometry reads
+  for bookmark press feedback occur on activation. The trace found no
+  qualifying long task in these interaction steps. Native scroll, snapping,
+  transition behavior and collection drag and drop retain their current
+  implementations.
+
+### Verification
+
+- The production build, lint, formatting and type checks passed. All 11
+  unit tests and all 27 production end-to-end tests passed on the candidate's
+  cached Chromium profile. The guest regressions cover reload persistence,
+  quota errors, collection rollback, and live cross-tab bookmarks, visits,
+  routes and collections including storage clearing.
+- The six Android navigation checks passed, including rapid navbar taps,
+  touch cancellation, reduced motion and route view Back/Forward. Focused
+  probes confirmed the 200 ms catalog press before navigation, optimistic
+  Quiz selection while its RSC response was delayed, and preservation of
+  both the reorder draft and a newer stored collection revision.
+- The broader Android press suite had the same 11 failing cases and three
+  passing cases on both builds. Several tests still wait for the old
+  `data-press-animation` marker or a native Quiz GET. This maintenance
+  leaves the existing press implementation and those broader cases outside
+  the storage and bundle changes.
+- The ignored `performance-results/runtime-05-final-baseline` and
+  `performance-results/runtime-05-final-candidate` directories contain the
+  three trace and request records per build. The temporary probe sources and
+  verification logs are under `performance-results/runtime-05-probes`.
+  Physical-device touch and GPU behavior were outside this lab run.

@@ -7,7 +7,7 @@ import { routing } from "@/i18n/routing";
 import { TabBar } from "@/features/catalog/tab-bar";
 import { labels } from "@/features/catalog/mock-catalog";
 import { WordmarkArtwork } from "@/components/brand-artwork";
-import { Flower } from "@/features/catalog/presentation";
+import { Flower } from "@/features/catalog/shell";
 import "../globals.css";
 
 const poppins = localFont({
