@@ -1,6 +1,6 @@
 # Hinki design system
 
-The [reconciled Figma design system](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=104-969) defines shared UI. The [versioned export](../../scripts/design/figma-tokens.json) contains 161 Foundations variables, 26 Semantic aliases and the Poppins text styles read on 2026-12-07. [Design tokens](../../src/app/design-tokens.css) is the CSS source for those variables and the text roles used by the frontend. The root layout loads Poppins from the existing 400, 500, 600 and 700 font files. CSS roles and inputs share that font family.
+The [reconciled Figma design system](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=104-969) defines shared UI. The [versioned export](../../scripts/design/figma-tokens.json) contains 161 Foundations variables, 26 Semantic aliases and the Poppins text styles read on 2026-12-07. [Design tokens](../../src/app/design-tokens.css) is the CSS source for those variables and the text roles used by the frontend. The locale layout loads the four static Poppins WOFF2 faces (400, 500, 600 and 700). CSS roles and inputs share that font family.
 
 Figma numeric values for CSS `rem` tokens are the pixel equivalents at a 16 px root size. The browser retains relative units and responsive formulas. Figma text styles define typography roles. Motion durations are in milliseconds. Runtime feedback uses the shared CSS duration and easing tokens. SVG artwork and individual screen positioning are maintained as part of their respective assets and layouts.
 

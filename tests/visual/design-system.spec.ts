@@ -44,7 +44,10 @@ test("route carousel and grid share the summary and navigation", async ({
   page,
 }) => {
   await page.goto("/en/routes/trail-to-quiet-plateau");
-  const summary = page.getByText("5 stops · On foot · 100 min at the stops");
+  const route = page.getByRole("main").filter({
+    has: page.getByRole("link", { name: /^(Grid|Carousel) view$/ }),
+  });
+  const summary = route.getByText("5 stops · On foot · 100 min at the stops");
   await expect(summary).toBeVisible();
   await expect(page.getByRole("link", { name: "Grid view" })).toBeVisible();
   await expect(page).toHaveScreenshot("route-carousel.png");

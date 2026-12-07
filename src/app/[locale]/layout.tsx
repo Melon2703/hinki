@@ -12,11 +12,12 @@ import "../globals.css";
 
 const poppins = localFont({
   src: [
-    { path: "../../../public/fonts/Poppins-Regular.ttf", weight: "400" },
-    { path: "../../../public/fonts/Poppins-Medium.ttf", weight: "500" },
-    { path: "../../../public/fonts/Poppins-SemiBold.ttf", weight: "600" },
-    { path: "../../../public/fonts/Poppins-Bold.ttf", weight: "700" },
+    { path: "../../../public/fonts/Poppins-Regular.woff2", weight: "400" },
+    { path: "../../../public/fonts/Poppins-Medium.woff2", weight: "500" },
+    { path: "../../../public/fonts/Poppins-SemiBold.woff2", weight: "600" },
+    { path: "../../../public/fonts/Poppins-Bold.woff2", weight: "700" },
   ],
+  preload: false,
   variable: "--poppins",
   fallback: ["system-ui", "sans-serif"],
 });

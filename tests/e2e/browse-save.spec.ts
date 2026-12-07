@@ -73,8 +73,11 @@ test("switching route views preserves the current carousel stop", async ({
   page,
 }) => {
   await page.goto("/en/routes/trail-to-quiet-plateau");
-  const track = page.locator(".stop-track");
-  const summary = page.getByText("5 stops · On foot · 100 min at the stops");
+  const route = page.getByRole("main").filter({
+    has: page.getByRole("link", { name: /^(Grid|Carousel) view$/ }),
+  });
+  const track = route.locator(".stop-track");
+  const summary = route.getByText("5 stops · On foot · 100 min at the stops");
   await expect(summary).toBeVisible();
   await expect(
     track.locator(".bookmark-button > .press-visual").first(),
@@ -131,12 +134,12 @@ test("the flower and all three actions stay attached to the sheet and dock besid
   page,
 }) => {
   await page.goto("/en/places/stone-arch?from=saved");
-  const flower = page.locator(".flower-clip");
-  const sheet = page.locator(".place-sheet");
   const back = page.getByRole("link", { name: "Back" });
   const bookmark = page.getByRole("button", { name: "Save place" });
   const visited = page.getByRole("button", { name: "Visited", exact: true });
-  const title = page.getByRole("heading", { level: 1 });
+  const sheet = page.locator(".place-sheet").filter({ has: visited });
+  const flower = sheet.locator(".flower-clip");
+  const title = sheet.getByRole("heading", { level: 1 });
   const box = async (selector: typeof flower) =>
     (await selector.boundingBox())!;
 
@@ -242,10 +245,11 @@ test("the route schedule opens over navigation as a scrollable half-screen dialo
   page,
 }) => {
   await page.goto("/en/routes/tbilisi-rabati-vardzia-borjomi");
-  await expect(
-    page.getByText("Nature and local culture · Packed day"),
-  ).toBeVisible();
   const trigger = page.getByRole("button", { name: "Day schedule" });
+  const route = page.getByRole("main").filter({ has: trigger });
+  await expect(
+    route.getByText("Nature and local culture · Packed day"),
+  ).toBeVisible();
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Day schedule" });
   await expect(dialog).toBeVisible();
