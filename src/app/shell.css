@@ -16,7 +16,7 @@ html {
 
 body {
   background: var(--color-canvas);
-  color: var(--color-ink);
+  color: var(--text-primary);
   font-family: var(--poppins);
 }
 
@@ -29,7 +29,7 @@ body {
   position: relative;
   max-width: var(--shell-width);
   margin-inline: auto;
-  background: var(--color-white);
+  background: var(--surface-base);
 }
 
 .shared-wordmark {
@@ -69,7 +69,7 @@ body {
   transform: translateX(-50%);
   width: min(100%, var(--shell-width));
   height: calc(var(--capsule-bottom) + var(--capsule-height) / 2);
-  background: var(--color-white);
+  background: var(--surface-base);
 }
 .shell > main {
   position: relative;
@@ -112,7 +112,7 @@ body {
   display: grid;
   place-items: center;
   padding: var(--space-8);
-  background: var(--color-white);
+  background: var(--surface-base);
 }
 .home-cards,
 .catalog-list {
@@ -145,9 +145,9 @@ body {
   line-height: var(--type-line-ratio-1-1);
 }
 .home-card p {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-compact);
   font-size: var(--type-size-12);
-  color: var(--color-muted);
+  color: var(--text-secondary);
 }
 .home-card.quiz > .press-visual {
   background: var(--color-home-card-quiz);
@@ -227,7 +227,7 @@ body {
 .wordmark {
   display: block;
   width: 67px;
-  height: calc(27px + var(--space-5));
+  height: calc(27px + var(--header-wordmark-offset));
 }
 h1 {
   font-size: clamp(var(--type-rem-size-1-8), 7.5vw, var(--type-rem-size-2-5));
@@ -242,20 +242,20 @@ h1 {
   bottom: var(--capsule-bottom);
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - var(--size-58)), var(--size-332));
+  width: min(calc(100% - var(--size-58)), var(--page-content-width));
   height: var(--capsule-height);
   display: flex;
   justify-content: space-around;
   align-items: center;
   border-radius: var(--radius-capsule);
-  background: var(--color-nav);
+  background: var(--surface-tinted);
   border: 0;
 }
 .capsule a {
   display: grid;
   place-items: center;
-  min-width: var(--size-48);
-  min-height: var(--size-48);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
   border-radius: 50%;
 }
 .nav-artwork {

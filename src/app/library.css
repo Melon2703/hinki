@@ -17,7 +17,7 @@ body:has(.library-content) > .navigation-cutoff {
 .library-content,
 .library-form {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--gap-section);
 }
 
 .library-content .catalog-list {
@@ -29,7 +29,7 @@ body:has(.library-content) > .navigation-cutoff {
 }
 
 .primary-action:disabled {
-  color: var(--color-muted);
+  color: var(--text-secondary);
   border: 0;
 }
 .primary-action:disabled > .press-visual {
@@ -39,7 +39,7 @@ body:has(.library-content) > .navigation-cutoff {
 .library-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-8);
+  gap: var(--gap-compact);
 }
 
 .library-pill {
@@ -53,17 +53,17 @@ body:has(.library-content) > .navigation-cutoff {
 .library-pill > .press-visual {
   display: grid;
   place-items: center;
-  min-height: var(--size-48);
+  min-height: var(--control-height);
   padding-inline: var(--space-16);
   border: 0;
-  background: var(--color-nav);
+  background: var(--surface-tinted);
 }
 
 .library-pill[aria-current] {
-  color: var(--color-white);
+  color: var(--text-inverse);
 }
 .library-pill[aria-current] > .press-visual {
-  background: var(--color-brand-blue);
+  background: var(--surface-action);
 }
 
 .screen-heading-actions > .round-action,
@@ -77,7 +77,7 @@ body:has(.library-content) > .navigation-cutoff {
 .library-state {
   display: grid;
   gap: var(--space-12);
-  color: var(--color-ink);
+  color: var(--text-primary);
 }
 
 .library-state--error {
@@ -96,30 +96,30 @@ body:has(.library-content) > .navigation-cutoff {
 
 .library-caption,
 .collection-error {
-  color: var(--color-muted);
+  color: var(--text-secondary);
   font-size: var(--type-size-13);
 }
 
 .collection-field {
   display: grid;
-  gap: var(--space-8);
-  color: var(--color-ink);
+  gap: var(--gap-compact);
+  color: var(--text-primary);
   font-size: var(--type-size-13);
   font-weight: var(--type-weight-600);
 }
 
 .collection-field input {
   width: 100%;
-  height: var(--size-48);
+  height: var(--control-height);
   padding-inline: var(--space-16);
-  border: var(--stroke-1) solid var(--color-line);
+  border: var(--stroke-1) solid var(--border-default);
   border-radius: var(--radius-tile);
-  background: var(--color-white);
+  background: var(--surface-base);
   font: var(--type-weight-400) var(--type-size-14) var(--poppins);
 }
 
 .collection-field input::placeholder {
-  color: var(--color-muted);
+  color: var(--text-secondary);
 }
 
 .collection-field:not(.collection-title) input:not(:placeholder-shown),
@@ -131,7 +131,7 @@ body:has(.library-content) > .navigation-cutoff {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   border-radius: var(--radius-tile);
-  background: var(--color-nav);
+  background: var(--surface-tinted);
 }
 
 .collection-title input {
@@ -177,13 +177,13 @@ body:has(.library-content) > .navigation-cutoff {
   width: var(--size-76);
   height: var(--size-70);
   border-radius: var(--radius-12);
-  background: var(--color-nav);
+  background: var(--surface-tinted);
 }
 
 .collection-error {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--gap-compact);
   padding: var(--space-12);
   border-radius: var(--radius-tile);
   background: var(--color-tint);
@@ -199,7 +199,7 @@ body:has(.library-content) > .navigation-cutoff {
 }
 
 .collection-order > li {
-  margin-block-end: var(--space-16);
+  margin-block-end: var(--gap-section);
 }
 .collection-order a {
   min-width: 0;
@@ -211,7 +211,7 @@ body:has(.library-content) > .navigation-cutoff {
   width: var(--size-44);
   height: var(--size-44);
   border-radius: 50%;
-  color: var(--color-muted);
+  color: var(--text-secondary);
   cursor: grab;
   user-select: none;
 }
