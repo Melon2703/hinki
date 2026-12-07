@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import postcss from "postcss";
 
 const exportPath = process.argv[2];
@@ -6,10 +6,8 @@ if (!exportPath) {
   console.error("Usage: pnpm check:design-tokens <figma-export.json|->");
   process.exit(1);
 }
-const css = readFileSync(
-  new URL("../../src/app/design-tokens.css", import.meta.url),
-  "utf8",
-);
+const stylesDirectory = new URL("../../src/app/", import.meta.url);
+const css = readFileSync(new URL("design-tokens.css", stylesDirectory), "utf8");
 const tokens = new Map();
 const problems = [];
 postcss.parse(css).walkDecls(/^--/, ({ prop, value }) => {
@@ -74,6 +72,16 @@ const textStyles = new Map(
     style,
   ]),
 );
+for (const file of readdirSync(stylesDirectory).filter((name) =>
+  name.endsWith(".css"),
+)) {
+  const stylesheet = readFileSync(new URL(file, stylesDirectory), "utf8");
+  for (const match of stylesheet.matchAll(/var\((--role-[\w-]+)/g)) {
+    if (!tokens.has(match[1])) {
+      problems.push(`${file}: undefined CSS text role ${match[1]}`);
+    }
+  }
+}
 const weights = { Regular: 400, Medium: 500, SemiBold: 600, Bold: 700 };
 let checkedRoles = 0;
 for (const [key, style] of textStyles) {

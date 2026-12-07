@@ -92,16 +92,8 @@ test("production journeys with cold and warm home", async ({
     await audit.step("grid and carousel transitions", async () => {
       await tap(link("Grid view"));
       await expect(page.locator(".stop-grid > article")).toHaveCount(5);
-      await expect(page.locator("html")).not.toHaveAttribute(
-        "data-route-transition",
-        /./,
-      );
       await tap(link("Carousel view"));
       await expect(page.locator(".stop-controls")).toContainText("2 / 5");
-      await expect(page.locator("html")).not.toHaveAttribute(
-        "data-route-transition",
-        /./,
-      );
     });
     await audit.step("quiz", async () => {
       await navigate("Quiz");

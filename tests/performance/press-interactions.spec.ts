@@ -11,10 +11,7 @@ function activate(target: Locator, touch: boolean) {
 async function hold(target: Locator) {
   await target.evaluate((control) => {
     control.addEventListener("animationstart", function pause(event) {
-      if (
-        !(event instanceof AnimationEvent) ||
-        !event.animationName.startsWith("press-")
-      )
+      if (!(event instanceof AnimationEvent) || event.animationName !== "press")
         return;
       control.removeEventListener("animationstart", pause);
       const visual = event.target as HTMLElement;
@@ -30,7 +27,7 @@ async function hold(target: Locator) {
 }
 
 function running(target: Locator) {
-  return target.locator(":scope > .press-visual[data-press-animation]");
+  return target.locator(":scope > .press-visual.is-pressing");
 }
 
 async function paused(target: Locator) {
@@ -61,84 +58,58 @@ function documentRequests(page: Page) {
   return paths;
 }
 
-test("the press returns monotonically from held scale to rest", async ({
+test("ordinary press scales from rest to 0.95 and back", async ({
   page,
+  hasTouch,
 }) => {
   await page.goto("/en/places");
   const card = page.getByRole("link", { name: "Stone Arch", exact: true });
-  const box = await card.boundingBox();
-  if (!box) throw new Error("Missing card hitbox");
-  const visual = card.locator(":scope > .press-visual");
   await hold(card);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await expect
-    .poll(() =>
-      visual.evaluate(
-        (element) => new DOMMatrix(getComputedStyle(element).transform).a,
-      ),
-    )
-    .toBeCloseTo(0.95, 4);
-  const held = 0.95;
-  await page.mouse.up();
+  await activate(card, hasTouch);
   await paused(card);
-  const samples = await visual.evaluate((element) => {
+  const samples = await running(card).evaluate((element) => {
     const [animation] = element.getAnimations();
-    return [0, 16, 32, 46, 80, 120, 130, 160, 199].map((time) => {
+    return [0, 60, 199].map((time) => {
       animation.currentTime = time;
       return new DOMMatrix(getComputedStyle(element).transform).a;
     });
   });
-  expect(held).toBeCloseTo(0.95, 4);
-  expect(samples[0]).toBeCloseTo(held, 4);
-  for (const [index, scale] of samples.entries()) {
-    expect(scale).toBeLessThanOrEqual(1);
-    if (index > 0) expect(scale).toBeGreaterThanOrEqual(samples[index - 1]);
-  }
+  expect(samples[0]).toBeCloseTo(1, 4);
+  expect(samples[1]).toBeCloseTo(0.95, 4);
+  expect(samples[2]).toBeCloseTo(1, 4);
   await resume(card);
   await expect(page).toHaveURL(/\/places\/stone-arch$/);
 });
 
-test("one primary tab activation plays exactly one icon entrance", async ({
+test("primary tabs swap mounted artwork and scale within fixed hitboxes", async ({
   page,
   hasTouch,
 }) => {
-  // A cold destination leaves time for both animations to appear if the
-  // outgoing icon starts one before Next renders the active state.
-  await page.route("**/en/places?*", async (request) => {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    await request.continue();
-  });
   await page.goto("/en");
-  const places = page.locator(".capsule").getByRole("link", { name: "Places" });
-  await page.evaluate(() => {
-    const starts: string[] = [];
-    Object.assign(window, { placesAnimationStarts: starts });
-    document.addEventListener("animationstart", (event) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.capsule a[aria-label="Places"]')
-      ) {
-        if (event.animationName !== "nav-artwork-fade")
-          starts.push(event.animationName);
-      }
-    });
-  });
-  const home = page.locator(".capsule").getByRole("link", { name: "Home" });
+  const nav = page.locator(".capsule");
+  const places = nav.getByRole("link", { name: "Places" });
+  const home = nav.getByRole("link", { name: "Home" });
+  await expect(places).toBeVisible();
+  const bounds = await places.boundingBox();
+  const artwork = places.locator(".nav-artwork");
+  await expect(artwork).toHaveCSS("transform", "matrix(0.5, 0, 0, 0.5, 0, 0)");
+  await expect(artwork).toHaveCSS("transition-property", "transform");
+  await expect(artwork).toHaveCSS("transition-duration", "0.2s");
   await activate(places, hasTouch);
   await expect(places).toHaveAttribute("aria-current", "page");
-  await expect(home).toHaveAttribute("data-nav-exiting", "true");
-  await expect(home.locator(".nav-artwork-selected")).toHaveCSS("opacity", "0");
+  await expect(home).not.toHaveAttribute("aria-current", "page");
+  await expect(artwork).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  await expect(home.locator(".nav-artwork")).toHaveCSS(
+    "transform",
+    "matrix(0.5, 0, 0, 0.5, 0, 0)",
+  );
+  await expect(places.locator(".nav-artwork-selected")).toHaveCSS(
+    "opacity",
+    "1",
+  );
   await expect(home.locator(".nav-artwork-idle")).toHaveCSS("opacity", "1");
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as typeof window & { placesAnimationStarts: string[] })
-            .placesAnimationStarts,
-      ),
-    )
-    .toEqual(["nav-icon-activate"]);
+  expect(await places.boundingBox()).toEqual(bounds);
+  await expect(page).toHaveURL(/\/en\/places$/);
 });
 
 test("a card press scales its bookmark artwork without scaling the bookmark hitbox", async ({
@@ -165,7 +136,7 @@ test("a card press scales its bookmark artwork without scaling the bookmark hitb
   await hold(card);
   await hold(bookmark);
   await activate(card, hasTouch);
-  const visual = bookmark.locator(".press-visual");
+  const visual = bookmark.locator(".state-artwork");
   await expect
     .poll(() =>
       visual.evaluate((element) =>
@@ -180,7 +151,7 @@ test("a card press scales its bookmark artwork without scaling the bookmark hitb
       .getAnimations()
       .find((candidate) => candidate.playState === "paused");
     if (!animation) throw new Error("Missing bookmark motion");
-    animation.currentTime = 0;
+    animation.currentTime = 60;
     return new DOMMatrix(getComputedStyle(element).transform).a;
   });
   await paused(card);
@@ -189,7 +160,7 @@ test("a card press scales its bookmark artwork without scaling the bookmark hitb
       .getAnimations()
       .find((candidate) => candidate.playState === "paused");
     if (!animation) throw new Error("Missing card motion");
-    animation.currentTime = 0;
+    animation.currentTime = 60;
   });
   const after = await icon.boundingBox();
   if (!after) throw new Error("Missing pressed artwork");
@@ -212,26 +183,30 @@ test("card and button feedback carries the painted surface with a fixed hitbox",
 }) => {
   await page.goto("/en/places");
   const card = page.getByRole("link", { name: "Stone Arch", exact: true });
-  async function assertPaint(control: Locator, color: string, border: string) {
+  async function assertPaint(control: Locator, color: string, shadow: string) {
     const bounds = await control.boundingBox();
     await hold(control);
     await activate(control, hasTouch);
     await paused(control);
     const paint = await running(control).evaluate((visual) => {
-      const surface = getComputedStyle(visual, "::before");
-      return [surface.content, surface.backgroundColor, surface.borderTopWidth];
+      const surface = getComputedStyle(visual);
+      return [surface.backgroundColor, surface.boxShadow];
     });
-    expect(paint).toEqual(['""', color, border]);
+    expect(paint).toEqual([color, shadow]);
     expect(await control.boundingBox()).toEqual(bounds);
     await resume(control);
   }
-  await assertPaint(card, "rgb(255, 255, 255)", "1px");
+  await assertPaint(
+    card,
+    "rgb(255, 255, 255)",
+    "rgb(204, 217, 239) 0px 0px 0px 1px inset",
+  );
   await expect(page).toHaveURL(/\/places\/stone-arch$/);
   await page.goto(schedule);
   await assertPaint(
     page.getByRole("button", { name: "Day schedule" }),
     "rgb(237, 243, 253)",
-    "0px",
+    "none",
   );
   await expect(
     page.getByRole("dialog", { name: "Day schedule" }),
@@ -257,12 +232,11 @@ test("catalog press holds navigation, keeps the hitbox stable and commits once",
       .find(
         (animation) =>
           animation instanceof CSSAnimation &&
-          animation.animationName === "press-rebound",
+          animation.animationName === "press",
       )
       ?.effect?.getTiming().duration,
-    clickThrough: getComputedStyle(visual).pointerEvents,
   }));
-  expect(feedback).toEqual({ duration: 200, clickThrough: "none" });
+  expect(feedback).toEqual({ duration: 200 });
   expect(await card.boundingBox()).toEqual(initial);
   await activate(card, hasTouch);
   await activate(card, hasTouch);
@@ -279,14 +253,15 @@ test("a route layout switch commits after its press and restores the chosen stop
 }) => {
   await page.goto(route);
   const grid = page.getByRole("link", { name: "Grid view" });
+  const detail = page.getByRole("main").filter({ has: grid });
+  await detail.locator(".stop-track").evaluate((track) => {
+    track.scrollLeft = (track.children[1] as HTMLElement).offsetLeft;
+  });
+  await expect(detail.locator(".stop-controls")).toContainText("2 / 5");
   await hold(grid);
   await activate(grid, hasTouch);
   await expect(running(grid)).toHaveCount(1);
   await expect(page.locator(".stop-grid")).toHaveCount(0);
-  await page.locator(".stop-track").evaluate((track) => {
-    track.scrollLeft = (track.children[1] as HTMLElement).offsetLeft;
-  });
-  await expect(page.locator(".stop-controls")).toContainText("2 / 5");
   await resume(grid);
   await expect(page).toHaveURL(/view=grid&stop=1$/);
   await expect(page.locator(".stop-grid > article")).toHaveCount(5);
@@ -323,7 +298,7 @@ test("different navigation targets use the last intent while a bookmark still ac
   await expect(page).toHaveURL(/\/places\/spring$/);
 });
 
-test("a cancelled animation restores the control and a subsequent press works", async ({
+test("schedule activation is immediate and cancellation clears the press", async ({
   page,
   hasTouch,
 }) => {
@@ -338,21 +313,15 @@ test("a cancelled animation restores the control and a subsequent press works", 
     visual.getAnimations().forEach((animation) => animation.cancel()),
   );
   await expect(running(open)).toHaveCount(0);
-  await expect(dialog).toBeHidden();
-  await activate(open, hasTouch);
   await expect(dialog).toBeVisible();
 
   const close = dialog.getByRole("button", { name: "Close schedule" });
-  await hold(close);
   await activate(close, hasTouch);
-  await expect(running(close)).toHaveCount(1);
-  await expect(dialog).toBeVisible();
-  await resume(close);
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
 });
 
-test("keyboard and repeated submit activation wait, then issue one native GET", async ({
+test("keyboard and repeated submit activation create one Quiz history entry", async ({
   page,
 }) => {
   await page.goto("/en/quiz?kind=places");
@@ -361,6 +330,7 @@ test("keyboard and repeated submit activation wait, then issue one native GET", 
   await expect(choice).toBeChecked();
   const next = page.getByRole("button", { name: "Continue" });
   const documents = documentRequests(page);
+  const historyLength = await page.evaluate(() => history.length);
   await hold(next);
   await next.press("Enter");
   await expect(running(next)).toHaveCount(1);
@@ -371,8 +341,9 @@ test("keyboard and repeated submit activation wait, then issue one native GET", 
   await expect(
     page.getByRole("heading", { name: "How long per place?" }),
   ).toBeVisible();
-  expect(documents).toEqual(["/en/quiz"]);
+  expect(documents).toEqual([]);
   await expect(page).toHaveURL(/region=quiet-plateau/);
+  expect(await page.evaluate(() => history.length)).toBe(historyLength + 1);
 });
 
 test("collection forms validate first and separate selection from commit", async ({
@@ -396,34 +367,20 @@ test("collection forms validate first and separate selection from commit", async
   await expect(running(next)).toHaveCount(0);
   await expect(page).toHaveURL(/view=new$/);
   await name.evaluate((field) => field.removeAttribute("pattern"));
-  await hold(next);
   await name.press("Enter");
-  await expect(running(next)).toHaveCount(1);
-  await expect(
-    page.getByRole("heading", { name: "Add saved places" }),
-  ).toHaveCount(0);
-  await resume(next);
   await activate(
     page.getByRole("button", { name: "Add Stone Arch" }),
     hasTouch,
   );
   const add = page.getByRole("button", { name: "Add 1 place" });
-  await hold(add);
   await activate(add, hasTouch);
-  await expect(running(add)).toHaveCount(1);
-  await activate(add, hasTouch);
-  await resume(add);
   await expect(
-    page.getByRole("heading", { name: "Press feedback trip" }),
-  ).toBeVisible();
+    page.getByRole("textbox", { name: "Collection name" }),
+  ).toHaveValue("Press feedback trip");
   const remove = page.getByRole("button", {
     name: "Remove from collection: Stone Arch",
   });
-  await hold(remove);
   await activate(remove, hasTouch);
-  await expect(running(remove)).toHaveCount(1);
-  await expect(remove).toBeVisible();
-  await resume(remove);
   await expect(remove).toHaveCount(0);
 });
 
@@ -492,12 +449,10 @@ test("reduced motion commits without press animation", async ({
   const open = page.getByRole("button", { name: "Day schedule" });
   await open.evaluate((control) => {
     Object.assign(window, { presses: 0 });
-    new MutationObserver((records) => {
+    control.addEventListener("animationstart", (event) => {
       const state = window as typeof window & { presses: number };
-      state.presses += records.length;
-    }).observe(control, {
-      subtree: true,
-      attributeFilter: ["data-press-animation"],
+      if (event instanceof AnimationEvent && event.animationName === "press")
+        state.presses++;
     });
   });
   await activate(open, hasTouch);

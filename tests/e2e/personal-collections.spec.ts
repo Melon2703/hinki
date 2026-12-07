@@ -287,6 +287,15 @@ test("a write error preserves collection drafts and allows retry", async ({
     "Your draft is still here",
   );
   await expect(name).toHaveValue("Weekend plans");
+  await failNextWrite();
+  await page.getByRole("link", { name: "Back", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Collection settings: Weekend in Georgia" })
+    .click();
+  await expect(name).toHaveValue("Weekend plans");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Your draft is still here",
+  );
   await name.press("Tab");
   await page.getByRole("button", { name: "Save collection name" }).click();
   await page.reload();

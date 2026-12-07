@@ -7,7 +7,7 @@ import { Art } from "@/components/art";
 import { supersedePressNavigation } from "@/components/press-feedback";
 
 const sections = ["home", "routes", "places", "quiz", "saved"] as const;
-export type Section = (typeof sections)[number];
+type Section = (typeof sections)[number];
 
 type TabProps = { locale: string; labels: Record<Section, string> };
 

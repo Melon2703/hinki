@@ -26,11 +26,11 @@ The route card master and its catalog and Quiz instances now use stop count, dep
 
 [Action / Google Maps link](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=204-1124) uses the existing primary action tokens and a localized label. Its code counterpart is [`GoogleMapsLink`](../../src/features/catalog/google-maps-link.tsx), used in the Location section of place details when a verified map target is available. Library publication and Code Connect mapping for this new master are pending.
 
-The earlier Figma audit checked 14 file-level mappings. The table gives the current code counterparts. Bookmark returns the explicit component name and a rendered CLI template. The other checked mappings are file-level. All six Bookmark variants, both Route View Switch variants, and all five Navigation Capsule variants have verified paths. The Quiz State Message mapping was verified on its master and both screen instances.
+The table gives the current React counterparts. The 2026-12-07 live lookup confirmed all six Bookmark templates and the file-level mappings for Place Card, Route Card, both Visit controls, Quiz Answer Control, Quiz State Message, Saved Remove and Language Switch. It returned no mapping for Schedule or Google Maps.
 
 | Figma component | Code counterpart |
 | --- | --- |
-| [Navigation capsule](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1086) | [`TabBar`](../../src/features/catalog/tab-bar.tsx), mounted in the locale layout. File-level mapping verified for all five variants. |
+| [Navigation capsule](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1086) | [`TabBar`](../../src/features/catalog/tab-bar.tsx), mounted in the locale layout. |
 | [Place catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=101-1614) | [`PlaceCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Route catalog card](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=81-1205) | [`RouteCard`](../../src/features/catalog/presentation.tsx). File-level mapping verified. |
 | [Bookmark action](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=56-1098) | [`Bookmark`](../../src/features/library/bookmarks.tsx) |
@@ -44,7 +44,7 @@ The earlier Figma audit checked 14 file-level mappings. The table gives the curr
 | [Wordmark](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=78-1114) | [`WordmarkArtwork`](../../src/components/brand-artwork.tsx), mounted in the locale layout. [`Wordmark`](../../src/features/catalog/presentation.tsx) reserves its slot in the screen header. |
 | [Language switch](https://www.figma.com/design/kV6bjRo1QdFJZVA5DqERVp/Hinki?node-id=106-892) | Switch in the [locale home page](../../src/app/%5Blocale%5D/page.tsx) |
 
-The 03.2b live lookup confirmed that Bookmark still resolves to all six template variants. The main header resolves to [`presentation.tsx`](../../src/features/catalog/presentation.tsx), where `Heading` defines the section, detail, editorial and result roles. The live Figma mappings still point to the old view switch, Saved tabs, completion and wordmark sources. Figma rejected the four replacement mappings because writing connections requires an Organization or Enterprise library. The table records the verified frontend counterparts.
+The live lookup returned previous source files for all five Navigation Capsule variants (`presentation.tsx`), both Route View Switch variants (`route-stops.tsx`), Saved Tabs (`collections.tsx`), completion (`saved-routes.tsx`) and wordmark (`presentation.tsx`). The repository counterparts are listed above. The 03.2b write attempt for the four previously identified mappings was rejected because writing connections requires an Organization or Enterprise library. The main header resolves to [`Heading`](../../src/features/catalog/presentation.tsx), which owns the section, detail, editorial and result roles.
 
 ## Stylesheet entry point
 
@@ -52,8 +52,8 @@ The 03.2b live lookup confirmed that Bookmark still resolves to all six template
 
 ## Verification
 
-Run [the read-only export](../../scripts/design/export-figma-tokens.txt) in Hinki using Figma's `use_figma` tool. Save the returned variables and text styles, then run `pnpm check:design-tokens scripts/design/figma-tokens.json` against the refreshed file. The checker compares both variable collections, Web syntax, alias targets and the implemented CSS text roles.
-Run `pnpm build` followed by `pnpm test:visual` to compare the mobile Chromium snapshots for the place card, route card, closest route in Quiz, completed route in Saved, and both route layouts. The initial baselines were captured on macOS. Playwright keeps baselines per platform. Use `pnpm test:visual --update-snapshots` when recording approved visual changes. The mobile interaction record documents the current animation and loading behavior.
+Run [the read-only export](../../scripts/design/export-figma-tokens.txt) in Hinki using Figma's `use_figma` tool. Save the returned variables and text styles, then run `pnpm check:design-tokens scripts/design/figma-tokens.json` against the refreshed file. The 2026-12-07 acceptance export matched all 187 stored variables and 24 Poppins text styles. The checker compares both variable collections, Web syntax, alias targets and the implemented CSS text roles. It also rejects references to undefined CSS text roles in the application stylesheets.
+Run `pnpm build` followed by `pnpm test:visual` to compare the mobile Chromium snapshots for the place card, route card, closest route in Quiz, completed route in Saved, both route layouts, and the schedule. The initial baselines were captured on macOS. Playwright keeps baselines per platform. Use `pnpm test:visual --update-snapshots` when recording approved visual changes. [Mobile interaction and loading](../work/press-feedback.md) documents the active contract. [Mobile web acceptance](../work/mobile-web-acceptance.md) records the final checks.
 
 ### 03.2b Figma comparison
 

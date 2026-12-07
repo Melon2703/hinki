@@ -75,12 +75,8 @@
   font: var(--role-tile-caption);
   letter-spacing: var(--role-tile-caption-tracking);
 }
-.card-copy p,
-.muted {
+.card-copy p {
   color: var(--text-secondary);
-}
-.muted {
-  font-size: var(--type-rem-size-0-85);
 }
 .grid-card .card-copy {
   min-height: var(--size-66);
@@ -208,17 +204,6 @@
   font-size: var(--type-rem-size-0-7);
   font-weight: var(--type-weight-700);
 }
-.muted + .catalog-list {
-  margin-top: var(--space-15);
-}
-.text-action {
-  display: inline-block;
-  color: var(--color-brand-blue);
-  text-decoration: underline;
-  text-underline-offset: var(--space-4);
-  padding: var(--space-10) 0;
-  cursor: pointer;
-}
 .detail-shell {
   --place-hero-height: var(--size-492);
   --place-sheet-offset: calc(
@@ -297,10 +282,6 @@
 }
 .flower-clip {
   border-radius: var(--radius-30) var(--radius-30) 0 0;
-}
-.bookmark-compact {
-  width: var(--size-44);
-  height: var(--size-44);
 }
 .bookmark-compact > .press-visual {
   width: var(--space-30);
@@ -569,6 +550,7 @@ button.primary-action {
   height: var(--detail-icon-size);
 }
 
+.bookmark-compact,
 .route-switch,
 .schedule-trigger,
 .schedule-close,

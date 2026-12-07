@@ -46,6 +46,8 @@ const OrderedPlaces = dynamic(
 type View =
   "routes" | "places" | "collections" | "new" | "collection" | "edit" | "add";
 
+type RenameDraft = { title: string; error?: string };
+
 function CollectionScreen({
   title,
   children,
@@ -125,6 +127,9 @@ function BrowsePlaces({ locale }: { locale: Locale }) {
 }
 
 export function LibraryView({ locale }: { locale: Locale }) {
+  const [renameDrafts, setRenameDrafts] = useState(
+    new Map<string, RenameDraft>(),
+  );
   const query = useSearchParams();
   const id = query.get("collection") ?? undefined;
   const section = query.get("view");
@@ -143,6 +148,15 @@ export function LibraryView({ locale }: { locale: Locale }) {
       locale={locale}
       view={view}
       id={id}
+      renameDraft={id ? renameDrafts.get(id) : undefined}
+      onRenameDraft={(id, draft) => {
+        setRenameDrafts((current) => {
+          const next = new Map(current);
+          if (draft) next.set(id, draft);
+          else next.delete(id);
+          return next;
+        });
+      }}
       grid={query.get("layout") === "grid"}
       stop={Number(query.get("stop"))}
     />
@@ -153,12 +167,16 @@ function PersonalLibrary({
   locale,
   view,
   id,
+  renameDraft,
+  onRenameDraft,
   grid,
   stop,
 }: {
   locale: Locale;
   view: View;
   id?: string;
+  renameDraft?: RenameDraft;
+  onRenameDraft: (id: string, draft?: RenameDraft) => void;
   grid: boolean;
   stop: number;
 }) {
@@ -315,6 +333,14 @@ function PersonalLibrary({
           key={collection.id}
           locale={locale}
           collection={collection}
+          titleEditor={
+            <CollectionTitle
+              collection={collection}
+              locale={locale}
+              draft={renameDraft}
+              onDraft={(draft) => onRenameDraft(collection.id, draft)}
+            />
+          }
           hasCandidates={candidates.length > 0}
           addHref={`${open(collection.id)}&action=add`}
         />
@@ -573,27 +599,29 @@ function resolvePlaces(ids: string[]) {
 function CollectionTitle({
   collection,
   locale,
+  draft,
+  onDraft,
 }: {
   collection: Collection;
   locale: Locale;
+  draft?: RenameDraft;
+  onDraft: (draft?: RenameDraft) => void;
 }) {
   const t = collectionCopy[locale];
-  const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const error = draft?.error;
 
   function save() {
-    if (draft === null) return;
-    const title = draft.trim();
+    if (!draft) return;
+    const title = draft.title.trim();
     if (!title) {
-      setError(t.nameRequired);
+      onDraft({ ...draft, error: t.nameRequired });
       return;
     }
     try {
       if (title !== collection.title) renameCollection(collection.id, title);
-      setDraft(null);
-      setError(null);
+      onDraft();
     } catch {
-      setError(t.nameError);
+      onDraft({ ...draft, error: t.nameError });
     }
   }
 
@@ -614,11 +642,8 @@ function CollectionTitle({
           aria-invalid={error === t.nameRequired || undefined}
           aria-describedby={error ? "collection-title-error" : undefined}
           aria-required="true"
-          value={draft ?? collection.title}
-          onChange={(event) => {
-            setDraft(event.currentTarget.value);
-            setError(null);
-          }}
+          value={draft?.title ?? collection.title}
+          onChange={(event) => onDraft({ title: event.currentTarget.value })}
         />
         <PressButton
           className="round-action library-icon-action"
@@ -654,11 +679,13 @@ function CollectionTitle({
 function CollectionContents({
   locale,
   collection,
+  titleEditor,
   hasCandidates,
   addHref,
 }: {
   locale: Locale;
   collection: Collection;
+  titleEditor: ReactNode;
   hasCandidates: boolean;
   addHref: string;
 }) {
@@ -704,7 +731,7 @@ function CollectionContents({
 
   return (
     <>
-      <CollectionTitle collection={collection} locale={locale} />
+      {titleEditor}
       {members.length ? (
         <>
           {!draft && (

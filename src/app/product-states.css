@@ -166,7 +166,8 @@
   padding-bottom: max(var(--space-121), var(--navigation-clearance));
 }
 
-.quiz-message {
+.quiz-message,
+.quiz-results {
   display: grid;
   gap: var(--gap-compact);
 }
@@ -224,10 +225,6 @@
   height: var(--space-14);
 }
 
-.quiz-results {
-  display: grid;
-  gap: var(--gap-compact);
-}
 .quiz-results .quiz-explanation {
   margin-bottom: var(--gap-compact);
 }

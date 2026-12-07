@@ -27,13 +27,18 @@ test("the primary navigation receives hits at the center of each icon", async ({
 }) => {
   await page.goto("/en");
   for (const name of ["Home", "Routes", "Places", "Quiz", "Saved"]) {
-    const hit = await nav(page, name).evaluate((anchor) => {
-      const r = anchor.getBoundingClientRect();
-      return anchor.contains(
-        document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
-      );
-    });
-    expect(hit, `Hit target for ${name}`).toBe(true);
+    await expect
+      .poll(
+        () =>
+          nav(page, name).evaluate((anchor) => {
+            const r = anchor.getBoundingClientRect();
+            return anchor.contains(
+              document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+            );
+          }),
+        { message: `Hit target for ${name}` },
+      )
+      .toBe(true);
   }
 });
 
@@ -128,10 +133,6 @@ test("repeated switch taps create one history entry and Back/Forward restores it
     else await page.mouse.click(x, y);
   }
   await expect(page).toHaveURL(/view=grid&stop=1$/);
-  await expect(page.locator("html")).not.toHaveAttribute(
-    "data-route-transition",
-    /./,
-  );
   expect(await page.evaluate(() => history.length)).toBe(initialLength + 1);
   await page.goBack();
   await expect(page.getByRole("link", { name: "Grid view" })).toBeVisible();
@@ -196,34 +197,17 @@ test("a cancelled native touch does not click through to place details", async (
   check();
 });
 
-test("reduced motion keeps the grid functional without a View Transition", async ({
+test("reduced motion keeps the grid switch functional", async ({
   page,
   hasTouch,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(route);
   const check = noReloads(page);
-  await page.evaluate(() => {
-    const root = document.documentElement;
-    const record: number[] = [];
-    new MutationObserver((changes) => record.push(changes.length)).observe(
-      root,
-      {
-        attributeFilter: ["data-route-transition"],
-      },
-    );
-    Object.assign(window, { transitionChanges: record });
-  });
   const switcher = page.getByRole("link", { name: "Grid view" });
   if (hasTouch) await switcher.tap();
   else await switcher.click();
+  await expect(page).toHaveURL(/view=grid&stop=0$/);
   await expect(page.locator(".stop-grid > article")).toHaveCount(5);
-  expect(
-    await page.evaluate(
-      () =>
-        (window as typeof window & { transitionChanges: number[] })
-          .transitionChanges,
-    ),
-  ).toEqual([]);
   check();
 });

@@ -36,11 +36,7 @@ same-tab notifications and cross-tab storage events refresh it after writes.
 Storage-dependent lists show static placeholders on first load, and a failed
 read exposes a local retry.
 
-Use the production build for browser verification. The previous motion tests
-include assertions for held scaling, rebound, View Transitions and grain
-assets that were removed. The
-[mobile performance baseline](mobile-performance-baseline.md) contains the
-physical-device verification protocol.
+Use the production build for the [interaction checks](../../tests/performance/press-interactions.spec.ts). They cover the scale cycle, fixed hitboxes, same-document routing and reduced motion. See [mobile web acceptance](mobile-web-acceptance.md) for results and the [baseline](mobile-performance-baseline.md#physical-ios-safari-and-android-chrome-protocol) for the physical-device protocol.
 
 ## Visual consistency
 
