@@ -39,7 +39,21 @@ import { VisitCompletion } from "./visit-completion";
 import { LibraryTabs } from "./library-tabs";
 
 const OrderedPlaces = dynamic(
-  () => import("./ordered-places").then((module) => module.OrderedPlaces),
+  () =>
+    import("./ordered-places")
+      .then((module) => module.OrderedPlaces)
+      .catch((error: unknown) => {
+        if (typeof navigator === "undefined" || navigator.onLine) throw error;
+        return function ReorderUnavailable({ locale }: { locale: Locale }) {
+          return (
+            <p className="library-caption" role="status">
+              {locale === "en"
+                ? "Reconnect and reopen Saved to edit the place order."
+                : "Подключитесь к интернету и снова откройте сохранённое, чтобы изменить порядок мест."}
+            </p>
+          );
+        };
+      }),
   { loading: () => <LoadingRows /> },
 );
 

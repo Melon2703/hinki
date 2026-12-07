@@ -51,6 +51,7 @@ The shorthand Pxx used by technical documents refers to this map (not later sour
 | Quiz | [Product](product/specification.md), [matching](product/quiz-matching.md), [technical quiz](technical/product-quiz.md), [evaluation](product/evaluation.md) |
 | Publishing or data changes | [Knowledge](product/knowledge.md), [content/data](technical/content-data.md), [operations](technical/operations.md) |
 | Mobile performance | [Final web acceptance](work/mobile-web-acceptance.md), [Baseline and real-device protocol](work/mobile-performance-baseline.md), [press feedback contract](work/press-feedback.md) |
+| PWA installation and offline behavior | [Stage 07 handoff](work/pwa.md) |
 | Pilot / readiness | [Research](product/research.md), [analytics](product/analytics.md), [delivery](technical/quality-delivery.md), [evidence audit](technical/evidence-audit.md) |
 | Requirement provenance | [Product index](decisions/product-index.md), [register](decisions/product-register.md); [history audit](history/consolidation-audit.md) if necessary |
 

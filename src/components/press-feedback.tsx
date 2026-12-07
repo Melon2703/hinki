@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { navigateOffline } from "@/features/pwa/offline-navigation";
 import { useRouter } from "next/navigation";
 import { useRef, type ComponentProps, type ReactNode } from "react";
 
@@ -123,8 +124,10 @@ export function PressLink({
             if (location.href === destination) return;
             window.history.pushState(null, "", href);
             if (scroll !== false) window.scrollTo(0, 0);
-          } else if (replace) router.replace(href, { scroll });
-          else router.push(href, { scroll });
+          } else if (!navigateOffline(href, replace)) {
+            if (replace) router.replace(href, { scroll });
+            else router.push(href, { scroll });
+          }
         });
       }}
     >

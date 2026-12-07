@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useOptimistic, useTransition } from "react";
+import { navigateOffline } from "@/features/pwa/offline-navigation";
 import { Art } from "@/components/art";
 import { supersedePressNavigation } from "@/components/press-feedback";
 
@@ -64,6 +65,7 @@ function TabBarView({
               onNavigate={(event) => {
                 event.preventDefault();
                 supersedePressNavigation();
+                if (navigateOffline(href)) return;
                 startTransition(() => {
                   select(section);
                   router.push(href);
