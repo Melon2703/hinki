@@ -4,7 +4,7 @@ Product baseline v0.4.0 EN · Technical Design v0.2.0 · Repository Consolidatio
 
 ## Authority and reading strategy
 
-Product defines intended behavior; UX defines interaction; technical design and ADRs define chosen implementation; domain glossary is derived terminology; code/schema will show actual implementation; tests and executed results show verified properties. Historical decisions and deferred material are not current instructions. D417–D425 override earlier conflicting scope, access and sequencing; D416 governs language. Resolve mismatches explicitly rather than silently changing product behavior. Accepted technical decisions are design choices, not measured success; Provisional choices are reversible defaults; Requires Validation identifies unresolved tests or business dependencies; Deferred means no implementation; Superseded means the old instruction is no longer active. Do not read every document for each task.
+Product defines intended behavior; UX defines interaction; technical design and ADRs define chosen implementation; domain glossary is derived terminology; code/schema will show actual implementation; tests and executed results show verified properties. Historical decisions and deferred material are not current instructions. D417–D425 govern the current scope and access policies. D426–D429 govern future-phase strategy. See the [decision index](decisions/product-index.md) for applicability. D416 governs language. Resolve mismatches explicitly rather than silently changing product behavior. Accepted technical decisions are design choices, not measured success; Provisional choices are reversible defaults; Requires Validation identifies unresolved tests or business dependencies; Deferred means no implementation; Superseded means the old instruction is no longer active. Do not read every document for each task.
 
 ## Product file IDs (stable P01–P15)
 
@@ -12,7 +12,7 @@ The shorthand Pxx used by technical documents refers to this map (not later sour
 
 | ID | Current file | Purpose |
 |---|---|---|
-| P01 | [vision](product/vision.md) | Vision, audience, free core and paid AI direction |
+| P01 | [vision](product/vision.md) | Three-phase strategy, audience and commercial direction |
 | P02 | [specification](product/specification.md) | Active behavior and scope |
 | P03 | [ux](product/ux.md) | Mobile UX and navigation |
 | P04 | [knowledge](product/knowledge.md) | Content semantics and provenance |
@@ -20,12 +20,12 @@ The shorthand Pxx used by technical documents refers to this map (not later sour
 | P06 | [evaluation](product/evaluation.md) | Acceptance cases and quality |
 | P07 | [analytics](product/analytics.md) | Phase 1 outcomes and privacy |
 | P08 | [research](product/research.md) | Audience and pilot validation |
-| P09 | [roadmap](product/roadmap.md) | Delivery order and phase boundary |
+| P09 | [roadmap](product/roadmap.md) | Phase 1 delivery and future research sequence |
 | P10 | [open-questions](product/open-questions.md) | Open questions and technical disposition |
 | P11 | [product-index](decisions/product-index.md) | Thematic applicability / supersession |
 | P12 | [consolidation-audit](history/consolidation-audit.md) | Historical source audit |
 | P13 | [route-source](history/route-source.md) | Historical itinerary example |
-| P14 | [product-register](decisions/product-register.md) | All D001–D425 and source statuses |
+| P14 | [product-register](decisions/product-register.md) | All D001–D429 and source statuses |
 | P15 | [source-locators](history/source-locators.md) | Source-message locators |
 
 ## Technical v0.2.0 (stable original document numbers)

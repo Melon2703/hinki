@@ -1,15 +1,18 @@
 # 11 — Decision Index / Traceability
 
-Active edition v0.4.0. Historical decisions D001–D416 were source-audited in v0.3.0. See [Individual decision register](product-register.md) for all 425 entries, latest original recorded statuses and message locators. The tables below are a thematic navigation aid only, not a separate status authority. D416 was added after Grilling. See [Audit](../history/consolidation-audit.md) for scope and limits.
+Phase 1 baseline v0.4.0 with Stage 0 strategic decisions. Historical decisions D001–D416 were source-audited in v0.3.0. See [Individual decision register](product-register.md) for D001–D429, latest original recorded statuses and message locators. The tables below are a thematic navigation aid only, not a separate status authority. D416 was added after Grilling. See [Audit](../history/consolidation-audit.md) for scope and limits.
 
 ## Active applicability and supersession
 
-D417–D425 are the latest controlling requirements. All ranges below are historical topic labels; an Accepted historical status is not a Phase 1 task. In mixed ranges only the non-AI behavior that supports current product scope remains active. The active modules take precedence over separately retained Phase 2 documentation.
+D417–D425 govern the Phase 1 baseline and existing access policies. D426–D429 govern future-phase strategic applicability. All ranges below are historical topic labels; an Accepted historical status is not a Phase 1 task. In mixed ranges only the non-AI behavior that supports current product scope remains active. The active modules take precedence over separately retained Phase 2 documentation.
 
 | Earlier decision(s) | Current treatment |
 |---|---|
 | D002, D089–D094, D396 | Free core remains; free public AI and exclusion of paid features as a permanent assumption are superseded by D419–D421. Ordinary abuse and cost controls remain relevant. |
-| D003, D005, D011–D016, D040, D051 | Phase 1 quiz matches places and ready-made routes; AI intent interpretation, adaptation, generation and route creation from saved places are deferred. |
+| D003, D011–D016, D040, D051 | Phase 1 quiz matches places and ready-made routes; AI intent interpretation, adaptation, generation and route creation from saved places are deferred. |
+| D005–D006 | D427 supersedes a single-day ceiling for Phase 2. Multi-day planning remains outside Phase 1 delivery. |
+| D008, D010, D028 | D426 clarifies the Digital Local Guide direction. D429 records the deferred agency direction. |
+| D020–D022 | D020 still governs recommendation sources. Factual enrichment and unmet-request learning do not authorize recommendations of non-catalog entities. |
 | D060–D064, D070, D079, D082 | Public content links possible now; social agents, cross-channel AI context and related infrastructure deferred. |
 | D084, D086, D095–D101 | UI localization and optional ordinary preferences remain relevant; AI localization, adaptive memory and AI personalization deferred. |
 | D107–D114 | Agent-first Home, free-form AI and Surprise Me deferred; D108 catalog exclusion superseded for simple route/place browsing. No complex feed required. |
@@ -112,3 +115,14 @@ D417–D425 are the latest controlling requirements. All ranges below are histor
 | D423 | Users can save places and build personal collections |
 | D424 | Replace AI in Phase 1 with a quiz matching a suitable set of places or a complete route |
 | D425 | Do not develop AI in Phase 1; AI is important and deferred entirely to Phase 2 |
+
+## Stage 0 strategic decisions
+
+See the [register](product-register.md#stage-0-strategic-decisions) for status, authority and provenance.
+
+| ID | Applicability |
+|---|---|
+| D426 | Phase 2 Digital Local Guide and successful travel outcomes |
+| D427 | Phase 2 planning across trip durations; supersedes the single-day restriction inferred from D005 |
+| D428 | Preferred trip-oriented services and duration-linked Guide pricing; terms open |
+| D429 | Phase 3 Autonomous Digital Travel Agency; deferred |

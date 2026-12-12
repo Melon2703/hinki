@@ -1,0 +1,7 @@
+# Stage 0 — Strategic documentation update
+
+- **Task and authority** — Owner's 2026-12-12 Stage 0 request (§§1–10). Documentation maintenance only. The supplied strategic alignment note is supplementary research context. Technical AI validation and production implementation each require their own authorization.
+- **Repository baseline** — Local `main` at `8e2470d291d15be031a8ab6c59c49ede5c37d6a9`. Codex local checkout.
+- **Outcome** — See [strategy](../product/vision.md#product-strategy), [research sequence](../product/roadmap.md#future-phase-research-and-validation), [D426–D429](../decisions/product-register.md#stage-0-strategic-decisions) and [historical Phase 2 applicability](../deferred/phase-2/README.md). Phase 1 continues under its existing delivery scope. Phase 3 remains deferred.
+- **Verification** — Scoped Git diff and whitespace checks passed. A structural check resolved the changed relative links and anchors, verified contiguous D001–D429, confirmed the original decision rows and new index entries, and located E01–E22. Repository-wide status and the supplemental full tracked-file byte comparison did not finish within the verification window.
+- **Handoff** — Phase 2 first-release scope, knowledge and evaluation approach, pricing and unit economics remain open. Customer and commercial discovery may overlap with knowledge workflow and evaluation preparation. No subsequent workstream was launched.

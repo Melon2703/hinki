@@ -1,6 +1,6 @@
 # 09 — Development Roadmap & Project Organization
 
-References: D398–D425. Active roadmap supersedes the historical AI-first iteration sequence D399–D407. Phase 1 is a standalone free product, not a prerequisite to building an AI prototype in parallel.
+References: D398–D429. Active roadmap supersedes the historical AI-first iteration sequence D399–D407. Phase 1 is a standalone free product, not a prerequisite to building an AI prototype in parallel.
 
 ## Phase 1 — Build now (no AI)
 
@@ -25,12 +25,27 @@ Do not start AI implementation, AI technical experiments or preparatory infrastr
 
 First slice: small mock catalog, valid route/place references, guest browse and save, deterministic tests and recovery. Before public use: sufficient approved real content, both quiz result types, ownership and persistence validation, critical facts/uncertainty, privacy, content rights, localization/accessibility, feedback and operational readiness. Confirm exact release gates after real tests. Free basic authored routes remain free permanently.
 
+## Future-phase research and validation
+
+Conceptual research and planning can proceed while Phase 1 continues independently. The sequence below describes dependencies. Customer and commercial discovery, Knowledge Engineer preparation and evaluation design can overlap. Technical AI experiments require an explicit owner grant for a bounded Phase 2 validation scope. Production implementation requires a separate owner grant. Stage 0 records the strategy and grants neither scope.
+
+| Workstream | Evidence or outcome |
+|---|---|
+| 1. Customer Intelligence & Commercial Discovery | Identify traveler needs, trip characteristics and practical problems before and during travel. Test evidence for willingness to pay. |
+| 2. Knowledge Engineer v0 | Define a lightweight workflow to acquire, structure, review and preserve actual expert knowledge. Confirm access and rights before using source material. |
+| 3. Evaluation v0 | Define quality criteria and realistic cases, reusing the [historical E01–E22 catalog](../deferred/phase-2/evaluation.md) where relevant. Include representative multi-day and in-trip tasks. |
+| 4. Travel Intelligence & AI Execution Experiments | With explicit authorization and suitable knowledge and evaluation inputs, compare approaches to personalization, planning and assistance. Measure outcome quality, reliability, latency and cost. |
+| 5. Commercial Product, Pricing & Infrastructure | Validate the paid offers, service boundaries, pricing, actual workloads and unit economics. Identify infrastructure justified by the evidence. |
+| 6. Phase 2 Product & Technical Design | Convert validated findings into product requirements and technical decisions. Choose the first useful scope and its acceptance criteria. |
+| 7. Phase 2 Development | Deliver explicitly authorized and independently verifiable vertical slices. |
+| 8. Phase 3 Discovery | Once Phase 2 provides sufficient evidence of value, trust and demand for service execution, investigate agency opportunities. This workstream is deferred. |
+
 ## AI-native development organization
 
 Modular versioned docs; short global instructions and local guidance when needed. Sources of truth: vision/requirements, UX, architecture, schemas/code (implementation), tests/evals (verified properties), decision log (rationale), Figma (visual design). Update affected specs and tests when behavior changes; avoid duplicating requirements. English is the project language (D416); preserve original expert material and localized product content.
 
-Repository consolidation selects one application repository with feature-oriented modules and a unified docs tree. See [technical delivery](../technical/quality-delivery.md). Create only directories with current implementation needs. This package remains documentation only, not an initialized Git repository or application.
+Repository consolidation selects one application repository with feature-oriented modules and a unified docs tree. See [technical delivery](../technical/quality-delivery.md). Create only directories with current implementation needs.
 
 Autonomous technical selection (D418) remains delegated. The baseline stack and architecture are selected in Technical Design v0.2.0; do not reopen accepted choices without evidence. Verify exact versions and compatibility in Setup, document necessary changes, and ask the owner only for material unresolvable business constraints. No technical Grilling required.
 
-Deferred requirements from this document are preserved in [Phase 2 — roadmap](../deferred/phase-2/roadmap.md). Not part of current scope.
+The [historical Phase 2 roadmap](../deferred/phase-2/roadmap.md) preserves the earlier AI-first sequence for provenance. Use the sequence above for current strategic planning.

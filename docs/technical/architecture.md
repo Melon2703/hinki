@@ -14,7 +14,7 @@ Scope authority: product README, P01–P05, P09–P12; D417–D425 override conf
 | Recovery and manual trip progress | Preserve existing state; implement explicit trip actions when slice reached | P1-09,14 |
 | Minimum Effective Complexity, no runtime AI | One deployable application, no speculative dependencies | P1-13 |
 
-Product assumptions: single-day curated itineraries, Georgia first, RU initial pilot; EN UI/content for public release under editorial policy. Exact catalog, question wording, capacity, rights, design, consent and business operating model are not verified. No multi-day planner, generated itinerary, built-in map, bookings, social network, complex taxonomy, AI-related upsell or cross-channel integration.
+Phase 1 product assumptions: single-day curated itineraries, Georgia first, RU initial pilot; EN UI/content for public release under editorial policy. Exact catalog, question wording, capacity, rights, design, consent and business operating model are not verified. No multi-day planner, generated itinerary, built-in map, bookings, social network, complex taxonomy, AI-related upsell or cross-channel integration.
 
 ## Selected stack (not a shopping list)
 

@@ -1,6 +1,6 @@
-# 14 — Individual Decision Register (D001–D425)
+# 14 — Individual Decision Register (D001–D429)
 
-Version 0.4.0. D001–D416 retain the source-audited English editorial translation from v0.3.0; D417–D425 record later direct user instructions. These are concise translations of the latest explicit Decision Log rows, not verbatim English quotes or 416 separately ratified requirements. The status column preserves the assistant-recorded status in the source; a broad user confirmation is not proof of independent approval of each sub-item. See [Audit](../history/consolidation-audit.md) for explicit corrections and interpretation. Later user corrections take priority.
+Version 0.4.0. D001–D416 retain the source-audited English editorial translation from v0.3.0; D417–D425 record later direct user instructions. These are concise translations of the latest explicit Decision Log rows, not verbatim English quotes or 416 separately ratified requirements. The status column preserves the assistant-recorded status in the source; a broad user confirmation is not proof of independent approval of each sub-item. See [Audit](../history/consolidation-audit.md) for explicit corrections and interpretation. Later user corrections take priority. See [Stage 0 strategic decisions](#stage-0-strategic-decisions) for current applicability of D005, D006, D008, D010 and D028.
 
 Source: `hinki-conversation.json`. M001 is JSON array index 0; M301 is index 300. `User` is the immediately preceding user message, not necessarily explicit ratification of the row. `Record` is the assistant message containing the last matching row. Earlier row occurrences are listed where present. D416 is an explicit user language requirement and subsequent assistant-assigned ID, not a Grilling table row.
 
@@ -438,3 +438,14 @@ The identifiers below are editorial assignments to direct later instructions, no
 | D423 | Users can save places and build personal collections | Explicit user requirement | P03 |
 | D424 | Replace AI in Phase 1 with a quiz matching a suitable set of places or a complete route | Explicit user requirement; existing-route selection is a working interpretation | P03 |
 | D425 | Do not develop AI in Phase 1; AI is important and deferred entirely to Phase 2 | Explicit user requirement | P03 |
+
+## Stage 0 strategic decisions
+
+D426–D429 are editorial IDs assigned to owner direction in the Stage 0 Strategic Documentation Update request (2026-12-12). Section references below point to that request. The supplementary research informs open questions and proposals. Phase 1 scope and access policies remain governed by D419–D425.
+
+| ID | Decision | Status | Source |
+|---|---|---|---|
+| D426 | Phase 2 is a Digital Local Guide that applies trusted local expertise to individual traveler needs before and during a journey. Optimize for successful travel outcomes. Clarifies the concierge and travel-assistant direction in D008 and D028. | Confirmed strategic direction; first capabilities open | Stage 0 request §3, Phase 2 |
+| D427 | Phase 2 planning may cover journeys of different durations. Supersedes the single-day restriction inferred from D005 and clarifies that D006 does not exclude multi-day planning from Phase 2 investigation. Phase 1 Curated Route semantics and scope remain in force. | Explicit owner correction | Stage 0 request §3, Phase 2 |
+| D428 | Prefer episodic, trip-oriented paid services and link Guide pricing to trip duration. Offering design, tariff and economics require validation. | Owner-preferred direction | Stage 0 request §4 |
+| D429 | Phase 3 is the long-term direction toward an Autonomous Digital Travel Agency that executes travel services within explicitly authorized boundaries. Advances D010 and clarifies D028. Commercial model and integrations remain open. | Confirmed strategic direction; deferred | Stage 0 request §3, Phase 3 |

@@ -1,6 +1,10 @@
-# Phase 2 — Paid AI extension (deferred)
+# Phase 2 — Digital Local Guide archive
 
-**Inactive.** This directory preserves product planning from v0.4.0. It is not an implementation backlog, not an approved technical design and not a prerequisite to Phase 1. Do not research models, implement or scaffold any runtime AI, billing or related infrastructure until the owner explicitly starts Phase 2. The basic curated route collection stays free; commercial AI is paid, with selective complimentary validation access. Reassess this material against actual Phase 1 evidence and then-current technology.
+This directory preserves historical v0.4.0 planning. Use the [product vision](../../product/vision.md) for current strategy, the [roadmap](../../product/roadmap.md#future-phase-research-and-validation) for research and validation, and the [decision index](../../decisions/product-index.md#active-applicability-and-supersession) for historical applicability.
+
+Phase 2 is at the conceptual research and planning stage. Technical AI experiments and production implementation each require explicit owner authorization for their respective scope. Phase 1 delivery proceeds independently. Phase 3 is deferred.
+
+Read the retained specifications as evidence and design candidates. D427 overrides any single-day ceiling inferred from historical planning. Prior agent UX, Harness and delivery proposals require reassessment against evidence. The scenario catalog E01–E22 is reusable input for evaluation design. The [historical roadmap](roadmap.md) records the earlier sequence for provenance.
 
 | Retained topic | Document |
 |---|---|

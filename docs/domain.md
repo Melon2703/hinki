@@ -1,6 +1,8 @@
 # Domain language and invariants
 
-A compact glossary for consistent terminology across product, code, data and tests. Derived from [product specification](product/specification.md), [knowledge](product/knowledge.md), [content and data](technical/content-data.md) and [quiz design](technical/product-quiz.md). This is not a new physical schema or authorization to expand scope. If wording conflicts, consult those sources; provisional implementation choices remain provisional.
+A compact Phase 1 glossary for consistent terminology across product, code, data and tests. Derived from [product specification](product/specification.md), [knowledge](product/knowledge.md), [content and data](technical/content-data.md) and [quiz design](technical/product-quiz.md). This is not a new physical schema or authorization to expand scope. If wording conflicts, consult those sources; provisional implementation choices remain provisional.
+
+The [Phase 2 planning direction](product/vision.md#phase-2--digital-local-guide) applies across journey durations (D427).
 
 | Term | Meaning in Phase 1 |
 |---|---|

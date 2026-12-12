@@ -1,6 +1,6 @@
 # Hinki
 
-Georgia-first travel discovery grounded in Olya's approved local expertise. Phase 1 is a standalone free mobile-first web product: browse published authored routes and places, save items, organize personal collections, and use a deterministic quiz to match a set of places or an existing complete authored route. The basic curated route collection stays free permanently. Phase 2 is a separate paid AI extension, with selective complimentary validation access only.
+Georgia-first travel discovery grounded in Olya's approved local expertise. Phase 1 is a standalone free mobile-first web product: browse published authored routes and places, save items, organize personal collections, and use a deterministic quiz to match a set of places or an existing complete authored route. The basic curated route collection stays free permanently. The [product vision](docs/product/vision.md) sets out Phase 2, Digital Local Guide, and the deferred Phase 3, Autonomous Digital Travel Agency.
 
 ## Current state
 
@@ -59,7 +59,7 @@ The database uses host port 55322 to avoid the default Supabase port. On an exis
 - [Product decision register](docs/decisions/product-register.md) and [applicability index](docs/decisions/product-index.md).
 - [Deferred Phase 2](docs/deferred/phase-2/README.md): retained planning, inactive.
 
-The product defines behavior, technical design defines implementation, and historical decisions provide rationale. D417–D425 override earlier conflicting scope; provisional decisions and validation gates remain unresolved until evidence. Use small vertical slices, relevant docs only, and executable verification. English project artifacts (D416); preserve original expert sources and RU/EN product content.
+The product defines behavior, technical design defines implementation, and historical decisions provide rationale. The [applicability index](docs/decisions/product-index.md) explains which decisions govern Phase 1 and future strategy. Use small vertical slices, relevant docs only, and executable verification. English project artifacts (D416); preserve original expert sources and RU/EN product content.
 
 ## Next action
 
